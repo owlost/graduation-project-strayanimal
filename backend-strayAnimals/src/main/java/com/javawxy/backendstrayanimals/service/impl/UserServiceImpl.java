@@ -6,7 +6,6 @@ import com.javawxy.backendstrayanimals.mapper.UserMapper;
 import com.javawxy.backendstrayanimals.pojo.User;
 import com.javawxy.backendstrayanimals.service.IUserService;
 import com.javawxy.backendstrayanimals.utils.RegexEditor;
-import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -15,7 +14,8 @@ import org.springframework.stereotype.Service;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-import static com.javawxy.backendstrayanimals.utils.Constants.*;
+import static com.javawxy.backendstrayanimals.utils.Constants.LOGIN_CODE_PREFIX;
+import static com.javawxy.backendstrayanimals.utils.Constants.LOGIN_CODE_TIME;
 
 @Slf4j
 @Service
@@ -38,6 +38,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         log.debug("the code is: " + code);
 // sava in redis and set an expired miniute.
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_PREFIX + phone, code, LOGIN_CODE_TIME, TimeUnit.MINUTES);
-        return Result.ok();
+        return Result.ok(code);
     }
 }
