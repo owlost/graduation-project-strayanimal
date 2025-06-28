@@ -1,6 +1,8 @@
 package com.javawxy.backendstrayanimals.controller;
 
+import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
+import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.service.IUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +19,26 @@ public class UserController {
      * send varication code
      */
     @PostMapping("sendCode")
-    public Result sendCode(@RequestParam("phone")String phone){
+    public Result sendCode(@RequestParam("phone") String phone) {
         //send code and save
         return userService.sendCode(phone);
     }
 
-    @GetMapping("/test")
-    public Result test() {
-        return Result.ok("服务运行正常！");
+    /**
+     * verify code and login or register
+     */
+    @PostMapping("login")
+    public Result login(@RequestBody LoginDTO loginDTO) {
+        return userService.login(loginDTO);
+    }
+
+    /**
+     * 查询当前登录用户的信息 如果有返回 就成功
+     * @return
+     */
+    @GetMapping("/me")
+    public Result me() {
+
+       return null;
     }
 }

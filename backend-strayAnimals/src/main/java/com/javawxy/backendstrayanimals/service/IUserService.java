@@ -1,10 +1,12 @@
 package com.javawxy.backendstrayanimals.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.pojo.User;
 
 public interface IUserService extends IService<User> {
     public Result sendCode(String phone);
 
+    Result login(LoginDTO loginDTO);
 }
