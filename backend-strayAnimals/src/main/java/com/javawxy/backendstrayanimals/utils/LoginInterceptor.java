@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class LoginInterceptor implements HandlerInterceptor {
     private StringRedisTemplate redisTemplate;
@@ -26,16 +27,19 @@ public class LoginInterceptor implements HandlerInterceptor {
             response.setStatus(401);
             return false;
         }
-        //2.get the user according to token
-        Map<Object, Object> entries = redisTemplate.opsForHash().entries(Constants.LOGIN_USER_KEY + token);
+        String key = Constants.LOGIN_USER_KEY + token;
+        //2.get the user according to token(get all entries)
+        Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
         if(entries == null || entries.isEmpty()){
             response.setStatus(401);
             return false;
         }
         //        5. 存在的话就转换成UserDTO对象
         UserDTO userDTO = BeanUtil.fillBeanWithMap(entries, new UserDTO(), false);
-        //TODO 保存信息到threadlocal
-
+        //6. 保存信息到threadlocal
+        ThreadLocalUtil.saveUser(userDTO);
+        //7. refresh token expired time
+        redisTemplate.expire(key, Constants.LOGIN_USER_TTL, TimeUnit.MINUTES);
         return HandlerInterceptor.super.preHandle(request, response, handler);
     }
 

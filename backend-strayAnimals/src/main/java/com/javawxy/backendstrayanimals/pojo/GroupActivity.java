@@ -28,8 +28,6 @@ public class GroupActivity {
 
     private LocalDateTime endTime;
 
-
-
     private String locationText;
 
     private BigDecimal longitude;
@@ -47,4 +45,6 @@ public class GroupActivity {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    private Integer volunteerHoursCredit;
 }
