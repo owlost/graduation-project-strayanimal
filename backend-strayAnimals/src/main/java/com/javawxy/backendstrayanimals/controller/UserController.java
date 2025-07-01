@@ -4,6 +4,7 @@ import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.service.IUserService;
+import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -38,7 +39,7 @@ public class UserController {
      */
     @GetMapping("/me")
     public Result me() {
-
-       return null;
+        UserDTO user = ThreadLocalUtil.getUser();
+        return  Result.ok(user);
     }
 }
