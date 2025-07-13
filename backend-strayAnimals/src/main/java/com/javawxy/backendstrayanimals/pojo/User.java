@@ -6,10 +6,6 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * User Entity
- * Maps to the 'user' table in the database.
- */
 @Data
 @TableName("user")
 public class User {

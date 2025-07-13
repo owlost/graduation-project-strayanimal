@@ -9,4 +9,5 @@ public interface IUserService extends IService<User> {
     public Result sendCode(String phone);
 
     Result login(LoginDTO loginDTO);
+
 }

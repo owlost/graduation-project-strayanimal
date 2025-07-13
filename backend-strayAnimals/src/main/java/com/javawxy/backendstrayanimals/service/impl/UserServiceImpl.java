@@ -103,6 +103,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         return Result.ok(token);
     }
 
+
     private User creatWithPhone(String phoneNumber) {
         User user = new User();
         user.setPhoneNumber(phoneNumber);
