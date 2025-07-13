@@ -4,6 +4,7 @@ import com.javawxy.backendstrayanimals.utils.LoginInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -21,5 +22,15 @@ public class MVCConfig implements WebMvcConfigurer {
                         "/user/sendCode",
                         "/user/login")
                 .order(1);
+    }
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")  // 允许所有来源
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  // 允许的HTTP方法
+                .allowedHeaders("*")  // 允许所有请求头
+                .allowCredentials(true)  // 允许发送cookie
+                .maxAge(3600);  // 预检请求的有效期，单位为秒
     }
 }
