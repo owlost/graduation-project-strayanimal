@@ -4,10 +4,14 @@ import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.service.IUserService;
+import com.javawxy.backendstrayanimals.utils.Constants;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletRequest;
 
 @Slf4j
 @RestController
@@ -15,6 +19,9 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     /**
      * send varication code
@@ -41,5 +48,18 @@ public class UserController {
     public Result me() {
         UserDTO user = ThreadLocalUtil.getUser();
         return  Result.ok(user);
+    }
+
+    /**
+     * 退出登录
+     */
+    @PostMapping("/logout")
+    public Result logout(HttpServletRequest request) {
+        String token = request.getHeader("authorization");
+        if (token != null) {
+            String key = Constants.LOGIN_USER_KEY + token;
+            redisTemplate.delete(key);
+        }
+        return Result.ok();
     }
 }

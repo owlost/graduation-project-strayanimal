@@ -12,4 +12,5 @@ public class UserDTO {
     private Integer id;
     private String username;
     private String avatarUrl;
+    private String role;
 }
