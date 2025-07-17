@@ -1,0 +1,145 @@
+<template>
+  <el-container class="home-container">
+    <el-header class="header">
+      <span class="header-title">附近的救助</span>
+      <el-button type="text" icon="el-icon-filter" circle></el-button>
+    </el-header>
+    <el-main>
+      <el-row :gutter="16">
+        <el-col :span="24" v-for="(item, idx) in rescueList" :key="idx" class="mb-3">
+          <el-card shadow="hover" class="rescue-card">
+            <img :src="item.img" class="card-img" />
+            <div class="card-body">
+              <div class="card-header">
+                <span class="card-title">{{ item.title }}</span>
+                <el-tag :type="item.statusType" size="small">{{ item.status }}</el-tag>
+              </div>
+              <div class="card-desc">{{ item.desc }}</div>
+              <el-row :gutter="12" class="card-info">
+                <el-col :span="12">
+                  <el-icon><location /></el-icon>
+                  <span class="info-text">{{ item.distance }}</span>
+                </el-col>
+                <el-col :span="12">
+                  <el-icon><clock /></el-icon>
+                  <span class="info-text">{{ item.time }}</span>
+                </el-col>
+              </el-row>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </el-main>
+    <BottomNav active="home" @navigate="onNavigate" />
+  </el-container>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import BottomNav from '@/components/BottomNav.vue'
+import { useRouter } from 'vue-router'
+import { ElIcon } from 'element-plus'
+import { Location, Clock } from '@element-plus/icons-vue'
+
+const router = useRouter()
+const onNavigate = (key) => {
+  if (key === 'home') {
+    router.push('/')
+  } else if (key === 'activity') {
+    router.push('/activity')
+  } else if (key === 'publish') {
+    router.push('/publish')
+  } else if (key === 'notice') {
+    router.push('/notice')
+  } else if (key === 'my') {
+    router.push('/my')
+  }
+}
+
+const rescueList = ref([
+  {
+    img: 'https://placekitten.com/800/600',
+    title: '市中心发现受伤的小猫',
+    status: '待认领',
+    statusType: 'danger',
+    desc: '在中央车站附近发现一只小猫，腿好像受伤了，走不动路，很害怕人。',
+    distance: '距离 0.8 公里',
+    time: '3小时前发布'
+  },
+  {
+    img: 'https://placedog.net/800/600',
+    title: '公园里一只很瘦的小狗',
+    status: '进行中',
+    statusType: 'warning',
+    desc: 'Kelvingrove公园里有一只黑色小狗，看起来很饿，一直在徘徊。志愿者已认领。',
+    distance: '距离 2.1 公里',
+    time: '1天前发布'
+  },
+  {
+    img: 'https://placekitten.com/802/600',
+    title: '猫被困在树上下不来',
+    status: '已完成',
+    statusType: 'success',
+    desc: '植物园里一只猫爬得太高了，已经安全救下。感谢志愿者！',
+    distance: '距离 3.5 公里',
+    time: '3天前发布'
+  }
+])
+</script>
+
+<style scoped>
+.home-container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #f9fafb;
+  padding-bottom: 70px;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 20px;
+  font-weight: bold;
+  color: #1f2937;
+}
+.header-title {
+  font-size: 20px;
+  font-weight: bold;
+}
+.rescue-card {
+  margin-bottom: 12px;
+}
+.card-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.card-desc {
+  color: #4b5563;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.card-info {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+.info-text {
+  margin-left: 4px;
+}
+</style> 

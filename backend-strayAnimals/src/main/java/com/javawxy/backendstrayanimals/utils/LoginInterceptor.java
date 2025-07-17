@@ -21,7 +21,7 @@ public class LoginInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         //1.get token (in head)  -- keep same with frontend
-        String token = request.getHeader("authorization");
+        String token = request.getHeader("Authorization");
         if(token == null || token.isEmpty()){
             //didn't login so interceptor
             response.setStatus(401);
@@ -40,6 +40,7 @@ public class LoginInterceptor implements HandlerInterceptor {
         ThreadLocalUtil.saveUser(userDTO);
         //7. refresh token expired time
         redisTemplate.expire(key, Constants.LOGIN_USER_TTL, TimeUnit.MINUTES);
+        System.out.println("拦截到请求：" + request.getRequestURI());
         return HandlerInterceptor.super.preHandle(request, response, handler);
     }
 

@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 
 import javax.annotation.Resource;
 
@@ -20,7 +21,8 @@ public class MVCConfig implements WebMvcConfigurer {
         registry.addInterceptor(new LoginInterceptor(stringRedisTemplate))
                 .excludePathPatterns(
                         "/user/sendCode",
-                        "/user/login")
+                        "/user/login",
+                        "/upload/**")
                 .order(1);
     }
 
@@ -32,5 +34,11 @@ public class MVCConfig implements WebMvcConfigurer {
                 .allowedHeaders("*")  // 允许所有请求头
                 .allowCredentials(true)  // 允许发送cookie
                 .maxAge(3600);  // 预检请求的有效期，单位为秒
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/upload/**")
+                .addResourceLocations("file:E:/classFile/fianlProject/strayAnimalCode/uploads/");
     }
 }

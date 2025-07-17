@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.javawxy.backendstrayanimals.mapper.GroupActivityMapper">
+
+    <resultMap id="GroupActivityVOMap" type="com.javawxy.backendstrayanimals.pojo.GroupActivityVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="activityTypeId" column="activity_type_id"/>
+        <result property="activityTypeName" column="activity_type_name"/>
+        <result property="locationText" column="location_text"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="totalSlots" column="total_slots"/>
+        <result property="availableSlots" column="available_slots"/>
+        <result property="status" column="status"/>
+        <result property="volunteerHoursCredit" column="volunteer_hours_credit"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+    </resultMap>
+
+    <select id="selectActivityWithType" resultMap="GroupActivityVOMap">
+        SELECT
+            ga.*,
+            at.type_name AS activity_type_name
+        FROM group_activity ga
+                 LEFT JOIN activity_type at ON ga.activity_type_id = at.id
+    </select>
+</mapper>
