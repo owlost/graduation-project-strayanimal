@@ -20,6 +20,7 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        System.out.println("--- LoginInterceptor Start --- Request URI: " + request.getRequestURI()); // 在入口处添加日志
         //1.get token (in head)  -- keep same with frontend
         String token = request.getHeader("Authorization");
         if(token == null || token.isEmpty()){

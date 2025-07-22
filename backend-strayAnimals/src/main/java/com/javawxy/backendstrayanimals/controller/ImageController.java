@@ -4,6 +4,7 @@ import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.pojo.Image;
 import com.javawxy.backendstrayanimals.mapper.ImageMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,10 +19,12 @@ public class ImageController {
     @Autowired
     private ImageMapper imageMapper;
 
+    @Value("${upload.path}")
+    private String savePath;
+
     @PostMapping("/upload")
     public Result upload(@RequestParam("file") MultipartFile file) {
         try {
-            String savePath = "E:/classFile/fianlProject/strayAnimalCode/uploads/";
             java.io.File dir = new java.io.File(savePath);
             if (!dir.exists()) dir.mkdirs();
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();

@@ -7,9 +7,11 @@ import com.javawxy.backendstrayanimals.pojo.GroupActivityVO;
 import com.javawxy.backendstrayanimals.pojo.GroupActivityImage;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.mapper.GroupActivityImageMapper;
+import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -21,9 +23,34 @@ public class GroupActivityController {
     private GroupActivityImageMapper groupActivityImageMapper;
 
     @GetMapping
-    public Result viewAll(){
-        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages();
+    public Result viewAll(@RequestParam(required = false) String keyword,
+                            @RequestParam(required = false) Integer typeId){
+        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId);
         return Result.ok(list);
+    }
+
+    @GetMapping("/{id}")
+    public Result viewById(@PathVariable Integer id) {
+        GroupActivityVO vo = groupActivityService.getByIdWithTypeAndImages(id);
+        if (vo == null) {
+            return Result.fail("活动不存在");
+        }
+        return Result.ok(vo);
+    }
+
+    private String determineStatus(LocalDateTime startTime, LocalDateTime endTime) {
+        // 如果时间未设置，则默认为即将开始或草稿状态
+        if (startTime == null || endTime == null) {
+            return "UPCOMING";
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(startTime)) {
+            return "UPCOMING";
+        } else if (now.isAfter(endTime)) {
+            return "COMPLETED";
+        } else {
+            return "IN_PROGRESS";
+        }
     }
 
     @PostMapping
@@ -40,7 +67,16 @@ public class GroupActivityController {
         activity.setVolunteerHoursCredit(vo.getVolunteerHoursCredit());
         activity.setLongitude(vo.getLongitude());
         activity.setLatitude(vo.getLatitude());
-        activity.setStatus(vo.getStatus());
+
+        // 从ThreadLocal中获取当前登录用户的ID
+        activity.setCreatorId(ThreadLocalUtil.getUser().getId());
+        
+        // 新增时，可用名额等于总名额
+        activity.setAvailableSlots(vo.getTotalSlots());
+
+        // 根据时间自动设置状态
+        activity.setStatus(determineStatus(vo.getStartTime(), vo.getEndTime()));
+
         groupActivityService.save(activity);
 
         // 保存图片关联
@@ -57,26 +93,40 @@ public class GroupActivityController {
 
     @PutMapping("/{id}")
     public Result update(@PathVariable Integer id, @RequestBody GroupActivityVO vo){
-        GroupActivity activity = new GroupActivity();
-        activity.setId(id);
-        activity.setTitle(vo.getTitle());
-        activity.setDescription(vo.getDescription());
-        activity.setActivityTypeId(vo.getActivityTypeId());
-        activity.setLocationText(vo.getLocationText());
-        activity.setStartTime(vo.getStartTime());
-        activity.setEndTime(vo.getEndTime());
-        activity.setTotalSlots(vo.getTotalSlots());
-        activity.setVolunteerHoursCredit(vo.getVolunteerHoursCredit());
-        activity.setLongitude(vo.getLongitude());
-        activity.setLatitude(vo.getLatitude());
-        activity.setStatus(vo.getStatus());
-        groupActivityService.updateById(activity);
+        // 正确的更新逻辑：先查询出完整的实体，再修改需要更新的字段
+        GroupActivity activityToUpdate = groupActivityService.getById(id);
+        if (activityToUpdate == null) {
+            return Result.fail("找不到要更新的活动");
+        }
 
-        // 先删除旧关联
+        // available_slots 的计算逻辑需要使用更新前的旧值
+        int registeredCount = activityToUpdate.getTotalSlots() - activityToUpdate.getAvailableSlots();
+        int newAvailableSlots = vo.getTotalSlots() - registeredCount;
+
+        // 更新从VO传入的字段
+        activityToUpdate.setTitle(vo.getTitle());
+        activityToUpdate.setDescription(vo.getDescription());
+        activityToUpdate.setActivityTypeId(vo.getActivityTypeId());
+        activityToUpdate.setLocationText(vo.getLocationText());
+        activityToUpdate.setStartTime(vo.getStartTime());
+        activityToUpdate.setEndTime(vo.getEndTime());
+        activityToUpdate.setTotalSlots(vo.getTotalSlots());
+        activityToUpdate.setVolunteerHoursCredit(vo.getVolunteerHoursCredit());
+        activityToUpdate.setLongitude(vo.getLongitude());
+        activityToUpdate.setLatitude(vo.getLatitude());
+
+        // 设置新计算出的 available_slots
+        activityToUpdate.setAvailableSlots(newAvailableSlots > 0 ? newAvailableSlots : 0);
+
+        // 根据时间自动设置状态
+        activityToUpdate.setStatus(determineStatus(vo.getStartTime(), vo.getEndTime()));
+
+        groupActivityService.updateById(activityToUpdate);
+
+        // 更新图片关联：先删除旧关联，再插入新关联
         groupActivityImageMapper.delete(
                 new QueryWrapper<GroupActivityImage>().eq("activity_id", id)
         );
-        // 再插入新关联
         if (vo.getImageIds() != null && !vo.getImageIds().isEmpty()) {
             for (Integer imageId : vo.getImageIds()) {
                 GroupActivityImage gai = new GroupActivityImage();
@@ -90,10 +140,16 @@ public class GroupActivityController {
 
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable Integer id){
-        groupActivityService.removeById(id);
+        // 正确的删除顺序：先删除子表中的关联记录，再删除父表中的主记录
+        
+        // 1. 先删除 group_activity_image 表中所有与该活动关联的图片记录
         groupActivityImageMapper.delete(
                 new QueryWrapper<GroupActivityImage>().eq("activity_id", id)
         );
+
+        // 2. 然后再删除 group_activity 表中的活动主记录
+        groupActivityService.removeById(id);
+        
         return Result.ok();
     }
 }

@@ -2,6 +2,7 @@ package com.javawxy.backendstrayanimals.config;
 
 import com.javawxy.backendstrayanimals.utils.LoginInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -10,11 +11,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 
 import javax.annotation.Resource;
+import java.io.File;
+import java.nio.file.Paths;
 
 @Configuration
 public class MVCConfig implements WebMvcConfigurer {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+
+    @Value("${upload.path}")
+    private String uploadBasePath;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -22,7 +28,8 @@ public class MVCConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/user/sendCode",
                         "/user/login",
-                        "/upload/**")
+                        "/upload/**"
+                )
                 .order(1);
     }
 
@@ -39,6 +46,6 @@ public class MVCConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/upload/**")
-                .addResourceLocations("file:E:/classFile/fianlProject/strayAnimalCode/uploads/");
+                .addResourceLocations("file:" + uploadBasePath);
     }
 }

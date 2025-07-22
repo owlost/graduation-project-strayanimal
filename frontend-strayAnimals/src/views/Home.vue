@@ -5,6 +5,16 @@
       <el-button type="text" icon="el-icon-filter" circle></el-button>
     </el-header>
     <el-main>
+      <el-carousel height="180px" class="carousel-section">
+        <el-carousel-item v-for="item in carouselItems" :key="item.id">
+          <img :src="item.img" class="carousel-img" />
+          <div class="carousel-caption">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.subtitle }}</p>
+          </div>
+        </el-carousel-item>
+      </el-carousel>
+
       <el-row :gutter="16">
         <el-col :span="24" v-for="(item, idx) in rescueList" :key="idx" class="mb-3">
           <el-card shadow="hover" class="rescue-card">
@@ -56,7 +66,32 @@ const onNavigate = (key) => {
   }
 }
 
+// [新增] 走马灯/轮播图的数据
+// [NEW] Data for the carousel
+const carouselItems = ref([
+  {
+    id: 1,
+    img: 'https://placekitten.com/g/800/400',
+    title: '紧急：为车祸小橘筹集手术费',
+    subtitle: '点击查看详情'
+  },
+  {
+    id: 2,
+    img: 'https://placedog.net/800/400',
+    title: '周末大型领养日活动',
+    subtitle: '7月27日 | Kelvingrove公园'
+  },
+  {
+    id: 3,
+    img: 'https://placekitten.com/801/400',
+    title: '成为光，照亮它回家的路',
+    subtitle: '欢迎加入我们的志愿者团队'
+  }
+])
+
 const rescueList = ref([
+  // ... 原有数据未改变 ...
+  // ... Original data unchanged ...
   {
     img: 'https://placekitten.com/800/600',
     title: '市中心发现受伤的小猫',
@@ -109,6 +144,41 @@ const rescueList = ref([
   font-size: 20px;
   font-weight: bold;
 }
+
+/* [新增] 轮播图相关样式 */
+/* [NEW] Carousel related styles */
+.carousel-section {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  overflow: hidden; /* 确保图片圆角生效 */
+}
+.el-carousel-item {
+  position: relative; /* 为文字层定位提供基准 */
+}
+.carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.carousel-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+  color: white;
+  padding: 20px 15px 15px;
+}
+.carousel-caption h3 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+.carousel-caption p {
+  margin: 0;
+  font-size: 14px;
+}
+
 .rescue-card {
   margin-bottom: 12px;
 }
@@ -142,4 +212,4 @@ const rescueList = ref([
 .info-text {
   margin-left: 4px;
 }
-</style> 
+</style>

@@ -27,16 +27,34 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     private ImageMapper imageMapper;
 
     @Override
-    public List<GroupActivityVO> getAllWithTypeAndImages() {
-        List<GroupActivityVO> list = groupActivityMapper.selectActivityWithType();
+    public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId) {
+        List<GroupActivityVO> list = groupActivityMapper.selectActivityWithType(keyword, typeId);
         for (GroupActivityVO vo : list) {
             List<Integer> imageIds = groupActivityImageMapper.selectImageIdsByActivityId(vo.getId());
-            if (!imageIds.isEmpty()) {
+            if (imageIds != null && !imageIds.isEmpty()) {
+                // 将查询到的 imageIds 设置到 VO 中
+                vo.setImageIds(imageIds);
+                
                 List<String> urls = imageMapper.selectBatchIds(imageIds)
                         .stream().map(Image::getImageUrl).collect(Collectors.toList());
                 vo.setImageUrls(urls);
             }
         }
         return list;
+    }
+
+    @Override
+    public GroupActivityVO getByIdWithTypeAndImages(Integer id) {
+        GroupActivityVO vo = groupActivityMapper.selectActivityWithTypeById(id);
+        if (vo != null) {
+            List<Integer> imageIds = groupActivityImageMapper.selectImageIdsByActivityId(vo.getId());
+            if (imageIds != null && !imageIds.isEmpty()) {
+                vo.setImageIds(imageIds);
+                List<String> urls = imageMapper.selectBatchIds(imageIds)
+                        .stream().map(Image::getImageUrl).collect(Collectors.toList());
+                vo.setImageUrls(urls);
+            }
+        }
+        return vo;
     }
 }

@@ -35,19 +35,30 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
+import { defineProps } from 'vue'
 import { House, Calendar, CirclePlusFilled, Bell, User } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
+//receive parent's message
 const props = defineProps({
   active: {
     type: String,
     default: 'home'
   }
 })
-const emit = defineEmits(['navigate'])
-
 const onSelect = (key) => {
-  emit('navigate', key)
+  const routes = {
+    'home': '/',
+    'activity': '/activity',
+    'publish': '/publish',  // 需要创建对应路由
+    'notice': '/notice',    // 需要创建对应路由
+    'my': '/my'
+  }
+
+  if (routes[key]) {
+    router.push(routes[key])
+  }
 }
 </script>
 
@@ -58,7 +69,6 @@ const onSelect = (key) => {
   right: 0;
   bottom: 0;
   width: 100vw;
-  max-width: 480px;
   margin: 0 auto;
   background: #fff;
   border-top: 1px solid #e5e7eb;
@@ -124,4 +134,4 @@ const onSelect = (key) => {
 .publish-btn .el-icon {
   color: #fff;
 }
-</style> 
+</style>

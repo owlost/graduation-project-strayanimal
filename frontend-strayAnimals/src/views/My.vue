@@ -42,17 +42,4 @@ const handleLogout = () => {
   isLogin.value = false
 }
 
-const onNavigate = (key) => {
-  if (key === 'home') {
-    router.push('/')
-  } else if (key === 'activity') {
-    router.push('/activity')
-  } else if (key === 'publish') {
-    router.push('/publish')
-  } else if (key === 'notice') {
-    router.push('/notice')
-  } else if (key === 'my') {
-    router.push('/my')
-  }
-}
-</script> 
+</script>

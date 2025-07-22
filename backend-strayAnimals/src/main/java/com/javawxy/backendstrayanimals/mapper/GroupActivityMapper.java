@@ -5,7 +5,9 @@ import com.javawxy.backendstrayanimals.pojo.GroupActivity;
 import com.javawxy.backendstrayanimals.pojo.GroupActivityVO;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 public interface GroupActivityMapper extends BaseMapper<GroupActivity> {
-    List<GroupActivityVO> selectActivityWithType();
+    List<GroupActivityVO> selectActivityWithType(@Param("keyword") String keyword, @Param("typeId") Integer typeId);
+    GroupActivityVO selectActivityWithTypeById(@Param("id") Integer id);
 }
