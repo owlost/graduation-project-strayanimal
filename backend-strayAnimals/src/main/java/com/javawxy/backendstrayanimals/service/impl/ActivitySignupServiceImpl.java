@@ -1,0 +1,50 @@
+package com.javawxy.backendstrayanimals.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.javawxy.backendstrayanimals.dto.Result;
+import com.javawxy.backendstrayanimals.mapper.ActivitySignupMapper;
+import com.javawxy.backendstrayanimals.pojo.ActivitySignup;
+import com.javawxy.backendstrayanimals.pojo.GroupActivity;
+import com.javawxy.backendstrayanimals.service.IActivitySignupService;
+import com.javawxy.backendstrayanimals.service.IActivityTypeService;
+import com.javawxy.backendstrayanimals.service.IGroupActivityService;
+import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
+
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+
+public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper, ActivitySignup> implements IActivitySignupService {
+    @Resource
+    private IGroupActivityService groupActivityService;
+
+    @Override
+    public Result enrollActivity(Integer activityId) {
+        //1. 根据id查询活动
+        GroupActivity groupActivity = groupActivityService.getById(activityId);
+        //2. 判断活动在不在可以报名的时间范围内(如果活动已经开始就不能报名了)
+        LocalDateTime startTime = groupActivity.getStartTime();
+        if (LocalDateTime.now().isAfter(startTime)) {
+            //当前的时间已经在活动开始时间之后了 不能报名
+            return Result.fail("This activity has started. You can no longer sign up");
+        }
+        //3. 判断名额是否充足
+        if (groupActivity.getAvailableSlots() < 1) {
+            return Result.fail("no slots");
+        }
+        //4. 减去名额
+        boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1").eq("id", activityId).update();
+        if(!success){
+            return  Result.fail("fail reduce");
+        }
+        //5. 在报名表中添加数据(报名成功)
+        ActivitySignup activitySignup = new ActivitySignup();
+        Integer userId = ThreadLocalUtil.getUser().getId();
+        activitySignup.setUserId(userId);
+        activitySignup.setActivityId(activityId);
+        activitySignup.setSignupTime(LocalDateTime.now());
+        activitySignup.setStatus("SIGNED_UP");
+        this.save(activitySignup);
+        //5. 返回报名表的条目的id
+        return Result.ok(activitySignup.getId());
+    }
+}

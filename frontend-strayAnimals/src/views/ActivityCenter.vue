@@ -124,8 +124,8 @@ const onNavigate = (key) => {
 
 // --- 响应式数据 ---
 
-// 当前激活的标签页，默认为'rescues'
-const activeTab = ref('rescues');
+// 当前激活的标签页
+const activeTab = ref('activities');
 
 // 紧急救助相关数据 (保持静态)
 const rescueSearchKeyword = ref('');
