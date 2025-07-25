@@ -43,4 +43,35 @@ const router = createRouter({
   ],
 })
 
+// 全局前置守卫
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+
+  // 定义不需要登录即可访问的白名单
+  const whiteList = ['/login', '/home', '/activity']
+
+  if (token) {
+    // 如果有token
+    if (to.path === '/login') {
+      // 如果已经登录，还想去登录页，则重定向到首页
+      next({ path: '/' })
+    } else {
+      // 否则，正常放行
+      next()
+    }
+  } else {
+    // 如果没有token
+    // 检查要去的路径是否是详情页
+    const isActivityDetail = /^\/activity\/\d+$/.test(to.path);
+
+    if (whiteList.includes(to.path) || isActivityDetail) {
+      // 如果在白名单中，或者是一个活动详情页，则直接放行
+      next()
+    } else {
+      // 否则，重定向到登录页，并带上重定向地址
+      next(`/login?redirect=${to.path}`)
+    }
+  }
+})
+
 export default router

@@ -9,15 +9,18 @@ import com.javawxy.backendstrayanimals.service.IActivitySignupService;
 import com.javawxy.backendstrayanimals.service.IActivityTypeService;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-
+@Service
 public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper, ActivitySignup> implements IActivitySignupService {
     @Resource
     private IGroupActivityService groupActivityService;
 
     @Override
+    @Transactional
     public Result enrollActivity(Integer activityId) {
         //1. 根据id查询活动
         GroupActivity groupActivity = groupActivityService.getById(activityId);

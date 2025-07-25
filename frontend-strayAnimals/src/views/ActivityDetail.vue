@@ -75,7 +75,7 @@
 
     <!-- 底部悬浮按钮 -->
     <div class="bottom-bar">
-      <el-button type="primary" class="signup-button" size="large" round>
+      <el-button type="primary" @click="activitySignup" class="signup-button" size="large" round>
         立即报名 ({{ activity.availableSlots }}个名额剩余)
       </el-button>
     </div>
@@ -92,6 +92,7 @@ import api from '@/api/request';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Calendar, Location } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
 
 const route = useRoute();
 const router = useRouter();
@@ -151,6 +152,17 @@ onMounted(async () => {
     }
   }
 });
+
+const activitySignup = async() =>{
+  const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`)
+  if(res.success){
+    activity.value.availableSlots -= 1
+    ElMessage.success("sign up successful")
+  }else{
+    ElMessage.error(res.errorMsg)
+  }
+  console.log("报名按钮")
+}
 </script>
 
 <style scoped>
@@ -279,4 +291,4 @@ onMounted(async () => {
 .loading-container {
   padding: 20px;
 }
-</style> 
+</style>

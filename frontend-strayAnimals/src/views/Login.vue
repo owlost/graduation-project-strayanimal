@@ -86,6 +86,10 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { userApi } from '@/api/user'
+import { useRouter, useRoute } from 'vue-router' // 1. 导入 useRouter 和 useRoute
+
+const router = useRouter() // 2. 获取 router 实例
+const route = useRoute() // 3. 获取 route 实例
 const emit = defineEmits(['login-success'])
 
 const loading = ref(false)
@@ -193,6 +197,14 @@ const onSubmit = async () => {
       // 保存token
       localStorage.setItem('token', result.data)
       ElMessage.success('Login successful!')
+
+      // 4. 检查路由中是否有重定向地址
+      const redirect = route.query.redirect
+      if (redirect) {
+        router.push(redirect) // 如果有，则跳转到重定向地址
+      } else {
+        router.push('/') // 否则，跳转到首页
+      }
 
       // 通知父组件登录成功
       emit('login-success')

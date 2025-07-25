@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 @RestController
-@RequestMapping("activity_signup")
+@RequestMapping("/activity_signup")
 public class ActivitySignupController {
     @Resource
     private IActivitySignupService activitySignupService;
 
-    @PostMapping("enrollActivity/{id}")
+    @PostMapping("/enrollActivity/{id}")
     public Result enrollActivity(@PathVariable("id") Integer activityId){
         return activitySignupService.enrollActivity(activityId);
     }
