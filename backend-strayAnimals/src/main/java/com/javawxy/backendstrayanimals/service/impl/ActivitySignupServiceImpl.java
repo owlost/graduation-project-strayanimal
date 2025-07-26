@@ -1,5 +1,6 @@
 package com.javawxy.backendstrayanimals.service.impl;
 
+import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.mapper.ActivitySignupMapper;
@@ -20,7 +21,6 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
     private IGroupActivityService groupActivityService;
 
     @Override
-    @Transactional
     public Result enrollActivity(Integer activityId) {
         //1. 根据id查询活动
         GroupActivity groupActivity = groupActivityService.getById(activityId);
@@ -38,14 +38,27 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
         if(!ThreadLocalUtil.getUser().getRole().equals("VOLUNTEER")){
             return Result.fail("Only volunteer can enroll, plz go my page to become volunteer");
         }
+
+        return creatSignupItem(activityId);
+    }
+
+    @Transactional
+    public synchronized Result creatSignupItem(Integer activityId) {
+        //判断当前用户有没有报名过(如果已经报名了就无法再次报名)
+        Integer userId = ThreadLocalUtil.getUser().getId();
+        Long count = query().eq("user_id", userId).eq("activity_id", activityId).count();
+        if(count > 0){
+            return Result.fail("u have already enrolled.");
+        }
         //4. 减去名额
-        boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1").eq("id", activityId).update();
+        boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1")
+                .eq("id", activityId).gt("available_slots", 0) //一定要确保大于0
+                .update();
         if(!success){
-            return  Result.fail("fail reduce");
+            return Result.fail("fail reduce");
         }
         //5. 在报名表中添加数据(报名成功)
         ActivitySignup activitySignup = new ActivitySignup();
-        Integer userId = ThreadLocalUtil.getUser().getId();
         activitySignup.setUserId(userId);
         activitySignup.setActivityId(activityId);
         activitySignup.setSignupTime(LocalDateTime.now());
