@@ -10,11 +10,13 @@ import com.javawxy.backendstrayanimals.service.IActivitySignupService;
 import com.javawxy.backendstrayanimals.service.IActivityTypeService;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
+import org.springframework.aop.framework.AopContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+
 @Service
 public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper, ActivitySignup> implements IActivitySignupService {
     @Resource
@@ -35,36 +37,42 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
             return Result.fail("no slots");
         }
         //判断当前用户是不是志愿者(只有志愿者才能报名)
-        if(!ThreadLocalUtil.getUser().getRole().equals("VOLUNTEER")){
+        if (!ThreadLocalUtil.getUser().getRole().equals("VOLUNTEER")) {
             return Result.fail("Only volunteer can enroll, plz go my page to become volunteer");
         }
-
-        return creatSignupItem(activityId);
+        Integer userId = ThreadLocalUtil.getUser().getId();
+        //同个用户加一把锁就行, 不然如果所有用户公用一把锁效率太低也没有必要
+        //也要确保事务提交完再有下一个线程进入
+        synchronized (userId.toString().intern()) {
+            IActivitySignupService o =(IActivitySignupService) AopContext.currentProxy();
+            return o.creatSignupItem(activityId, userId);
+        }
     }
+
 
     @Transactional
-    public synchronized Result creatSignupItem(Integer activityId) {
+    public Result creatSignupItem(Integer activityId, Integer userId) {
         //判断当前用户有没有报名过(如果已经报名了就无法再次报名)
-        Integer userId = ThreadLocalUtil.getUser().getId();
-        Long count = query().eq("user_id", userId).eq("activity_id", activityId).count();
-        if(count > 0){
-            return Result.fail("u have already enrolled.");
+            Long count = query().eq("user_id", userId).eq("activity_id", activityId).count();
+            if (count > 0) {
+                return Result.fail("u have already enrolled.");
+            }
+            //4. 减去名额
+            boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1")
+                    .eq("id", activityId).gt("available_slots", 0) //一定要确保大于0
+                    .update();
+            if (!success) {
+                return Result.fail("fail reduce");
+            }
+            //5. 在报名表中添加数据(报名成功)
+            ActivitySignup activitySignup = new ActivitySignup();
+            activitySignup.setUserId(userId);
+            activitySignup.setActivityId(activityId);
+            activitySignup.setSignupTime(LocalDateTime.now());
+            activitySignup.setStatus("SIGNED_UP");
+            this.save(activitySignup);
+            //5. 返回报名表的条目的id
+            return Result.ok(activitySignup.getId());
         }
-        //4. 减去名额
-        boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1")
-                .eq("id", activityId).gt("available_slots", 0) //一定要确保大于0
-                .update();
-        if(!success){
-            return Result.fail("fail reduce");
-        }
-        //5. 在报名表中添加数据(报名成功)
-        ActivitySignup activitySignup = new ActivitySignup();
-        activitySignup.setUserId(userId);
-        activitySignup.setActivityId(activityId);
-        activitySignup.setSignupTime(LocalDateTime.now());
-        activitySignup.setStatus("SIGNED_UP");
-        this.save(activitySignup);
-        //5. 返回报名表的条目的id
-        return Result.ok(activitySignup.getId());
-    }
+
 }
