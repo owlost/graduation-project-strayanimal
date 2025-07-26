@@ -34,6 +34,10 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
         if (groupActivity.getAvailableSlots() < 1) {
             return Result.fail("no slots");
         }
+        //判断当前用户是不是志愿者(只有志愿者才能报名)
+        if(!ThreadLocalUtil.getUser().getRole().equals("VOLUNTEER")){
+            return Result.fail("Only volunteer can enroll, plz go my page to become volunteer");
+        }
         //4. 减去名额
         boolean success = groupActivityService.update().setSql("available_slots = available_slots - 1").eq("id", activityId).update();
         if(!success){

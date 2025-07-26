@@ -62,4 +62,12 @@ public class UserController {
         }
         return Result.ok();
     }
+
+    /**
+     * 成为志愿者
+     */
+    @PostMapping("/become_volunteer")
+    public Result becomeVolunteer(@RequestHeader("Authorization") String token) {
+        return userService.becomeVolunteer(token);
+    }
 }

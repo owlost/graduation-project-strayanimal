@@ -163,7 +163,7 @@ const editForm = ref({
 
 const activityTypes = ref([])
 
-// getToken, for safty. put it in uplode component "header"
+// 获取token 传给后端进行验证
 const uploadHeaders = computed(() => ({
   // localStorage is a part of browser(在login的代码中保存)
   Authorization: typeof window !== 'undefined' ? localStorage.getItem('token') : ''
@@ -412,13 +412,13 @@ const handleRemove = (file, fileListArr) => {
   if (file.id) {
     const idToRemove = file.id;
     const urlToRemove = file.url.replace(backendBaseUrl, ''); // 从完整url中移除前缀，得到相对url
-    
+
     // 从 imageIds 数组中移除
     const idIdx = editForm.value.imageIds.indexOf(idToRemove);
     if (idIdx !== -1) {
       editForm.value.imageIds.splice(idIdx, 1);
     }
-    
+
     // 从 imageUrls 数组中移除
     const urlIdx = editForm.value.imageUrls.indexOf(urlToRemove);
     if (urlIdx !== -1) {
@@ -435,7 +435,7 @@ const handleRemove = (file, fileListArr) => {
        }
     }
   }
-  
+
   fileList.value = fileListArr;
 }
 </script>

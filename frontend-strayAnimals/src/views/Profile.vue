@@ -8,12 +8,16 @@
       <el-card class="profile-card">
         <el-row align="middle">
           <el-col :span="6">
-            <el-avatar :src="user.avatar || defaultAvatar" :size="80" />
+            <el-avatar :src="user.avatarUrl || defaultAvatar" :size="80" />
           </el-col>
           <el-col :span="18">
             <div class="profile-info">
-              <div class="nickname">{{ user.nickname || user.username }}</div>
-              <el-tag type="success" size="small" class="ml-1">认证志愿者</el-tag>
+              <div class="nickname">{{ user.username }}</div>
+              <!-- 根据角色显示不同Tag -->
+              <el-tag v-if="user.role === 'VOLUNTEER'" type="success" size="small" class="ml-1">认证志愿者</el-tag>
+              <el-tag v-else-if="user.role === 'ADMIN'" type="warning" size="small" class="ml-1">管理员</el-tag>
+              <el-tag v-else-if="user.role === 'REGULAR_USER'" type="info" size="small" class="ml-1">普通用户</el-tag>
+              <el-tag v-else type="info" size="small" class="ml-1">普通用户</el-tag>
             </div>
           </el-col>
         </el-row>
@@ -40,9 +44,10 @@
       </el-row>
       <el-card class="menu-list">
         <el-menu class="el-menu-vertical-demo" :default-active="''">
-          <el-menu-item @click="onQuiz">
-            <el-icon><document /></el-icon>
-            <span>志愿者答题</span>
+          <!-- 根据角色显示不同菜单项 -->
+          <el-menu-item v-if="user.role === 'REGULAR_USER'" @click="navigateToBecomeVolunteer">
+            <el-icon><UserFilled /></el-icon>
+            <span>成为志愿者</span>
           </el-menu-item>
           <el-menu-item @click="onLogout">
             <el-icon><switch-button /></el-icon>
@@ -56,41 +61,43 @@
 
 <script setup>
 import { ref, onMounted, defineEmits } from 'vue'
+import { useRouter } from 'vue-router'
+import api from '@/api/request' // 1. 导入标准api实例，替换axios
 import defaultAvatar from '@/assets/defult_avatar.jpg'
-import axios from 'axios'
-import { Document, SwitchButton } from '@element-plus/icons-vue'
+import { Document, SwitchButton, UserFilled } from '@element-plus/icons-vue'
 
+const router = useRouter()
 const emit = defineEmits(['logout'])
 const user = ref(null)
 
 const fetchUser = async () => {
   try {
-    const token = localStorage.getItem('token')
-    if (!token) throw new Error('no token')
-    const res = await axios.get('/api/user/me', {
-      headers: { Authorization: token }
-    })
-    if (res.data && res.data.success && res.data.data) {
-      user.value = res.data.data
+    // 2. 使用标准api实例，并简化错误处理，因为它已经在拦截器中处理
+    const res = await api.get('/user/me')
+    if (res.success) {
+      user.value = res.data
+      // 3. 在这里打印获取到的用户数据
+      console.log('【调试日志 - Profile.vue】: 获取到的用户数据:', user.value)
     } else {
-      throw new Error('not login')
+      // 拦截器已处理错误信息，这里可以只做登出
+      emit('logout')
     }
   } catch (e) {
-    localStorage.removeItem('token')
+    // 拦截器会处理网络错误和401，这里主要是为了捕获意外情况
+    console.error("fetchUser 失败:", e)
     emit('logout')
   }
 }
 
 onMounted(fetchUser)
 
-const onQuiz = () => {
-  // 跳转到志愿者答题页面（待实现）
-  alert('跳转到志愿者答题页面')
+const navigateToBecomeVolunteer = () => {
+  router.push('/become_volunteer')
 }
 const onLogout = async () => {
   const token = localStorage.getItem('token')
   try {
-    await axios.post('/api/user/logout', {}, { headers: { Authorization: token } })
+    await api.post('/user/logout', {}, { headers: { Authorization: token } })
   } catch {}
   localStorage.removeItem('token')
   emit('logout')
@@ -163,4 +170,4 @@ const onLogout = async () => {
 .el-menu {
   border: none;
 }
-</style> 
+</style>

@@ -10,4 +10,5 @@ public interface IUserService extends IService<User> {
 
     Result login(LoginDTO loginDTO);
 
+    Result becomeVolunteer(String token);
 }

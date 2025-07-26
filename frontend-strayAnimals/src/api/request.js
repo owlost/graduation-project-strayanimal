@@ -9,7 +9,7 @@ const instance = axios.create({
   timeout: 10000 // 请求超时时间
 })
 
-// 请求拦截器
+// 请求拦截器 -- 为所有请求添加token
 instance.interceptors.request.use(
   config => {
     // 在发送请求前做些什么

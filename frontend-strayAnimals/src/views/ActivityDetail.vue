@@ -157,11 +157,11 @@ const activitySignup = async() =>{
   const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`)
   if(res.success){
     activity.value.availableSlots -= 1
-    ElMessage.success("sign up successful")
+    ElMessage.success("sign up successful, signup id:" + ref.data)
   }else{
     ElMessage.error(res.errorMsg)
   }
-  console.log("报名按钮")
+  console.log("click 报名按钮")
 }
 </script>
 

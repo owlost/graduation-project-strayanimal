@@ -31,12 +31,21 @@ public class LoginInterceptor implements HandlerInterceptor {
         String key = Constants.LOGIN_USER_KEY + token;
         //2.get the user according to token(get all entries)
         Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
-        if(entries == null || entries.isEmpty()){
+        System.out.println(entries);
+        
+        // ---- 【调试日志】 ----
+        if (entries == null || entries.isEmpty()) {
+            System.out.println("【调试日志】: 拦截器发现Redis中不存在或已过期, key: " + key + "。将返回401。");
             response.setStatus(401);
             return false;
+        } else {
+            System.out.println("【调试日志】: 拦截器在Redis中找到key: " + key + "。将刷新有效期并放行。");
         }
+        // ---- 【调试日志结束】 ----
+
         //        5. 存在的话就转换成UserDTO对象
         UserDTO userDTO = BeanUtil.fillBeanWithMap(entries, new UserDTO(), false);
+        System.out.println(userDTO);
         //6. 保存信息到threadlocal
         ThreadLocalUtil.saveUser(userDTO);
         //7. refresh token expired time

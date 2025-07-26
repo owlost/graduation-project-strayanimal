@@ -5,6 +5,7 @@ import Home from '../views/Home.vue'
 import Admin from '../views/Admin.vue'
 import ActivityCenter from '../views/ActivityCenter.vue'
 import ActivityDetail from '../views/ActivityDetail.vue' // 导入新组件
+import BecomeVolunteerView from '../views/BecomeVolunteerView.vue' // 1. 导入新组件
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -39,6 +40,12 @@ const router = createRouter({
       name: 'activity-detail',
       component: ActivityDetail,
       props: true // 自动将路由参数作为props传递给组件
+    },
+    { // 2. 添加新路由
+      path: '/become_volunteer',
+      name: 'become-volunteer',
+      component: BecomeVolunteerView,
+      meta: { requiresAuth: true } // 标记这个页面需要登录
     }
   ],
 })
@@ -68,8 +75,14 @@ router.beforeEach((to, from, next) => {
       // 如果在白名单中，或者是一个活动详情页，则直接放行
       next()
     } else {
-      // 否则，重定向到登录页，并带上重定向地址
-      next(`/login?redirect=${to.path}`)
+      // 检查路由元信息是否需要认证
+      if (to.matched.some(record => record.meta.requiresAuth)) {
+        // 否则，重定向到登录页，并带上重定向地址
+        next(`/login?redirect=${to.path}`)
+      } else {
+        // 如果不需要认证，则直接放行
+        next()
+      }
     }
   }
 })
