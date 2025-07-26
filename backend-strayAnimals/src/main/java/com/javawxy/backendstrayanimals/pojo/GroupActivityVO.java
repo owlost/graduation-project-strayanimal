@@ -19,8 +19,8 @@ public class GroupActivityVO {
     private Integer availableSlots;
     private String status;
     private Integer volunteerHoursCredit;
-    private BigDecimal longitude;
-    private BigDecimal latitude;
+    private Double longitude;
+    private Double latitude;
     private List<String> imageUrls; // 图片URL列表
     private List<Integer> imageIds; // 新增/编辑时用
 }

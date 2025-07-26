@@ -11,6 +11,7 @@ import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,8 +25,10 @@ public class GroupActivityController {
 
     @GetMapping
     public Result viewAll(@RequestParam(required = false) String keyword,
-                            @RequestParam(required = false) Integer typeId){
-        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId);
+                          @RequestParam(required = false) Integer typeId,
+                          @RequestParam(required = false) Double longitude,
+                          @RequestParam(required = false) Double latitude) {
+        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId,longitude,latitude);
         return Result.ok(list);
     }
 
@@ -54,7 +57,7 @@ public class GroupActivityController {
     }
 
     @PostMapping
-    public Result add(@RequestBody GroupActivityVO vo){
+    public Result add(@RequestBody GroupActivityVO vo) {
         GroupActivity activity = new GroupActivity();
         // 拷贝属性
         activity.setTitle(vo.getTitle());
@@ -70,7 +73,7 @@ public class GroupActivityController {
 
         // 从ThreadLocal中获取当前登录用户的ID
         activity.setCreatorId(ThreadLocalUtil.getUser().getId());
-        
+
         // 新增时，可用名额等于总名额
         activity.setAvailableSlots(vo.getTotalSlots());
 
@@ -92,7 +95,7 @@ public class GroupActivityController {
     }
 
     @PutMapping("/{id}")
-    public Result update(@PathVariable Integer id, @RequestBody GroupActivityVO vo){
+    public Result update(@PathVariable Integer id, @RequestBody GroupActivityVO vo) {
         // 正确的更新逻辑：先查询出完整的实体，再修改需要更新的字段
         GroupActivity activityToUpdate = groupActivityService.getById(id);
         if (activityToUpdate == null) {
@@ -139,9 +142,9 @@ public class GroupActivityController {
     }
 
     @DeleteMapping("/{id}")
-    public Result delete(@PathVariable Integer id){
+    public Result delete(@PathVariable Integer id) {
         // 正确的删除顺序：先删除子表中的关联记录，再删除父表中的主记录
-        
+
         // 1. 先删除 group_activity_image 表中所有与该活动关联的图片记录
         groupActivityImageMapper.delete(
                 new QueryWrapper<GroupActivityImage>().eq("activity_id", id)
@@ -149,7 +152,7 @@ public class GroupActivityController {
 
         // 2. 然后再删除 group_activity 表中的活动主记录
         groupActivityService.removeById(id);
-        
+
         return Result.ok();
     }
 }

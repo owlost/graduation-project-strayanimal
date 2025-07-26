@@ -33,7 +33,7 @@ public class User {
 
     private LocalDateTime lastLoginTime;
 
-    private BigDecimal lastKnownLatitude;
+    private Double lastKnownLatitude;
 
-    private BigDecimal lastKnownLongitude;
+    private Double lastKnownLongitude;
 }

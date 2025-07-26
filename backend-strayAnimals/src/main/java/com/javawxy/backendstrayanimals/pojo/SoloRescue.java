@@ -26,9 +26,9 @@ public class SoloRescue {
 
     private String locationText;
 
-    private BigDecimal longitude;
+    private Double longitude;
 
-    private BigDecimal latitude;
+    private Double latitude;
 
     private String contactInfo;
 

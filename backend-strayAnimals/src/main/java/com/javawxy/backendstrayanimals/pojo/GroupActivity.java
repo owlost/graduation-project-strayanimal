@@ -30,9 +30,9 @@ public class GroupActivity {
 
     private String locationText;
 
-    private BigDecimal longitude;
+    private Double longitude;
 
-    private BigDecimal latitude;
+    private Double latitude;
 
     private Integer totalSlots;
 

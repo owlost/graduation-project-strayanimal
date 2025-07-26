@@ -37,7 +37,7 @@ public class VolunteerLog {
      * The number of volunteer hours awarded for the activity.
      * 该活动授予的志愿时长。
      */
-    private BigDecimal awardedHours;
+    private Double awardedHours;
 
     /**
      * A short, human-readable description of the activity performed.
