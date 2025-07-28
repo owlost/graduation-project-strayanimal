@@ -13,4 +13,6 @@ public class UserDTO {
     private String username;
     private String avatarUrl;
     private String role;
+    private Double longitude;
+    private  Double latitude;
 }

@@ -23,4 +23,5 @@ public class GroupActivityVO {
     private Double latitude;
     private List<String> imageUrls; // 图片URL列表
     private List<Integer> imageIds; // 新增/编辑时用
+    private Double distance;
 }

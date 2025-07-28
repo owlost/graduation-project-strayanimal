@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.javawxy.backendstrayanimals.utils.Constants.GROUPACTIVITY_GEO_KEY;
+
 @SpringBootTest
 public class ApplicationTests {
     @Resource
@@ -27,7 +29,7 @@ public class ApplicationTests {
         Map<Integer, List<GroupActivity>> collect = list.stream().collect(Collectors.groupingBy(GroupActivity::getActivityTypeId));
         for(Map.Entry<Integer, List<GroupActivity>> entry :  collect.entrySet()){
             Integer typeId = entry.getKey();
-            String key = "groupActivity:geo:" + typeId;
+            String key = GROUPACTIVITY_GEO_KEY  + typeId;
             List<GroupActivity> value = entry.getValue();
             ArrayList<RedisGeoCommands.GeoLocation<String>> locations
                     = new ArrayList<>(value.size());

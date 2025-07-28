@@ -1,6 +1,7 @@
 package com.javawxy.backendstrayanimals.pojo;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -47,4 +48,7 @@ public class GroupActivity {
     private LocalDateTime updateTime;
 
     private Integer volunteerHoursCredit;
+
+    @TableField(exist = false)
+    private Double distance;
 }

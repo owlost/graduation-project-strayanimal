@@ -9,6 +9,7 @@ public class Constants {
     public static final long  LOGIN_CODE_TIME = 2L;
     public static final String LOGIN_USER_KEY = "login:token:";
     public static final Long LOGIN_USER_TTL = 30L; // 设置为30分钟
+    public static final String GROUPACTIVITY_GEO_KEY = "groupActivity:geo:";
     
     // 测试环境标志，设置为true开启测试模式
     public static final boolean TEST_MODE = true;
