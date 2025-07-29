@@ -81,6 +81,7 @@
                 <div class="card-body">
                   <h3 class="card-title">{{ activity.title }}</h3>
                   <p class="card-subtitle">{{ activity.startTime }}</p>
+                  <p v-if="activity.distance" class="card-distance">距离 {{ activity.distance }} km</p>
                   <el-button type="primary" size="small" class="signup-button" @click.stop="viewDetails(activity.id)">View Details</el-button>
                 </div>
               </el-card>
@@ -97,30 +98,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'; // 引入 watch
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BottomNav from '@/components/BottomNav.vue';
 import { Search } from '@element-plus/icons-vue';
 import api from '@/api/request';
 
 const router = useRouter();
-
-// 和你 My.vue 中完全一样的导航逻辑
-const onNavigate = (key) => {
-  if (key === 'home') {
-    router.push('/');
-  } else if (key === 'activity') {
-    router.push('/activity');
-  } else if (key === 'publish') {
-    // 假设跳转到发布页
-    // router.push('/publish');
-  } else if (key === 'notice') {
-    // 假设跳转到通知页
-    // router.push('/notice');
-  } else if (key === 'my') {
-    router.push('/my');
-  }
-};
 
 // --- 响应式数据 ---
 
@@ -140,17 +124,57 @@ const rescues = ref([
 // 集体活动相关数据
 const activitySearchKeyword = ref('');
 const activitySortOrder = ref('distance');
-const activityTypeFilter = ref(null); // 初始值改为null，表示“所有类型”
-const groupActivities = ref([]); // 初始为空数组，等待API加载
-const activityTypes = ref([]); // 用于存储从后端获取的活动类型
+const activityTypeFilter = ref(null);
+const groupActivities = ref([]);
+const activityTypes = ref([]);
 
-const backendBaseUrl = 'http://localhost:8080'; // 定义后端地址
+// 用户位置信息
+const userLocation = ref({
+  longitude: null,
+  latitude: null
+});
+
+const backendBaseUrl = 'http://localhost:8080';
 const fullImageUrl = (url) => {
   if (!url) return '';
   return url.startsWith('http') ? url : backendBaseUrl + url;
 };
 
 // --- 方法 ---
+
+// 获取用户位置
+const getUserLocation = () => {
+  return new Promise((resolve) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          userLocation.value.longitude = position.coords.longitude;
+          userLocation.value.latitude = position.coords.latitude;
+          console.log('获取到用户位置:', userLocation.value);
+          resolve(userLocation.value);
+        },
+        (error) => {
+          console.warn('获取用户位置失败:', error.message);
+          // 如果获取位置失败，使用默认位置（例如：北京）
+          userLocation.value.longitude = 116.4074;
+          userLocation.value.latitude = 39.9042;
+          resolve(userLocation.value);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 600000 // 10分钟缓存
+        }
+      );
+    } else {
+      console.warn('浏览器不支持获取地理位置');
+      // 使用默认位置
+      userLocation.value.longitude = 116.4074;
+      userLocation.value.latitude = 39.9042;
+      resolve(userLocation.value);
+    }
+  });
+};
 
 // 获取集体活动列表数据
 const fetchGroupActivities = async () => {
@@ -162,6 +186,14 @@ const fetchGroupActivities = async () => {
     if (activityTypeFilter.value) {
       params.typeId = activityTypeFilter.value;
     }
+    
+    // 如果按距离排序，添加用户位置参数
+    if (activitySortOrder.value === 'distance' && userLocation.value.longitude && userLocation.value.latitude) {
+      params.longitude = userLocation.value.longitude;
+      params.latitude = userLocation.value.latitude;
+    }
+
+    console.log('请求参数:', params); // 调试用
 
     const res = await api.get('/group_activity', { params });
     if (res.success && Array.isArray(res.data)) {
@@ -174,7 +206,9 @@ const fetchGroupActivities = async () => {
           : 'https://placehold.co/300x300?text=No+Image', // 默认图片
         title: activity.title,
         // 简单格式化时间，你可以根据需要使用更复杂的库如dayjs
-        startTime: new Date(activity.startTime).toLocaleString('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        startTime: new Date(activity.startTime).toLocaleString('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        // 添加距离信息显示
+        distance: activity.distance ? activity.distance.toFixed(2) : null
       }));
     } else {
       groupActivities.value = [];
@@ -219,12 +253,12 @@ const viewDetails = (id) => {
 
 // --- 生命周期钩子 ---
 
-onMounted(() => {
-  // 页面加载时，获取集体活动数据
+onMounted(async () => {
+  // 先获取用户位置
+  await getUserLocation();
+  // 然后获取活动数据和类型数据
   fetchGroupActivities();
-  fetchActivityTypes(); // 页面加载时获取活动类型
-  // 你也可以在这里获取紧急救助的数据
-  // fetchRescues();
+  fetchActivityTypes();
 });
 
 </script>
@@ -328,6 +362,12 @@ onMounted(() => {
   font-size: 0.75rem; /* 12px */
   color: #6b7280;
   margin-top: 4px;
+}
+.card-distance {
+  font-size: 0.75rem; /* 12px */
+  color: #3b82f6;
+  margin-top: 4px;
+  font-weight: 500;
 }
 .status-tag {
   margin-top: 8px;

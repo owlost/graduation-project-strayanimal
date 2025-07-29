@@ -2,15 +2,15 @@ package com.javawxy.backendstrayanimals.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.javawxy.backendstrayanimals.mapper.ActivityTypeMapper;
 import com.javawxy.backendstrayanimals.mapper.GroupActivityImageMapper;
 import com.javawxy.backendstrayanimals.mapper.GroupActivityMapper;
 import com.javawxy.backendstrayanimals.mapper.ImageMapper;
+import com.javawxy.backendstrayanimals.pojo.ActivityType;
 import com.javawxy.backendstrayanimals.pojo.GroupActivity;
 import com.javawxy.backendstrayanimals.pojo.GroupActivityVO;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
-import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
-import net.bytebuddy.build.HashCodeAndEqualsPlugin;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResult;
@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 import com.javawxy.backendstrayanimals.pojo.Image;
 
 import javax.annotation.Resource;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +40,8 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     private GroupActivityImageMapper groupActivityImageMapper;
     @Autowired
     private ImageMapper imageMapper;
+    @Autowired
+    private ActivityTypeMapper activityTypeMapper;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
@@ -64,37 +65,98 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             return list;
         }
         //从redis里面根据距离查询, 需要的结果是活动id和距离
-        String key = GROUPACTIVITY_GEO_KEY + typeId;
-        Double userLongitude = ThreadLocalUtil.getUser().getLastKnownLongitude();
-        Double userLatitude = ThreadLocalUtil.getUser().getLastKnownLatitude();
-        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
-                GeoReference.fromCoordinate(userLongitude, userLatitude),
-                new Distance(5000),
-                RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
-        if (results == null) {
-            //没查到东西 空集合
-            return null;
+        List<Integer> allIds = new ArrayList<>();
+        Map<Integer, Distance> allDistanceMap = new HashMap<>();
+        
+        if (typeId != null) {
+            // 查询指定类型的活动
+            String key = GROUPACTIVITY_GEO_KEY + typeId;
+            GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
+                    GeoReference.fromCoordinate(longitude, latitude),
+                    new Distance(5000),
+                    RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
+            if (results != null) {
+                List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
+                for (GeoResult<RedisGeoCommands.GeoLocation<String>> list : resultLists) {
+                    int groupActivityId = Integer.parseInt(list.getContent().getName());
+                    allIds.add(groupActivityId);
+                    Distance distance = list.getDistance();
+                    allDistanceMap.put(groupActivityId, distance);
+                }
+            }
+        } else {
+            // 查询所有类型的活动，需要遍历所有类型
+            List<ActivityType> activityTypes = activityTypeMapper.selectList(null);
+            for (ActivityType activityType : activityTypes) {
+                String key = GROUPACTIVITY_GEO_KEY + activityType.getId();
+                GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
+                        GeoReference.fromCoordinate(longitude, latitude),
+                        new Distance(5000),
+                        RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
+                if (results != null) {
+                    List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
+                    for (GeoResult<RedisGeoCommands.GeoLocation<String>> list : resultLists) {
+                        int groupActivityId = Integer.parseInt(list.getContent().getName());
+                        allIds.add(groupActivityId);
+                        Distance distance = list.getDistance();
+                        allDistanceMap.put(groupActivityId, distance);
+                    }
+                }
+            }
+            // 对所有活动按距离排序
+            allIds.sort((a, b) -> {
+                double distanceA = allDistanceMap.get(a).getValue();
+                double distanceB = allDistanceMap.get(b).getValue();
+                return Double.compare(distanceA, distanceB);
+            });
         }
-        List<Integer> ids = new ArrayList<>();
-        Map<Integer, Distance> distanceMap = new HashMap<>();
-        //解析出id(在list里面已经排序好了!)
-        List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
-        for (GeoResult<RedisGeoCommands.GeoLocation<String>> list : resultLists) {
-            int groupActivityId = Integer.parseInt(list.getContent().getName());
-            //use list store ids to ensure the ordered
-            ids.add(groupActivityId);
-            Distance distance = list.getDistance();
-            distanceMap.put(groupActivityId, distance);
+        
+        // 如果没有找到任何活动，直接返回空列表
+        if (allIds.isEmpty()) {
+            return new ArrayList<>();
         }
-        List<GroupActivity> orderedGroupActivity = new ArrayList<>();
+        
         //准备有序的string, 为下面的数据库按序查询做准备
-        String idStr = StrUtil.join(",", ids);
-        List<GroupActivity> groupActivities = query().in("id", ids).last("ORDER BY FIELD(id," + idStr + ")").list();
+        String idStr = StrUtil.join(",", allIds);
+        List<GroupActivity> groupActivities = query().in("id", allIds).last("ORDER BY FIELD(id," + idStr + ")").list();
+        
+        // 将GroupActivity转换为GroupActivityVO并设置距离信息
+        List<GroupActivityVO> result = new ArrayList<>();
         for(GroupActivity gp : groupActivities){
-            gp.setDistance(distanceMap.get(gp.getId()).getValue());
+            GroupActivityVO vo = new GroupActivityVO();
+            vo.setId(gp.getId());
+            vo.setTitle(gp.getTitle());
+            vo.setDescription(gp.getDescription());
+            vo.setActivityTypeId(gp.getActivityTypeId());
+            vo.setLocationText(gp.getLocationText());
+            vo.setStartTime(gp.getStartTime());
+            vo.setEndTime(gp.getEndTime());
+            vo.setTotalSlots(gp.getTotalSlots());
+            vo.setAvailableSlots(gp.getAvailableSlots());
+            vo.setStatus(gp.getStatus());
+            vo.setVolunteerHoursCredit(gp.getVolunteerHoursCredit());
+            vo.setLongitude(gp.getLongitude());
+            vo.setLatitude(gp.getLatitude());
+            // 设置距离信息（转换为公里，保留两位小数）
+            vo.setDistance(Math.round(allDistanceMap.get(gp.getId()).getValue() * 100.0) / 100.0);            // 获取活动类型名称
+            ActivityType activityType = activityTypeMapper.selectById(gp.getActivityTypeId());
+            if (activityType != null) {
+                vo.setActivityTypeName(activityType.getTypeName());
+            }
+            
+            // 获取图片信息
+            List<Integer> imageIds = groupActivityImageMapper.selectImageIdsByActivityId(vo.getId());
+            if (imageIds != null && !imageIds.isEmpty()) {
+                vo.setImageIds(imageIds);
+                List<String> urls = imageMapper.selectBatchIds(imageIds)
+                        .stream().map(Image::getImageUrl).collect(Collectors.toList());
+                vo.setImageUrls(urls);
+            }
+            
+            result.add(vo);
         }
-        //return groupActivities;
-        return null;
+        
+        return result;
     }
 
     @Override
