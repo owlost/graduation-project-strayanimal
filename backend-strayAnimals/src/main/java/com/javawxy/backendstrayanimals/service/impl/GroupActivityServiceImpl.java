@@ -65,8 +65,8 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         }
         //从redis里面根据距离查询, 需要的结果是活动id和距离
         String key = GROUPACTIVITY_GEO_KEY + typeId;
-        Double userLongitude = ThreadLocalUtil.getUser().getLongitude();
-        Double userLatitude = ThreadLocalUtil.getUser().getLatitude();
+        Double userLongitude = ThreadLocalUtil.getUser().getLastKnownLongitude();
+        Double userLatitude = ThreadLocalUtil.getUser().getLastKnownLatitude();
         GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                 GeoReference.fromCoordinate(userLongitude, userLatitude),
                 new Distance(5000),

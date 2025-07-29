@@ -102,6 +102,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
 //      如果user不存在就创建新用户,并且赋给user
             user = creatWithPhone(phone);
         }
+        System.out.println("在loginImpl中打印获取到的user" + user);
 //        把User转换成UserDTO
         UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
         //保存用户到session(此时user中无论如何都有值)

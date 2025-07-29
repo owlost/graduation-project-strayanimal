@@ -1,5 +1,12 @@
 # graduation-project-strayAnimal
 
+## frontend use vite, so plz use follow command to run
+
+```bash
+npm install
+npm run dev
+```
+
 
 
 ## Getting started
