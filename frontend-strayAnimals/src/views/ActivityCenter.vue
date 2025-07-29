@@ -81,7 +81,7 @@
                 <div class="card-body">
                   <h3 class="card-title">{{ activity.title }}</h3>
                   <p class="card-subtitle">{{ activity.startTime }}</p>
-                  <p v-if="activity.distance" class="card-distance">距离 {{ activity.distance }} km</p>
+                  <p v-if="activity.distance" class="card-distance">距离 {{ activity.distance }} m</p>
                   <el-button type="primary" size="small" class="signup-button" @click.stop="viewDetails(activity.id)">View Details</el-button>
                 </div>
               </el-card>
@@ -103,23 +103,24 @@ import { useRouter } from 'vue-router';
 import BottomNav from '@/components/BottomNav.vue';
 import { Search } from '@element-plus/icons-vue';
 import api from '@/api/request';
+import { debounce } from 'lodash-es'; // 需要安装 lodash-es
 
 const router = useRouter();
 
-// --- 响应式数据 ---
+// --- 常量定义 ---
+const BACKEND_BASE_URL = 'http://localhost:8080';
+const DEFAULT_LOCATION = {
+  longitude: 116.4074,
+  latitude: 39.9042
+};
 
-// 当前激活的标签页
+// --- 响应式数据 ---
 const activeTab = ref('activities');
 
-// 紧急救助相关数据 (保持静态)
+// 紧急救助相关数据
 const rescueSearchKeyword = ref('');
 const rescueSortOrder = ref('distance');
-const rescues = ref([
-  { id: 1, imageUrl: 'https://placekitten.com/300/300', title: '市中心发现受伤的小猫', distance: 0.8, status: 'unclaimed', statusText: '待认领' },
-  { id: 2, imageUrl: 'https://placedog.net/300/300', title: '公园里很瘦的小狗', distance: 2.1, status: 'in_progress', statusText: '进行中' },
-  { id: 3, imageUrl: 'https://placekitten.com/301/301', title: '猫被困在树上下不来', distance: 3.5, status: 'completed', statusText: '已完成' },
-  { id: 4, imageUrl: 'https://placedog.net/301/301', title: '车站旁需要帮助的小狗', distance: 4.0, status: 'unclaimed', statusText: '待认领' }
-]);
+const rescues = ref([]); // 改为从后端获取
 
 // 集体活动相关数据
 const activitySearchKeyword = ref('');
@@ -134,43 +135,39 @@ const userLocation = ref({
   latitude: null
 });
 
-const backendBaseUrl = 'http://localhost:8080';
+// --- 工具函数 ---
 const fullImageUrl = (url) => {
-  if (!url) return '';
-  return url.startsWith('http') ? url : backendBaseUrl + url;
+  if (!url) return 'https://placehold.co/300x300?text=No+Image';
+  return url.startsWith('http') ? url : BACKEND_BASE_URL + url;
 };
 
 // --- 方法 ---
-
-// 获取用户位置
 const getUserLocation = () => {
   return new Promise((resolve) => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          userLocation.value.longitude = position.coords.longitude;
-          userLocation.value.latitude = position.coords.latitude;
+          userLocation.value = {
+            longitude: position.coords.longitude,
+            latitude: position.coords.latitude
+          };
           console.log('获取到用户位置:', userLocation.value);
           resolve(userLocation.value);
         },
         (error) => {
           console.warn('获取用户位置失败:', error.message);
-          // 如果获取位置失败，使用默认位置（例如：北京）
-          userLocation.value.longitude = 116.4074;
-          userLocation.value.latitude = 39.9042;
+          userLocation.value = { ...DEFAULT_LOCATION };
           resolve(userLocation.value);
         },
         {
           enableHighAccuracy: true,
           timeout: 10000,
-          maximumAge: 600000 // 10分钟缓存
+          maximumAge: 600000
         }
       );
     } else {
       console.warn('浏览器不支持获取地理位置');
-      // 使用默认位置
-      userLocation.value.longitude = 116.4074;
-      userLocation.value.latitude = 39.9042;
+      userLocation.value = { ...DEFAULT_LOCATION };
       resolve(userLocation.value);
     }
   });
@@ -180,35 +177,38 @@ const getUserLocation = () => {
 const fetchGroupActivities = async () => {
   try {
     const params = {};
-    if (activitySearchKeyword.value) {
-      params.keyword = activitySearchKeyword.value;
+
+    if (activitySearchKeyword.value?.trim()) {
+      params.keyword = activitySearchKeyword.value.trim();
     }
+
     if (activityTypeFilter.value) {
       params.typeId = activityTypeFilter.value;
     }
 
-    // 如果按距离排序，添加用户位置参数
-    if (activitySortOrder.value === 'distance' && userLocation.value.longitude && userLocation.value.latitude) {
+    // 如果按距离排序且有用户位置，添加坐标参数
+    if (activitySortOrder.value === 'distance' &&
+      userLocation.value.longitude &&
+      userLocation.value.latitude) {
       params.longitude = userLocation.value.longitude;
       params.latitude = userLocation.value.latitude;
     }
 
-    console.log('请求参数:', params); // 调试用
+    console.log('请求参数:', params);
 
     const res = await api.get('/group_activity', { params });
     if (res.success && Array.isArray(res.data)) {
-      // 格式化后端数据以匹配前端卡片展示需求
       groupActivities.value = res.data.map(activity => ({
         id: activity.id,
-        // 如果后端返回了多张图片，只取第一张作为封面
-        imageUrl: activity.imageUrls && activity.imageUrls.length > 0
-          ? fullImageUrl(activity.imageUrls[0])
-          : 'https://placehold.co/300x300?text=No+Image', // 默认图片
+        imageUrl: fullImageUrl(activity.imageUrls?.[0]),
         title: activity.title,
-        // 简单格式化时间，你可以根据需要使用更复杂的库如dayjs
-        startTime: new Date(activity.startTime).toLocaleString('zh-CN', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-        // 添加距离信息显示
-        distance: activity.distance ? activity.distance.toFixed(2) : null
+        startTime: new Date(activity.startTime).toLocaleString('zh-CN', {
+          month: 'long',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        distance: activity.distance ? Number(activity.distance).toFixed(2) : null
       }));
     } else {
       groupActivities.value = [];
@@ -219,7 +219,16 @@ const fetchGroupActivities = async () => {
   }
 };
 
-// 获取活动类型用于筛选下拉框
+// TODO: 实现救助信息的API调用
+const fetchRescues = async () => {
+  try {
+    console.log('TODO: 实现救助信息API');
+  } catch (error) {
+    console.error('获取救助信息失败:', error);
+  }
+};
+
+// 获取活动类型
 const fetchActivityTypes = async () => {
   try {
     const res = await api.get('/activity_type');
@@ -231,36 +240,44 @@ const fetchActivityTypes = async () => {
   }
 };
 
-// 只监听类型筛选的变化，自动重新获取数据
-watch(activityTypeFilter, () => {
+// 防抖搜索
+const debouncedSearch = debounce(() => {
   fetchGroupActivities();
-});
+}, 500);
 
-// 根据状态返回不同的el-tag类型
+// 根据状态返回el-tag类型
 const getStatusTagType = (status) => {
-  switch (status) {
-    case 'unclaimed': return 'danger';
-    case 'in_progress': return 'warning';
-    case 'completed': return 'success';
-    default: return 'info';
-  }
+  const statusMap = {
+    'unclaimed': 'danger',
+    'in_progress': 'warning',
+    'completed': 'success'
+  };
+  return statusMap[status] || 'info';
 };
 
-// 新增方法：跳转到详情页
+// 跳转到详情页
 const viewDetails = (id) => {
   router.push({ name: 'activity-detail', params: { id } });
 };
 
-// --- 生命周期钩子 ---
-
-onMounted(async () => {
-  // 先获取用户位置
-  await getUserLocation();
-  // 然后获取活动数据和类型数据
+// --- 监听器 ---
+// 监听筛选条件变化
+watch([activityTypeFilter, activitySortOrder], () => {
   fetchGroupActivities();
-  fetchActivityTypes();
 });
 
+// 监听搜索关键词变化（防抖）
+watch(activitySearchKeyword, () => {
+  debouncedSearch();
+});
+
+// --- 生命周期 ---
+onMounted(async () => {
+  await getUserLocation();
+  fetchGroupActivities();
+  fetchActivityTypes();
+  // fetchRescues(); // 当实现救助API后启用
+});
 </script>
 
 <style scoped>

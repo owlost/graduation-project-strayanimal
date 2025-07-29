@@ -82,7 +82,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             String key = GROUPACTIVITY_GEO_KEY + typeId;
             GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                     GeoReference.fromCoordinate(longitude, latitude),
-                    new Distance(5000),
+                    new Distance(50000),
                     RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
             if (results != null) {
                 List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
