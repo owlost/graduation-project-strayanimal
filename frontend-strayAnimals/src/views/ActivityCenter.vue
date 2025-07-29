@@ -35,7 +35,7 @@
                 <img :src="rescue.imageUrl" class="card-image" alt="救助动物图片" />
                 <div class="card-body">
                   <h3 class="card-title">{{ rescue.title }}</h3>
-                  <p class="card-subtitle">距离 {{ rescue.distance }} km</p>
+                  <p class="card-subtitle">距离 {{ rescue.distance }} m</p>
                   <el-tag :type="getStatusTagType(rescue.status)" size="small" class="status-tag">{{ rescue.statusText }}</el-tag>
                 </div>
               </el-card>
@@ -186,7 +186,7 @@ const fetchGroupActivities = async () => {
     if (activityTypeFilter.value) {
       params.typeId = activityTypeFilter.value;
     }
-    
+
     // 如果按距离排序，添加用户位置参数
     if (activitySortOrder.value === 'distance' && userLocation.value.longitude && userLocation.value.latitude) {
       params.longitude = userLocation.value.longitude;

@@ -2,9 +2,17 @@
 
 ## frontend use vite, so plz use follow command to run
 
+make sure u have already in frontend folder
+
 ```bash
 npm install
 npm run dev
+```
+
+## backend use springboot, plz use follow command to run
+
+```bash
+cd "e:\classFile\fianlProject\graduation-project-strayanimal\backend-strayAnimals"; .\mvnw.cmd spring-boot:run
 ```
 
 

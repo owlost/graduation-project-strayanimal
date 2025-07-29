@@ -47,6 +47,15 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
 
     @Override
     public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude, Double latitude) {
+        // 添加调试信息：打印数据库中的所有活动
+        List<GroupActivity> allActivities = list();
+        log.info("数据库中总共有{}个活动", allActivities.size());
+        for (GroupActivity activity : allActivities) {
+            log.info("活动ID: {}, 标题: {}, 类型ID: {}, 经度: {}, 纬度: {}", 
+                    activity.getId(), activity.getTitle(), activity.getActivityTypeId(), 
+                    activity.getLongitude(), activity.getLatitude());
+        }
+        
         //要判断是否需要根据坐标查询
         //没传递经纬度就是不用
         if (longitude == null || latitude == null) {
@@ -87,29 +96,38 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         } else {
             // 查询所有类型的活动，需要遍历所有类型
             List<ActivityType> activityTypes = activityTypeMapper.selectList(null);
+            log.info("总共有{}种活动类型", activityTypes.size());
             for (ActivityType activityType : activityTypes) {
                 String key = GROUPACTIVITY_GEO_KEY + activityType.getId();
+                log.info("查询Redis key: {}", key);
                 GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                         GeoReference.fromCoordinate(longitude, latitude),
-                        new Distance(5000),
+                        new Distance(50000), // 增加到50公里
                         RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
                 if (results != null) {
                     List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
+                    log.info("从Redis key {}找到{}个活动", key, resultLists.size());
                     for (GeoResult<RedisGeoCommands.GeoLocation<String>> list : resultLists) {
                         int groupActivityId = Integer.parseInt(list.getContent().getName());
                         allIds.add(groupActivityId);
                         Distance distance = list.getDistance();
                         allDistanceMap.put(groupActivityId, distance);
+                        log.info("活动ID: {}, 距离: {}米", groupActivityId, distance.getValue());
                     }
+                } else {
+                    log.info("Redis key {}没有找到任何结果", key);
                 }
             }
-            // 对所有活动按距离排序
-            allIds.sort((a, b) -> {
-                double distanceA = allDistanceMap.get(a).getValue();
-                double distanceB = allDistanceMap.get(b).getValue();
-                return Double.compare(distanceA, distanceB);
-            });
         }
+        
+        // 统一对所有活动按距离排序（从近到远）
+        allIds.sort((a, b) -> {
+            double distanceA = allDistanceMap.get(a).getValue();
+            double distanceB = allDistanceMap.get(b).getValue();
+            return Double.compare(distanceA, distanceB);
+        });
+        
+        log.info("Redis查询完成，总共找到{}个活动: {}", allIds.size(), allIds);
         
         // 如果没有找到任何活动，直接返回空列表
         if (allIds.isEmpty()) {
@@ -138,7 +156,9 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             vo.setLongitude(gp.getLongitude());
             vo.setLatitude(gp.getLatitude());
             // 设置距离信息（转换为公里，保留两位小数）
-            vo.setDistance(Math.round(allDistanceMap.get(gp.getId()).getValue() * 100.0) / 100.0);            // 获取活动类型名称
+            vo.setDistance(Math.round(allDistanceMap.get(gp.getId()).getValue() * 100.0) / 100.0);
+            
+            // 获取活动类型名称
             ActivityType activityType = activityTypeMapper.selectById(gp.getActivityTypeId());
             if (activityType != null) {
                 vo.setActivityTypeName(activityType.getTypeName());
