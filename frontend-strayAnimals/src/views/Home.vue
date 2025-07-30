@@ -1,7 +1,7 @@
 <template>
   <el-container class="home-container">
     <el-header class="header">
-      <span class="header-title">附近的救助</span>
+      <span class="header-title">首页</span>
       <el-button type="text" icon="el-icon-filter" circle></el-button>
     </el-header>
     <el-main>

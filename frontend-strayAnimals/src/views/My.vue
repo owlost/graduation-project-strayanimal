@@ -25,6 +25,9 @@ const handleLoginSuccess = async () => {
       headers: { Authorization: token }
     })
     if (res.data && res.data.success && res.data.data) {
+      // 保存用户信息到localStorage，供路由守卫使用
+      localStorage.setItem('userInfo', JSON.stringify(res.data.data))
+
       if (res.data.data.role === 'ADMIN') {
         router.push('/admin')
       } else {
@@ -39,6 +42,9 @@ const handleLoginSuccess = async () => {
 }
 
 const handleLogout = () => {
+  // 清除所有登录相关的localStorage数据
+  localStorage.removeItem('token')
+  localStorage.removeItem('userInfo')
   isLogin.value = false
 }
 

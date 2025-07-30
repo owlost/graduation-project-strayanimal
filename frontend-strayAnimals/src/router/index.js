@@ -13,12 +13,14 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: Home
+      component: Home,
+      meta: { requiresAuth: false } //不用login的
     },
     {
       path: '/login',
       name: 'login',
-      component: Login
+      component: Login,
+      meta: { requiresAuth: false } //不用login的
     },
     {
       path: '/my',
@@ -28,18 +30,20 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'admin',
-      component: Admin
+      component: Admin,
+      meta: { requiresAuth: true, requiresAdmin: true }
     },
     {
-      path: '/activity', // 将路径修改为 /activity
-      name: 'activity',   // 将名称修改为 activity
-      component: ActivityCenter
+      path: '/activity',
+      name: 'activity',
+      component: ActivityCenter,
+      meta: { requiresAuth: false }
     },
     {
-      path: '/activity/:id', // 新增详情页路由
+      path: '/activity/:id', //动态参数id, 在组件中用const activityId = route.params.id; 获取
       name: 'activity-detail',
       component: ActivityDetail,
-      props: true // 自动将路由参数作为props传递给组件
+      meta: { requiresAuth: false }
     },
     { // 2. 添加新路由
       path: '/become_volunteer',
@@ -52,39 +56,60 @@ const router = createRouter({
 
 // 全局前置守卫
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
+  const token = localStorage.getItem('token');
+  const userInfo = localStorage.getItem('userInfo');
 
-  // 定义不需要登录即可访问的白名单
-  const whiteList = ['/login', '/home', '/activity']
-
-  if (token) {
-    // 如果有token
-    if (to.path === '/login') {
-      // 如果已经登录，还想去登录页，则重定向到首页
-      next({ path: '/' })
-    } else {
-      // 否则，正常放行
-      next()
-    }
-  } else {
-    // 如果没有token
-    // 检查要去的路径是否是详情页
-    const isActivityDetail = /^\/activity\/\d+$/.test(to.path);
-
-    if (whiteList.includes(to.path) || isActivityDetail) {
-      // 如果在白名单中，或者是一个活动详情页，则直接放行
-      next()
-    } else {
-      // 检查路由元信息是否需要认证
-      if (to.matched.some(record => record.meta.requiresAuth)) {
-        // 否则，重定向到登录页，并带上重定向地址
-        next(`/login?redirect=${to.path}`)
-      } else {
-        // 如果不需要认证，则直接放行
-        next()
-      }
+  // 解析用户信息获取角色
+  let userRole = null;
+  if (userInfo) {
+    try {
+      const user = JSON.parse(userInfo);
+      userRole = user.role;
+    } catch (e) {
+      console.error('解析用户信息失败:', e);
     }
   }
-})
+
+  // 如果用户已登录
+  if (token && userRole) {
+    // 管理员用户的特殊处理
+    if (userRole === 'ADMIN') {
+      // 管理员只能访问 admin
+      if (to.path === '/admin') {
+        next();
+      } else {
+        // 管理员试图访问其他页面，重定向到 admin
+        next('/admin');
+      }
+      return;
+    }
+
+    // 普通用户的处理
+    if (to.path === '/admin') {
+      // 普通用户不能访问 admin 页面，重定向到首页
+      next('/');
+      return;
+    }
+
+    // 已登录的普通用户访问登录页面，重定向到首页
+    if (to.path === '/login') {
+      next('/');
+      return;
+    }
+
+    // 普通用户访问其他页面，正常通过
+    next();
+    return;
+  }
+
+  // 未登录用户的处理
+  if (to.meta.requiresAuth) {
+    // 需要登录的页面，重定向到登录页
+    next(`/login?redirect=${to.path}`);
+  } else {
+    // 公开页面，允许访问
+    next();
+  }
+});
 
 export default router

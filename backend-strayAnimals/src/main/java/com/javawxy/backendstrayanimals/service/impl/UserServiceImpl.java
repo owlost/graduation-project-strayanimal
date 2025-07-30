@@ -155,6 +155,68 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         return Result.ok("恭喜您，已成功成为志愿者！");
     }
 
+    @Override
+    public Result getUserLocation(Integer userId) {
+        try {
+            if (userId == null) {
+                return Result.fail("用户ID不能为空");
+            }
+
+            User user = getById(userId);
+            if (user == null) {
+                return Result.fail("用户不存在");
+            }
+
+            // 检查用户是否有保存的位置信息
+            if (user.getLastKnownLatitude() != null && user.getLastKnownLongitude() != null) {
+                Map<String, Double> location = new HashMap<>();
+                location.put("latitude", user.getLastKnownLatitude());
+                location.put("longitude", user.getLastKnownLongitude());
+                return Result.ok(location);
+            } else {
+                return Result.fail("用户暂无位置信息");
+            }
+        } catch (Exception e) {
+            log.error("获取用户位置失败：userId={}", userId, e);
+            return Result.fail("获取位置信息异常");
+        }
+    }
+
+    @Override
+    public Result updateLocation(Integer userId, Double latitude, Double longitude) {
+        try {
+            // 验证参数
+            if (userId == null || latitude == null || longitude == null) {
+                return Result.fail("参数不能为空");
+            }
+
+            // 验证经纬度范围
+            if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+                return Result.fail("经纬度范围无效");
+            }
+
+            // 更新用户位置
+            User user = getById(userId);
+            if (user == null) {
+                return Result.fail("用户不存在");
+            }
+
+            user.setLastKnownLatitude(latitude);
+            user.setLastKnownLongitude(longitude);
+            boolean success = updateById(user);
+
+            if (success) {
+                log.info("用户{}位置更新成功: 纬度={}, 经度={}", userId, latitude, longitude);
+                return Result.ok("位置更新成功");
+            } else {
+                return Result.fail("位置更新失败");
+            }
+        } catch (Exception e) {
+            log.error("更新用户位置失败：userId={}, latitude={}, longitude={}", userId, latitude, longitude, e);
+            return Result.fail("位置更新异常");
+        }
+    }
+
     private User creatWithPhone(String phoneNumber) {
         User user = new User();
         user.setPhoneNumber(phoneNumber);

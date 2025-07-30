@@ -2,19 +2,23 @@ package com.javawxy.backendstrayanimals.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.javawxy.backendstrayanimals.dto.Result;
+import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.pojo.GroupActivity;
 import com.javawxy.backendstrayanimals.pojo.GroupActivityVO;
 import com.javawxy.backendstrayanimals.pojo.GroupActivityImage;
+import com.javawxy.backendstrayanimals.pojo.User;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
+import com.javawxy.backendstrayanimals.service.IUserService;
 import com.javawxy.backendstrayanimals.mapper.GroupActivityImageMapper;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/group_activity")
 public class GroupActivityController {
@@ -22,13 +26,46 @@ public class GroupActivityController {
     private IGroupActivityService groupActivityService;
     @Autowired
     private GroupActivityImageMapper groupActivityImageMapper;
+    @Autowired
+    private IUserService userService;
 
     @GetMapping
     public Result viewAll(@RequestParam(required = false) String keyword,
                           @RequestParam(required = false) Integer typeId,
                           @RequestParam(required = false) Double longitude,
                           @RequestParam(required = false) Double latitude) {
-        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId,longitude,latitude);
+        
+        // 如果没有传递经纬度，尝试从用户数据库中获取
+        if (longitude == null || latitude == null) {
+            try {
+                UserDTO currentUser = ThreadLocalUtil.getUser();
+                if (currentUser != null) {
+                    User user = userService.getById(currentUser.getId());
+                    if (user != null && user.getLastKnownLatitude() != null && user.getLastKnownLongitude() != null) {
+                        latitude = user.getLastKnownLatitude();
+                        longitude = user.getLastKnownLongitude();
+                        log.info("使用用户保存的位置：经度={}, 纬度={}", longitude, latitude);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("获取用户保存位置失败：{}", e.getMessage());
+            }
+        }
+        
+        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId, longitude, latitude);
+        return Result.ok(list);
+    }
+
+    /**
+     * 管理员专用接口：获取所有活动，不受地理位置限制
+     */
+    @GetMapping("/admin/all")
+    public Result getAllForAdmin(@RequestParam(required = false) String keyword,
+                                @RequestParam(required = false) Integer typeId,
+                                @RequestParam(required = false) String sortBy,
+                                @RequestParam(required = false) String sortOrder) {
+        log.info("管理员获取所有活动列表，关键词：{}，类型ID：{}", keyword, typeId);
+        List<GroupActivityVO> list = groupActivityService.getAllForAdmin(keyword, typeId, sortBy, sortOrder);
         return Result.ok(list);
     }
 

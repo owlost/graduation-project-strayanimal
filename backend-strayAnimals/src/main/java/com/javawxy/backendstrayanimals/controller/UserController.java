@@ -2,6 +2,7 @@ package com.javawxy.backendstrayanimals.controller;
 
 import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
+import com.javawxy.backendstrayanimals.dto.UpdateLocationRequest;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.service.IUserService;
 import com.javawxy.backendstrayanimals.utils.Constants;
@@ -69,5 +70,23 @@ public class UserController {
     @PostMapping("/become_volunteer")
     public Result becomeVolunteer(@RequestHeader("Authorization") String token) {
         return userService.becomeVolunteer(token);
+    }
+
+    /**
+     * 获取用户位置
+     */
+    @GetMapping("/location")
+    public Result getUserLocation() {
+        UserDTO user = ThreadLocalUtil.getUser();
+        return userService.getUserLocation(user.getId());
+    }
+
+    /**
+     * 更新用户位置
+     */
+    @PutMapping("/location")
+    public Result updateLocation(@RequestBody UpdateLocationRequest request) {
+        UserDTO user = ThreadLocalUtil.getUser();
+        return userService.updateLocation(user.getId(), request.getLatitude(), request.getLongitude());
     }
 }

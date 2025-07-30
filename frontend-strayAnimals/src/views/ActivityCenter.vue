@@ -94,6 +94,9 @@
 
     <!-- 底部导航栏 -->
     <BottomNav active="activity" />
+    
+    <!-- 登录提示对话框 -->
+    <LoginPrompt v-model="showLoginPrompt" message="登录后即可参与活动报名等更多功能" />
   </div>
 </template>
 
@@ -101,6 +104,7 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BottomNav from '@/components/BottomNav.vue';
+import LoginPrompt from '@/components/LoginPrompt.vue';
 import { Search } from '@element-plus/icons-vue';
 import api from '@/api/request';
 import { debounce } from 'lodash-es'; // 需要安装 lodash-es
@@ -109,9 +113,10 @@ const router = useRouter();
 
 // --- 常量定义 ---
 const BACKEND_BASE_URL = 'http://localhost:8080';
+//Glasgow central station的位置
 const DEFAULT_LOCATION = {
-  longitude: 116.4074,
-  latitude: 39.9042
+  longitude: -4.25811,
+  latitude: 55.8592
 };
 
 // --- 响应式数据 ---
@@ -135,10 +140,69 @@ const userLocation = ref({
   latitude: null
 });
 
+// 登录状态和提示
+const isLoggedIn = ref(false);
+const showLoginPrompt = ref(false);
+
+// 检查登录状态
+const checkLoginStatus = () => {
+  const token = localStorage.getItem('token');
+  isLoggedIn.value = !!token;
+  return isLoggedIn.value;
+};
+
 // --- 工具函数 ---
 const fullImageUrl = (url) => {
   if (!url) return 'https://placehold.co/300x300?text=No+Image';
   return url.startsWith('http') ? url : BACKEND_BASE_URL + url;
+};
+
+// 保存用户位置到数据库
+const saveUserLocation = async (longitude, latitude) => {
+  try {
+    // 检查用户是否已登录
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.log('用户未登录，跳过位置保存');
+      return;
+    }
+    
+    const response = await api.put('/user/location', {
+      longitude: longitude,
+      latitude: latitude
+    });
+    if (response.success) {
+      console.log('用户位置保存成功');
+    } else {
+      console.warn('保存用户位置失败:', response.message);
+    }
+  } catch (error) {
+    console.warn('保存用户位置异常:', error);
+  }
+};
+
+// 从数据库获取用户保存的位置
+const getUserLocationFromDB = async () => {
+  try {
+    // 检查用户是否已登录
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.log('用户未登录，无法从数据库获取位置');
+      return null;
+    }
+    
+    const response = await api.get('/user/location');
+    if (response.success && response.data) {
+      return {
+        longitude: response.data.longitude,
+        latitude: response.data.latitude
+      };
+    }
+    return null;
+  } catch (error) {
+    console.warn('从数据库获取用户位置失败:', error);
+    return null;
+  }
 };
 
 // --- 方法 ---
@@ -146,18 +210,33 @@ const getUserLocation = () => {
   return new Promise((resolve) => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
           userLocation.value = {
             longitude: position.coords.longitude,
             latitude: position.coords.latitude
           };
-          console.log('获取到用户位置:', userLocation.value);
+          console.log('获取到浏览器位置:', userLocation.value);
+
+          // 保存位置到数据库
+          await saveUserLocation(userLocation.value.longitude, userLocation.value.latitude);
+
           resolve(userLocation.value);
         },
-        (error) => {
-          console.warn('获取用户位置失败:', error.message);
-          userLocation.value = { ...DEFAULT_LOCATION };
-          resolve(userLocation.value);
+        async (error) => {
+          console.warn('获取浏览器位置失败:', error.message);
+
+          // 尝试从数据库获取用户之前保存的位置
+          const dbLocation = await getUserLocationFromDB();
+          if (dbLocation) {
+            userLocation.value = dbLocation;
+            console.log('使用数据库中的位置:', userLocation.value);
+            resolve(userLocation.value);
+          } else {
+            // 最后使用默认位置
+            userLocation.value = { ...DEFAULT_LOCATION };
+            console.log('使用默认位置:', userLocation.value);
+            resolve(userLocation.value);
+          }
         },
         {
           enableHighAccuracy: true,
@@ -167,8 +246,18 @@ const getUserLocation = () => {
       );
     } else {
       console.warn('浏览器不支持获取地理位置');
-      userLocation.value = { ...DEFAULT_LOCATION };
-      resolve(userLocation.value);
+
+      // 浏览器不支持时，尝试从数据库获取
+      getUserLocationFromDB().then(dbLocation => {
+        if (dbLocation) {
+          userLocation.value = dbLocation;
+          console.log('使用数据库中的位置:', userLocation.value);
+        } else {
+          userLocation.value = { ...DEFAULT_LOCATION };
+          console.log('使用默认位置:', userLocation.value);
+        }
+        resolve(userLocation.value);
+      });
     }
   });
 };
@@ -257,7 +346,18 @@ const getStatusTagType = (status) => {
 
 // 跳转到详情页
 const viewDetails = (id) => {
+  // 游客也可以查看详情页，不需要登录检查
   router.push({ name: 'activity-detail', params: { id } });
+};
+
+// 需要登录的操作（比如报名活动）
+const requireLogin = (action, message = '此操作需要登录') => {
+  if (checkLoginStatus()) {
+    return true;
+  } else {
+    showLoginPrompt.value = true;
+    return false;
+  }
 };
 
 // --- 监听器 ---
@@ -273,7 +373,13 @@ watch(activitySearchKeyword, () => {
 
 // --- 生命周期 ---
 onMounted(async () => {
+  // 检查登录状态
+  checkLoginStatus();
+  
+  // 获取用户位置（游客也可以获取位置）
   await getUserLocation();
+  
+  // 获取数据（游客也可以查看）
   fetchGroupActivities();
   fetchActivityTypes();
   // fetchRescues(); // 当实现救助API后启用

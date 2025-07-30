@@ -80,6 +80,7 @@
       </el-card>
     </el-col>
   </el-row>
+      <BottomNav active="profile" />
 </template>
 
 <script setup>
@@ -87,6 +88,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { userApi } from '@/api/user'
 import { useRouter, useRoute } from 'vue-router' // 1. 导入 useRouter 和 useRoute
+import BottomNav from '@/components/BottomNav.vue'
 
 const router = useRouter() // 2. 获取 router 实例
 const route = useRoute() // 3. 获取 route 实例

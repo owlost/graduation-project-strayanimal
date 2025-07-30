@@ -201,7 +201,8 @@ const openAddDialog = () => {
 
 const fetchActivities = async () => {
   try {
-    const res = await api.get('/group_activity')
+    // 管理员使用专用接口，获取所有活动，不受地理位置限制
+    const res = await api.get('/group_activity/admin/all')
     if (res.success) {
       activities.value = res.data
     } else {
@@ -310,7 +311,9 @@ const deleteActivity = async (id) => {
 }
 
 const logout = () => {
+  // 清除所有登录相关的localStorage数据
   localStorage.removeItem('token')
+  localStorage.removeItem('userInfo')
   router.push('/my')
 }
 

@@ -11,4 +11,8 @@ public interface IUserService extends IService<User> {
     Result login(LoginDTO loginDTO);
 
     Result becomeVolunteer(String token);
+
+    Result getUserLocation(Integer userId);
+
+    Result updateLocation(Integer userId, Double latitude, Double longitude);
 }

@@ -93,6 +93,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Calendar, Location } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
+import { isLoggedIn, requireLogin } from '@/utils/authUtils';
 
 const route = useRoute();
 const router = useRouter();
@@ -153,16 +154,25 @@ onMounted(async () => {
   }
 });
 
-const activitySignup = async() =>{
-  const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`)
-  if(res.success){
-    activity.value.availableSlots -= 1
-    ElMessage.success("sign up successful, signup id:" + ref.data)
-  }else{
-    ElMessage.error(res.errorMsg)
+const activitySignup = async() => {
+  // 检查是否已登录
+  if (!requireLogin(router, route.fullPath, '请先登录才能报名参加活动')) {
+    return;
   }
-  console.log("click 报名按钮")
-}
+
+  try {
+    const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`);
+    if (res.success) {
+      activity.value.availableSlots -= 1;
+      ElMessage.success("报名成功! 报名ID: " + res.data);
+    } else {
+      ElMessage.error(res.errorMsg || '报名失败，请稍后重试');
+    }
+  } catch (error) {
+    console.error('报名失败:', error);
+    ElMessage.error('报名失败，请检查网络连接');
+  }
+};
 </script>
 
 <style scoped>

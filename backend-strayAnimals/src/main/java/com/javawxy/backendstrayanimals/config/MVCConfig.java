@@ -26,9 +26,20 @@ public class MVCConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoginInterceptor(stringRedisTemplate))
                 .excludePathPatterns(
+                        // 用户认证相关
                         "/user/sendCode",
                         "/user/login",
-                        "/upload/**"
+                        
+                        // 静态资源
+                        "/upload/**",
+                        
+                        // 开放给游客的接口
+                        "/group_activity/**",           // 集体活动查看
+                        "/activity_type/**",            // 活动类型查看
+                        "/rescue/**",                   // 救助信息查看（如果有的话）
+                        
+                        // 其他可以考虑开放的接口
+                        "/image/**"                     // 图片资源
                 )
                 .order(1);
     }
