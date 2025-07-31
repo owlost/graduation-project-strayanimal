@@ -16,40 +16,19 @@
           </el-space>
         </div>
 
-        <el-form
-          ref="loginFormRef"
-          :model="form"
-          :rules="rules"
-          @submit.prevent="onSubmit"
-          class="login-form"
-        >
+        <el-form ref="loginFormRef" :model="form" :rules="rules" @submit.prevent="onSubmit" class="login-form">
           <el-form-item prop="phone">
-            <el-input
-              v-model="form.phone"
-              placeholder="Plz enter your UK phone number"
-              type="tel"
-              size="large"
-              class="form-input"
-            >
+            <el-input v-model="form.phone" placeholder="Plz enter your UK phone number" type="tel" size="large"
+              class="form-input">
               <template #prepend><span class="input-label">Phone</span></template>
             </el-input>
           </el-form-item>
 
           <el-form-item prop="code">
-            <el-input
-              v-model="form.code"
-              placeholder="Please enter verify code"
-              size="large"
-              class="form-input"
-            >
+            <el-input v-model="form.code" placeholder="Please enter verify code" size="large" class="form-input">
               <template #prepend><span class="input-label">Code</span></template>
               <template #append>
-                <el-button
-                  type="primary"
-                  :disabled="countdown > 0"
-                  @click="sendCode"
-                  class="code-button"
-                >
+                <el-button type="primary" :disabled="countdown > 0" @click="sendCode" class="code-button">
                   {{ countdown > 0 ? `Resend in ${countdown}s` : 'Request code' }}
                 </el-button>
               </template>
@@ -57,13 +36,7 @@
           </el-form-item>
 
           <el-form-item>
-            <el-button
-              type="primary"
-              size="large"
-              :loading="loading"
-              @click="onSubmit"
-              class="submit-button"
-            >
+            <el-button type="primary" size="large" :loading="loading" @click="onSubmit" class="submit-button">
               Register / Login
             </el-button>
           </el-form-item>
@@ -80,13 +53,14 @@
       </el-card>
     </el-col>
   </el-row>
-      <BottomNav active="profile" />
+  <BottomNav active="profile" />
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { userApi } from '@/api/user'
+import api from '@/api/request';
 import { useRouter, useRoute } from 'vue-router' // 1. 导入 useRouter 和 useRoute
 import BottomNav from '@/components/BottomNav.vue'
 
@@ -198,6 +172,15 @@ const onSubmit = async () => {
     if (result.success) {
       // 保存token
       localStorage.setItem('token', result.data)
+      // 立即获取用户信息
+      try {
+        const userRes = await api.get('/user/me')
+        if (userRes.success) {
+          localStorage.setItem('userInfo', JSON.stringify(userRes.data))
+        }
+      } catch (error) {
+        console.error('获取用户信息失败:', error)
+      }
       ElMessage.success('Login successful!')
 
       // 4. 检查路由中是否有重定向地址
@@ -262,7 +245,8 @@ const onSubmit = async () => {
 .custom-logo {
   width: 80px;
   height: 80px;
-  object-fit: contain; /* 保持图片比例 */
+  object-fit: contain;
+  /* 保持图片比例 */
 }
 
 /* el-text generates its own tags, so styling remains the same */
@@ -270,7 +254,8 @@ const onSubmit = async () => {
   font-size: 24px;
   font-weight: 700;
   color: #1F2937;
-  margin: 0; /* el-text might not have default margins, which is good */
+  margin: 0;
+  /* el-text might not have default margins, which is good */
 }
 
 .app-subtitle {
@@ -322,9 +307,11 @@ const onSubmit = async () => {
 .terms .el-link {
   font-size: 12px;
   font-weight: 500;
-  margin: 0 4px; /* Add some space around the links */
+  margin: 0 4px;
+  /* Add some space around the links */
   position: relative;
-  top: -1px; /* Minor vertical alignment adjustment */
+  top: -1px;
+  /* Minor vertical alignment adjustment */
 }
 
 

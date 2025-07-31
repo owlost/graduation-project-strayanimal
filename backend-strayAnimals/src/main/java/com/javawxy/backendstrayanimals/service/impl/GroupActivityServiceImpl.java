@@ -46,6 +46,14 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * get all  sorted by distance
+     * @param keyword
+     * @param typeId
+     * @param longitude
+     * @param latitude
+     * @return
+     */
     @Override
     public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude,
             Double latitude) {
@@ -172,6 +180,11 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         return result;
     }
 
+    /**
+     * for single activities
+     * @param id
+     * @return
+     */
     @Override
     public GroupActivityVO getByIdWithTypeAndImages(Integer id) {
         GroupActivityVO vo = groupActivityMapper.selectActivityWithTypeById(id);
