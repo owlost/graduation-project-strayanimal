@@ -32,7 +32,8 @@ import static com.javawxy.backendstrayanimals.utils.Constants.GROUPACTIVITY_GEO_
 
 @Slf4j
 @Service
-public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, GroupActivity> implements IGroupActivityService {
+public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, GroupActivity>
+        implements IGroupActivityService {
 
     @Autowired
     private GroupActivityMapper groupActivityMapper;
@@ -46,18 +47,10 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     private StringRedisTemplate stringRedisTemplate;
 
     @Override
-    public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude, Double latitude) {
-        // 添加调试信息：打印数据库中的所有活动
-        List<GroupActivity> allActivities = list();
-        log.info("数据库中总共有{}个活动", allActivities.size());
-        for (GroupActivity activity : allActivities) {
-            log.info("活动ID: {}, 标题: {}, 类型ID: {}, 经度: {}, 纬度: {}",
-                    activity.getId(), activity.getTitle(), activity.getActivityTypeId(),
-                    activity.getLongitude(), activity.getLatitude());
-        }
-
-        //要判断是否需要根据坐标查询
-        //没传递经纬度就是不用
+    public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude,
+            Double latitude) {
+        // 要判断是否需要根据坐标查询
+        // 没传递经纬度就是不用
         if (longitude == null || latitude == null) {
             List<GroupActivityVO> list = groupActivityMapper.selectActivityWithType(keyword, typeId);
             for (GroupActivityVO vo : list) {
@@ -73,7 +66,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             }
             return list;
         }
-        //从redis里面根据距离查询, 需要的结果是活动id和距离
+        // 从redis里面根据距离查询, 需要的结果是活动id和距离
         List<Integer> allIds = new ArrayList<>();
         Map<Integer, Distance> allDistanceMap = new HashMap<>();
 
@@ -82,7 +75,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             String key = GROUPACTIVITY_GEO_KEY + typeId;
             GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                     GeoReference.fromCoordinate(longitude, latitude),
-                    new Distance(500),
+                    new Distance(500000000),
                     RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
             if (results != null) {
                 List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
@@ -102,7 +95,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
                 log.info("查询Redis key: {}", key);
                 GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                         GeoReference.fromCoordinate(longitude, latitude),
-                        new Distance(500),
+                        new Distance(500000000),
                         RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
                 if (results != null) {
                     List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
@@ -134,13 +127,13 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             return new ArrayList<>();
         }
 
-        //准备有序的string, 为下面的数据库按序查询做准备
+        // 准备有序的string, 为下面的数据库按序查询做准备
         String idStr = StrUtil.join(",", allIds);
         List<GroupActivity> groupActivities = query().in("id", allIds).last("ORDER BY FIELD(id," + idStr + ")").list();
 
         // 将GroupActivity转换为GroupActivityVO并设置距离信息
         List<GroupActivityVO> result = new ArrayList<>();
-        for(GroupActivity gp : groupActivities){
+        for (GroupActivity gp : groupActivities) {
             GroupActivityVO vo = new GroupActivityVO();
             vo.setId(gp.getId());
             vo.setTitle(gp.getTitle());
@@ -195,32 +188,28 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     }
 
     @Override
-    public List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId, String sortBy, String sortOrder) {
-        log.info("管理员获取所有活动，不限制地理位置，关键词：{}，类型ID：{}", keyword, typeId);
-        
+    public List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId) {
         // 管理员查询：不使用Redis GEO，直接从数据库获取所有数据
         List<GroupActivityVO> allActivities = groupActivityMapper.selectActivityWithType(keyword, typeId);
-        
+
         if (allActivities == null || allActivities.isEmpty()) {
             log.info("未找到符合条件的活动");
             return new ArrayList<>();
         }
-        
+
         log.info("从数据库查询到 {} 个活动", allActivities.size());
-        
+
         // 为每个活动设置图片信息
         for (GroupActivityVO vo : allActivities) {
             List<Integer> imageIds = groupActivityImageMapper.selectImageIdsByActivityId(vo.getId());
             if (imageIds != null && !imageIds.isEmpty()) {
                 vo.setImageIds(imageIds);
-                List<String> urls = imageMapper.selectList(null).stream()
-                        .filter(img -> imageIds.contains(img.getId()))
-                        .map(Image::getImageUrl)
-                        .collect(Collectors.toList());
+                List<String> urls = imageMapper.selectBatchIds(imageIds)
+                        .stream().map(Image::getImageUrl).collect(Collectors.toList());
                 vo.setImageUrls(urls);
             }
         }
-        
+
         // 按创建时间倒序排序（最新的在前面），这对管理员更有意义
         allActivities.sort((a, b) -> {
             if (a.getId() != null && b.getId() != null) {
@@ -228,7 +217,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             }
             return 0;
         });
-        
+
         log.info("管理员获取活动列表完成，返回 {} 个活动", allActivities.size());
         return allActivities;
     }

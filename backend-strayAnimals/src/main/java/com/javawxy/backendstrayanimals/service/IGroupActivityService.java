@@ -14,5 +14,5 @@ public interface IGroupActivityService extends IService<GroupActivity> {
     /**
      * 管理员专用：获取所有活动，不受地理位置限制
      */
-    List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId, String sortBy, String sortOrder);
+    List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId);
 }

@@ -13,6 +13,7 @@ import Login from './Login.vue'
 import Profile from './Profile.vue'
 import BottomNav from '@/components/BottomNav.vue'
 import axios from 'axios'
+import { logout as authLogout } from '@/utils/authUtils'
 
 const router = useRouter()
 const isLogin = ref(!!localStorage.getItem('token'))
@@ -42,9 +43,8 @@ const handleLoginSuccess = async () => {
 }
 
 const handleLogout = () => {
-  // 清除所有登录相关的localStorage数据
-  localStorage.removeItem('token')
-  localStorage.removeItem('userInfo')
+  // 使用统一的认证工具函数清除登录信息
+  authLogout()
   isLogin.value = false
 }
 

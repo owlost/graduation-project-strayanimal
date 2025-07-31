@@ -20,11 +20,31 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        System.out.println("--- LoginInterceptor Start --- Request URI: " + request.getRequestURI()); // 在入口处添加日志
+        String requestURI = request.getRequestURI();
+        String method = request.getMethod();
+        System.out.println("--- LoginInterceptor Start --- Request URI: " + requestURI + ", Method: " + method);
+        
+        // 特殊处理：/group_activity 路径的GET请求允许游客访问，其他方法需要认证
+        if (requestURI.startsWith("/group_activity")) {
+            if ("GET".equals(method)) {
+                System.out.println("✅ 允许游客GET访问活动列表：" + requestURI);
+                return true; // 游客可以查看活动列表
+            } else {
+                System.out.println("🔒 " + method + " 请求需要认证：" + requestURI);
+                // 继续后面的认证逻辑
+            }
+        }
+        
+        // 添加调试：检查是否是图片请求
+        if (requestURI.startsWith("/upload/")) {
+            System.out.println("🚨 警告：拦截器捕获到图片请求，但这应该被排除！URI: " + requestURI);
+        }
+        
         //1.get token (in head)  -- keep same with frontend
         String token = request.getHeader("Authorization");
         if(token == null || token.isEmpty()){
             //didn't login so interceptor
+            System.out.println("❌ 未找到 Authorization header，返回401。URI: " + requestURI);
             response.setStatus(401);
             return false;
         }

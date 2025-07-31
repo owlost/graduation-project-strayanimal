@@ -165,12 +165,15 @@ const activitySignup = async() => {
     if (res.success) {
       activity.value.availableSlots -= 1;
       ElMessage.success("报名成功! 报名ID: " + res.data);
-    } else {
-      ElMessage.error(res.errorMsg || '报名失败，请稍后重试');
     }
+    // 移除 else 分支，因为 request.js 已经处理了 success: false 的情况
   } catch (error) {
+    // 只处理真正的网络错误（request.js 没有处理的错误）
     console.error('报名失败:', error);
-    ElMessage.error('报名失败，请检查网络连接');
+    // 只有在网络错误时才显示提示，业务逻辑错误已由 request.js 处理
+    if (!error.message || error.message === 'Network Error') {
+      ElMessage.error('报名失败，请检查网络连接');
+    }
   }
 };
 </script>

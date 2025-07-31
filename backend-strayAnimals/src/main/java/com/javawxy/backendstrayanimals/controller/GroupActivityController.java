@@ -61,11 +61,9 @@ public class GroupActivityController {
      */
     @GetMapping("/admin/all")
     public Result getAllForAdmin(@RequestParam(required = false) String keyword,
-                                @RequestParam(required = false) Integer typeId,
-                                @RequestParam(required = false) String sortBy,
-                                @RequestParam(required = false) String sortOrder) {
+                                @RequestParam(required = false) Integer typeId) {
         log.info("管理员获取所有活动列表，关键词：{}，类型ID：{}", keyword, typeId);
-        List<GroupActivityVO> list = groupActivityService.getAllForAdmin(keyword, typeId, sortBy, sortOrder);
+        List<GroupActivityVO> list = groupActivityService.getAllForAdmin(keyword, typeId);
         return Result.ok(list);
     }
 

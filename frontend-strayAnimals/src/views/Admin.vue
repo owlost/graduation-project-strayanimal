@@ -113,6 +113,7 @@ import L from 'leaflet'
 import { Plus } from '@element-plus/icons-vue'
 import 'leaflet-geosearch/dist/geosearch.css'
 import { GeoSearchControl, OpenStreetMapProvider } from 'leaflet-geosearch'
+import { logout as authLogout } from '@/utils/authUtils'
 
 const formRef = ref(null) // 创建一个表单引用
 
@@ -311,9 +312,8 @@ const deleteActivity = async (id) => {
 }
 
 const logout = () => {
-  // 清除所有登录相关的localStorage数据
-  localStorage.removeItem('token')
-  localStorage.removeItem('userInfo')
+  // 使用统一的认证工具函数清除登录信息
+  authLogout()
   router.push('/my')
 }
 

@@ -108,6 +108,7 @@ import LoginPrompt from '@/components/LoginPrompt.vue';
 import { Search } from '@element-plus/icons-vue';
 import api from '@/api/request';
 import { debounce } from 'lodash-es'; // 需要安装 lodash-es
+import { isLoggedIn } from '@/utils/authUtils';
 
 const router = useRouter();
 
@@ -140,16 +141,8 @@ const userLocation = ref({
   latitude: null
 });
 
-// 登录状态和提示
-const isLoggedIn = ref(false);
+// 登录提示弹窗状态
 const showLoginPrompt = ref(false);
-
-// 检查登录状态
-const checkLoginStatus = () => {
-  const token = localStorage.getItem('token');
-  isLoggedIn.value = !!token;
-  return isLoggedIn.value;
-};
 
 // --- 工具函数 ---
 const fullImageUrl = (url) => {
@@ -161,8 +154,7 @@ const fullImageUrl = (url) => {
 const saveUserLocation = async (longitude, latitude) => {
   try {
     // 检查用户是否已登录
-    const token = localStorage.getItem('token');
-    if (!token) {
+    if (!isLoggedIn()) {
       console.log('用户未登录，跳过位置保存');
       return;
     }
@@ -350,16 +342,6 @@ const viewDetails = (id) => {
   router.push({ name: 'activity-detail', params: { id } });
 };
 
-// 需要登录的操作（比如报名活动）
-const requireLogin = (action, message = '此操作需要登录') => {
-  if (checkLoginStatus()) {
-    return true;
-  } else {
-    showLoginPrompt.value = true;
-    return false;
-  }
-};
-
 // --- 监听器 ---
 // 监听筛选条件变化
 watch([activityTypeFilter, activitySortOrder], () => {
@@ -373,9 +355,6 @@ watch(activitySearchKeyword, () => {
 
 // --- 生命周期 ---
 onMounted(async () => {
-  // 检查登录状态
-  checkLoginStatus();
-  
   // 获取用户位置（游客也可以获取位置）
   await getUserLocation();
   
