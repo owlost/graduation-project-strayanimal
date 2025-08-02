@@ -15,6 +15,36 @@
         </el-carousel-item>
       </el-carousel>
 
+      <!-- 功能区域 -->
+      <div class="function-section">
+        <el-row :gutter="12">
+          <el-col :span="8">
+            <el-card class="function-card" shadow="hover" @click="goToMap">
+              <div class="function-icon">
+                <el-icon :size="32" color="#409EFF"><LocationFilled /></el-icon>
+              </div>
+              <div class="function-text">活动地图</div>
+            </el-card>
+          </el-col>
+          <el-col :span="8">
+            <el-card class="function-card" shadow="hover" @click="goToActivity">
+              <div class="function-icon">
+                <el-icon :size="32" color="#67C23A"><Calendar /></el-icon>
+              </div>
+              <div class="function-text">活动中心</div>
+            </el-card>
+          </el-col>
+          <el-col :span="8">
+            <el-card class="function-card" shadow="hover" @click="goToProfile">
+              <div class="function-icon">
+                <el-icon :size="32" color="#E6A23C"><User /></el-icon>
+              </div>
+              <div class="function-text">个人中心</div>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+
       <el-row :gutter="16">
         <el-col :span="24" v-for="(item, idx) in rescueList" :key="idx" class="mb-3">
           <el-card shadow="hover" class="rescue-card">
@@ -49,7 +79,7 @@ import { ref } from 'vue'
 import BottomNav from '@/components/BottomNav.vue'
 import { useRouter } from 'vue-router'
 import { ElIcon } from 'element-plus'
-import { Location, Clock } from '@element-plus/icons-vue'
+import { Location, Clock, LocationFilled, Calendar, User } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const onNavigate = (key) => {
@@ -64,6 +94,19 @@ const onNavigate = (key) => {
   } else if (key === 'my') {
     router.push('/my')
   }
+}
+
+// 功能区域的点击事件
+const goToMap = () => {
+  router.push('/map')
+}
+
+const goToActivity = () => {
+  router.push('/activity')
+}
+
+const goToProfile = () => {
+  router.push('/my')
 }
 
 // [新增] 走马灯/轮播图的数据
@@ -211,5 +254,84 @@ const rescueList = ref([
 }
 .info-text {
   margin-left: 4px;
+}
+
+/* 功能区域样式 */
+.function-area {
+  padding: 16px;
+  background: white;
+  margin-bottom: 8px;
+}
+
+.function-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+.function-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.function-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 8px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+}
+
+.function-btn:hover {
+  background: #e2e8f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.function-btn:active {
+  transform: translateY(0);
+}
+
+.function-icon {
+  font-size: 24px;
+  color: #3b82f6;
+  margin-bottom: 8px;
+}
+
+.function-text {
+  font-size: 12px;
+  color: #374151;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+  .function-buttons {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .function-btn {
+    padding: 12px 6px;
+  }
+
+  .function-icon {
+    font-size: 20px;
+  }
+
+  .function-text {
+    font-size: 11px;
+  }
 }
 </style>

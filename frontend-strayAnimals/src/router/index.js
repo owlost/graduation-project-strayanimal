@@ -50,6 +50,12 @@ const router = createRouter({
       name: 'become-volunteer',
       component: BecomeVolunteerView,
       meta: { requiresAuth: true } // 标记这个页面需要登录
+    },
+    { // 3. 添加地图路由
+      path: '/map',
+      name: 'map',
+      component: () => import('../views/MapView.vue'),
+      meta: { requiresAuth: false } // 游客也可以查看地图
     }
   ],
 })

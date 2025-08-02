@@ -38,7 +38,7 @@
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
             <div class="stat-value">{{ user.activityCount || 0 }}</div>
-            <div class="stat-label">已参与活动</div>
+            <div class="stat-label">已报名活动</div>
           </el-card>
         </el-col>
       </el-row>
