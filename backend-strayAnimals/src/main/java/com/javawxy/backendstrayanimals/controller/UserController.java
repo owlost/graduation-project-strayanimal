@@ -89,4 +89,16 @@ public class UserController {
         UserDTO user = ThreadLocalUtil.getUser();
         return userService.updateLocation(user.getId(), request.getLatitude(), request.getLongitude());
     }
+
+    /**
+     * 获取用户统计信息（志愿时长等）
+     */
+    @GetMapping("/stats")
+    public Result getUserStats() {
+        UserDTO user = ThreadLocalUtil.getUser();
+        if (user == null) {
+            return Result.fail("用户未登录");
+        }
+        return userService.getUserStats(user.getId());
+    }
 }

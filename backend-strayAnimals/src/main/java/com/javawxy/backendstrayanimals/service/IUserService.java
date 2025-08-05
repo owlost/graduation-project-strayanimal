@@ -15,4 +15,6 @@ public interface IUserService extends IService<User> {
     Result getUserLocation(Integer userId);
 
     Result updateLocation(Integer userId, Double latitude, Double longitude);
+
+    Result getUserStats(Integer userId);
 }

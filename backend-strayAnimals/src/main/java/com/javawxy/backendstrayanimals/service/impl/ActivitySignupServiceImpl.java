@@ -1,13 +1,12 @@
 package com.javawxy.backendstrayanimals.service.impl;
 
-import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.javawxy.backendstrayanimals.dto.Result;
+import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.mapper.ActivitySignupMapper;
 import com.javawxy.backendstrayanimals.pojo.ActivitySignup;
 import com.javawxy.backendstrayanimals.pojo.GroupActivity;
 import com.javawxy.backendstrayanimals.service.IActivitySignupService;
-import com.javawxy.backendstrayanimals.service.IActivityTypeService;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import org.springframework.aop.framework.AopContext;
@@ -37,10 +36,11 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
             return Result.fail("no slots");
         }
         //判断当前用户是不是志愿者(只有志愿者才能报名)
-        if (!ThreadLocalUtil.getUser().getRole().equals("VOLUNTEER")) {
+        UserDTO currentUser = ThreadLocalUtil.getUser();
+        if (!"VOLUNTEER".equals(currentUser.getRole())) {
             return Result.fail("Only volunteer can enroll, plz go my page to become volunteer");
         }
-        Integer userId = ThreadLocalUtil.getUser().getId();
+        Integer userId = currentUser.getId();
         //同个用户加一把锁就行, 不然如果所有用户公用一把锁效率太低也没有必要
         //也要确保事务提交完再有下一个线程进入
         synchronized (userId.toString().intern()) {

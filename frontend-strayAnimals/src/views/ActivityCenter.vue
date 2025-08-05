@@ -177,8 +177,7 @@ const saveUserLocation = async (longitude, latitude) => {
 const getUserLocationFromDB = async () => {
   try {
     // 检查用户是否已登录
-    const token = localStorage.getItem('token');
-    if (!token) {
+    if (!isLoggedIn()) {
       console.log('用户未登录，无法从数据库获取位置');
       return null;
     }

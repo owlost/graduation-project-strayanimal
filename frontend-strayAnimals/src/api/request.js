@@ -31,7 +31,6 @@ instance.interceptors.response.use(
   response => {
     // 对响应数据做点什么
     const res = response.data
-    // 假设后端接口返回的结构总是 { success: boolean, data: any, errorMsg: string }
     if (res.success) {
       return res
     } else {

@@ -166,7 +166,7 @@ const activityTypes = ref([])
 
 // 获取token 传给后端进行验证
 const uploadHeaders = computed(() => ({
-  // localStorage is a part of browser(在login的代码中保存)
+  // 使用 localStorage 获取token，保持原有逻辑
   Authorization: typeof window !== 'undefined' ? localStorage.getItem('token') : ''
 }))
 

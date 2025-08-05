@@ -12,16 +12,16 @@ import { useRouter } from 'vue-router'
 import Login from './Login.vue'
 import Profile from './Profile.vue'
 import BottomNav from '@/components/BottomNav.vue'
-import { logout as authLogout } from '@/utils/authUtils'
+import { logout as authLogout, isLoggedIn, getCurrentUser } from '@/utils/authUtils'
 
 const router = useRouter()
-const isLogin = ref(!!localStorage.getItem('token'))
+const isLogin = ref(isLoggedIn())
 
 const handleLoginSuccess = () => {
   // Login 组件已经处理了用户信息的获取和存储
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
+  const userInfo = getCurrentUser()
   
-  if (userInfo.role === 'ADMIN') {
+  if (userInfo?.role === 'ADMIN') {
     router.push('/admin')
   } else {
     isLogin.value = true

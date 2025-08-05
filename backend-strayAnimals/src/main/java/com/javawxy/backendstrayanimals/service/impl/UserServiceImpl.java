@@ -9,7 +9,11 @@ import com.javawxy.backendstrayanimals.dto.LoginDTO;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.mapper.UserMapper;
+import com.javawxy.backendstrayanimals.mapper.VolunteerLogMapper;
+import com.javawxy.backendstrayanimals.mapper.ActivitySignupMapper;
 import com.javawxy.backendstrayanimals.pojo.User;
+import com.javawxy.backendstrayanimals.pojo.VolunteerLog;
+import com.javawxy.backendstrayanimals.pojo.ActivitySignup;
 import com.javawxy.backendstrayanimals.service.IUserService;
 import com.javawxy.backendstrayanimals.utils.RegexEditor;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
@@ -34,6 +38,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     private StringRedisTemplate stringRedisTemplate;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private VolunteerLogMapper volunteerLogMapper;
+    @Autowired
+    private ActivitySignupMapper activitySignupMapper;
 
     /**
      * send code
@@ -224,6 +232,39 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         user.setRole("REGULAR_USER"); // 1. 与数据库的默认值保持一致
         save(user);
         return user;
+    }
+
+    @Override
+    public Result getUserStats(Integer userId) {
+        try {
+            if (userId == null) {
+                return Result.fail("用户ID不能为空");
+            }
+
+            // 计算总志愿时长
+            Double totalVolunteerHours = volunteerLogMapper.selectList(
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<VolunteerLog>()
+                    .eq("user_id", userId)
+            ).stream().mapToDouble(VolunteerLog::getAwardedHours).sum();
+
+            // 统计报名活动数量
+            Long activityCount = activitySignupMapper.selectCount(
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivitySignup>()
+                    .eq("user_id", userId)
+            );
+
+            // 组装返回数据
+            Map<String, Object> stats = new HashMap<>();
+            stats.put("volunteerHours", totalVolunteerHours);
+            stats.put("activityCount", activityCount);
+            stats.put("rescueCount", 0); // 暂时设为0，将来可以根据实际救助记录计算
+            
+            return Result.ok(stats);
+            
+        } catch (Exception e) {
+            log.error("获取用户统计信息失败：userId={}", userId, e);
+            return Result.fail("获取统计信息异常");
+        }
     }
 
 

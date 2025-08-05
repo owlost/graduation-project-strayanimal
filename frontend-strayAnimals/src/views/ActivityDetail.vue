@@ -75,9 +75,52 @@
 
     <!-- 底部悬浮按钮 -->
     <div class="bottom-bar">
-      <el-button type="primary" @click="activitySignup" class="signup-button" size="large" round>
-        立即报名 ({{ activity.availableSlots }}个名额剩余)
-      </el-button>
+      <!-- 未签到时显示报名和签到按钮 -->
+      <div v-if="!checkInStatus.hasCheckedIn" class="button-row">
+        <el-button
+          type="primary"
+          @click="activitySignup"
+          class="signup-button"
+          size="large"
+          round
+        >
+          立即报名 ({{ activity.availableSlots }}个名额剩余)
+        </el-button>
+
+        <!-- 签到按钮 - 只有志愿者且活动已开始时才显示 -->
+        <el-button
+          v-if="canCheckIn"
+          type="success"
+          @click="handleCheckIn"
+          class="checkin-button"
+          size="large"
+          round
+          :loading="checkInLoading"
+        >
+          {{ checkInLoading ? '签到中...' : '现场签到' }}
+        </el-button>
+      </div>
+
+      <!-- 已签到时显示状态 -->
+      <div v-else class="checked-in-status">
+        <div class="success-card">
+          <el-icon :size="24" color="#67c23a"><SuccessFilled /></el-icon>
+          <h3>签到成功</h3>
+          <div class="checkin-details">
+            <p>签到时间: {{ formatCheckInTime(checkInStatus.checkInTime) }}</p>
+            <p>获得志愿时长: {{ checkInStatus.awardedHours || activity.volunteerHoursCredit }}小时</p>
+            <p v-if="checkInStatus.note">{{ checkInStatus.note }}</p>
+          </div>
+          <el-button
+            type="text"
+            size="small"
+            @click="checkSignUpAndCheckInStatus(activity.id)"
+            style="margin-top: 10px;"
+          >
+            刷新状态
+          </el-button>
+        </div>
+      </div>
     </div>
   </div>
   <div v-else class="loading-container">
@@ -86,18 +129,21 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, nextTick, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/api/request';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { Calendar, Location } from '@element-plus/icons-vue';
+import { Calendar, Location, SuccessFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { isLoggedIn, requireLogin } from '@/utils/authUtils';
 
 const route = useRoute();
 const router = useRouter();
 const activity = ref(null);
+const checkInStatus = ref({ hasCheckedIn: false });
+const checkInLoading = ref(false);
+const userLocation = ref({ latitude: null, longitude: null });
 const backendBaseUrl = 'http://localhost:8080';
 
 const fullImageUrl = (url) => {
@@ -109,6 +155,18 @@ const goBack = () => {
   router.back();
 };
 
+// 判断是否可以签到
+const canCheckIn = computed(() => {
+  if (!activity.value || !isLoggedIn()) return false;
+
+  // 检查当前时间是否在活动期间
+  const now = new Date();
+  const startTime = new Date(activity.value.startTime);
+  const endTime = new Date(activity.value.endTime);
+
+  return now >= startTime && now <= endTime;
+});
+
 const formatDateTimeRange = (start, end) => {
   if (!start || !end) return '待定';
   const startDate = new Date(start);
@@ -116,6 +174,17 @@ const formatDateTimeRange = (start, end) => {
   const startStr = startDate.toLocaleString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const endStr = endDate.toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   return `${startStr} - ${endStr}`;
+};
+
+const formatCheckInTime = (timeString) => {
+  if (!timeString) return '';
+  return new Date(timeString).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
 };
 
 let map = null;
@@ -145,6 +214,11 @@ onMounted(async () => {
       if (res.success) {
         activity.value = res.data;
         initMap(); // 数据加载后初始化地图
+
+        // 如果用户已登录，检查签到状态
+        if (isLoggedIn()) {
+          await checkSignUpAndCheckInStatus(activityId);
+        }
       } else {
         console.error('获取活动详情失败:', res.errorMsg);
       }
@@ -153,6 +227,88 @@ onMounted(async () => {
     }
   }
 });
+
+// 检查签到状态
+const checkSignUpAndCheckInStatus = async (activityId) => {
+  try {
+    const res = await api.get(`/activity_checkin/status/${activityId}`);
+    if (res.success) {
+      checkInStatus.value = res.data;
+      console.log('签到状态已更新:', checkInStatus.value);
+    }
+  } catch (error) {
+    console.error('获取签到状态失败:', error);
+    // 获取状态失败时，重置为未签到状态
+    checkInStatus.value = { hasCheckedIn: false };
+  }
+};
+
+// 获取用户位置
+const getUserLocation = () => {
+  return new Promise((resolve, reject) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          };
+          userLocation.value = location;
+          resolve(location);
+        },
+        (error) => {
+          console.error('获取位置失败:', error);
+          ElMessage.error('获取位置失败，请确保已允许位置权限');
+          reject(error);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000
+        }
+      );
+    } else {
+      const error = new Error('浏览器不支持地理位置获取');
+      ElMessage.error('浏览器不支持地理位置获取');
+      reject(error);
+    }
+  });
+};
+
+// 处理签到
+const handleCheckIn = async () => {
+  if (!requireLogin(router, route.fullPath, '请先登录才能签到')) {
+    return;
+  }
+
+  checkInLoading.value = true;
+
+  try {
+    // 获取用户当前位置
+    const location = await getUserLocation();
+
+    // 调用签到API
+    const res = await api.post(`/activity_checkin/checkin/${activity.value.id}`, {
+      latitude: location.latitude,
+      longitude: location.longitude
+    });
+
+    if (res.success) {
+      // 显示成功消息
+      ElMessage.success(`签到成功！获得${res.data.awardedHours}小时志愿时长`);
+
+      // 重新从服务器获取签到状态，确保状态同步
+      await checkSignUpAndCheckInStatus(activity.value.id);
+    }
+  } catch (error) {
+    console.error('签到失败:', error);
+    if (!error.message || error.message === 'Network Error') {
+      ElMessage.error('签到失败，请检查网络连接');
+    }
+  } finally {
+    checkInLoading.value = false;
+  }
+};
 
 const activitySignup = async() => {
   // 检查是否已登录
@@ -299,6 +455,47 @@ const activitySignup = async() => {
 .signup-button {
   width: 100%;
   font-weight: 600;
+}
+
+.button-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkin-button {
+  width: 100%;
+  font-weight: 600;
+}
+
+.checked-in-status {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.success-card {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #67c23a;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.success-card h3 {
+  margin: 8px 0 16px 0;
+  color: #67c23a;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.checkin-details {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.checkin-details p {
+  margin: 4px 0;
 }
 
 .loading-container {

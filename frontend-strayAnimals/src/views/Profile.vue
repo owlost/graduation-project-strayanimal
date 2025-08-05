@@ -25,19 +25,19 @@
       <el-row :gutter="12" class="stats-row">
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
-            <div class="stat-value">{{ user.volunteerHours || 0 }}h</div>
+            <div class="stat-value">{{ userStats.volunteerHours || 0 }}h</div>
             <div class="stat-label">志愿时长</div>
           </el-card>
         </el-col>
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
-            <div class="stat-value">{{ user.rescueCount || 0 }}</div>
+            <div class="stat-value">{{ userStats.rescueCount || 0 }}</div>
             <div class="stat-label">完成救助</div>
           </el-card>
         </el-col>
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
-            <div class="stat-value">{{ user.activityCount || 0 }}</div>
+            <div class="stat-value">{{ userStats.activityCount || 0 }}</div>
             <div class="stat-label">已报名活动</div>
           </el-card>
         </el-col>
@@ -65,10 +65,12 @@ import { useRouter } from 'vue-router'
 import api from '@/api/request' // 1. 导入标准api实例，替换axios
 import defaultAvatar from '@/assets/defult_avatar.jpg'
 import { Document, SwitchButton, UserFilled } from '@element-plus/icons-vue'
+import { logout as authLogout } from '@/utils/authUtils'
 
 const router = useRouter()
 const emit = defineEmits(['logout'])
 const user = ref(null)
+const userStats = ref({ volunteerHours: 0, activityCount: 0, rescueCount: 0 })
 
 const fetchUser = async () => {
   try {
@@ -78,6 +80,9 @@ const fetchUser = async () => {
       user.value = res.data
       // 3. 在这里打印获取到的用户数据
       console.log('【调试日志 - Profile.vue】: 获取到的用户数据:', user.value)
+
+      // 获取用户统计信息
+      await fetchUserStats()
     } else {
       // 拦截器已处理错误信息，这里可以只做登出
       emit('logout')
@@ -89,17 +94,34 @@ const fetchUser = async () => {
   }
 }
 
+const fetchUserStats = async () => {
+  try {
+    const res = await api.get('/user/stats')
+    if (res.success) {
+      userStats.value = res.data
+      console.log('【调试日志 - Profile.vue】: 获取到的用户统计数据:', userStats.value)
+    }
+  } catch (error) {
+    console.error('获取用户统计信息失败:', error)
+  }
+}
+
 onMounted(fetchUser)
 
 const navigateToBecomeVolunteer = () => {
   router.push('/become_volunteer')
 }
 const onLogout = async () => {
-  const token = localStorage.getItem('token')
   try {
-    await api.post('/user/logout', {}, { headers: { Authorization: token } })
-  } catch {}
-  localStorage.removeItem('token')
+    // 先调用后端登出接口
+    await api.post('/user/logout')
+  } catch (error) {
+    // 即使后端调用失败，也要清理本地存储
+    console.warn('后端登出失败，但继续清理本地存储:', error)
+  }
+  
+  // 使用 authUtils 清理本地存储
+  authLogout()
   emit('logout')
 }
 </script>
