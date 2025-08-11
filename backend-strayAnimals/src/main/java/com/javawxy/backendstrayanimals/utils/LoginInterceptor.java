@@ -40,7 +40,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             System.out.println("🚨 警告：拦截器捕获到图片请求，但这应该被排除！URI: " + requestURI);
         }
         
-        //1.get token (in head)  -- keep same with frontend
+        //1.get token from frontend
         String token = request.getHeader("Authorization");
         if(token == null || token.isEmpty()){
             //didn't login so interceptor

@@ -20,7 +20,7 @@ const isLogin = ref(isLoggedIn())
 const handleLoginSuccess = () => {
   // Login 组件已经处理了用户信息的获取和存储
   const userInfo = getCurrentUser()
-  
+
   if (userInfo?.role === 'ADMIN') {
     router.push('/admin')
   } else {

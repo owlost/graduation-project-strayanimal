@@ -6,10 +6,12 @@ import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.mapper.ActivitySignupMapper;
 import com.javawxy.backendstrayanimals.pojo.ActivitySignup;
 import com.javawxy.backendstrayanimals.pojo.GroupActivity;
+import com.javawxy.backendstrayanimals.service.ActivityNotificationService;
 import com.javawxy.backendstrayanimals.service.IActivitySignupService;
 import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import org.springframework.aop.framework.AopContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,9 @@ import java.time.LocalDateTime;
 public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper, ActivitySignup> implements IActivitySignupService {
     @Resource
     private IGroupActivityService groupActivityService;
+    
+    @Autowired
+    private ActivityNotificationService activityNotificationService;
 
     @Override
     public Result enrollActivity(Integer activityId) {
@@ -71,6 +76,11 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
             activitySignup.setSignupTime(LocalDateTime.now());
             activitySignup.setStatus("SIGNED_UP");
             this.save(activitySignup);
+            
+            // 获取活动信息并安排通知
+            GroupActivity activity = groupActivityService.getById(activityId);
+            activityNotificationService.scheduleActivityNotifications(activitySignup, activity);
+            
             //5. 返回报名表的条目的id
             return Result.ok(activitySignup.getId());
         }

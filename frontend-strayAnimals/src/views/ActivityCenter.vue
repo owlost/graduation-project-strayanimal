@@ -94,7 +94,7 @@
 
     <!-- 底部导航栏 -->
     <BottomNav active="activity" />
-    
+
     <!-- 登录提示对话框 -->
     <LoginPrompt v-model="showLoginPrompt" message="登录后即可参与活动报名等更多功能" />
   </div>
@@ -158,7 +158,7 @@ const saveUserLocation = async (longitude, latitude) => {
       console.log('用户未登录，跳过位置保存');
       return;
     }
-    
+
     const response = await api.put('/user/location', {
       longitude: longitude,
       latitude: latitude
@@ -181,7 +181,7 @@ const getUserLocationFromDB = async () => {
       console.log('用户未登录，无法从数据库获取位置');
       return null;
     }
-    
+
     const response = await api.get('/user/location');
     if (response.success && response.data) {
       return {
@@ -356,7 +356,7 @@ watch(activitySearchKeyword, () => {
 onMounted(async () => {
   // 获取用户位置（游客也可以获取位置）
   await getUserLocation();
-  
+
   // 获取数据（游客也可以查看）
   fetchGroupActivities();
   fetchActivityTypes();

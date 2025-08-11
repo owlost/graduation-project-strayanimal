@@ -4,8 +4,9 @@ import My from '../views/My.vue'
 import Home from '../views/Home.vue'
 import Admin from '../views/Admin.vue'
 import ActivityCenter from '../views/ActivityCenter.vue'
-import ActivityDetail from '../views/ActivityDetail.vue' // 导入新组件
-import BecomeVolunteerView from '../views/BecomeVolunteerView.vue' // 1. 导入新组件
+import ActivityDetail from '../views/ActivityDetail.vue'
+import BecomeVolunteerView from '../views/BecomeVolunteerView.vue'
+import NotificationPage from '../views/NotificationPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -56,6 +57,12 @@ const router = createRouter({
       name: 'map',
       component: () => import('../views/MapView.vue'),
       meta: { requiresAuth: false } // 游客也可以查看地图
+    },
+    { // 4. 添加通知页面路由
+      path: '/notice',
+      name: 'notice',
+      component: NotificationPage,
+      meta: { requiresAuth: true } // 需要登录才能查看通知
     }
   ],
 })
