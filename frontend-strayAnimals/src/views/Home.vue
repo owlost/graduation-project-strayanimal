@@ -18,26 +18,34 @@
       <!-- 功能区域 -->
       <div class="function-section">
         <el-row :gutter="12">
-          <el-col :span="8">
+          <el-col :span="6">
             <el-card class="function-card" shadow="hover" @click="goToMap">
               <div class="function-icon">
-                <el-icon :size="32" color="#409EFF"><LocationFilled /></el-icon>
+                <el-icon :size="28" color="#409EFF"><LocationFilled /></el-icon>
               </div>
               <div class="function-text">活动地图</div>
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="6">
             <el-card class="function-card" shadow="hover" @click="goToActivity">
               <div class="function-icon">
-                <el-icon :size="32" color="#67C23A"><Calendar /></el-icon>
+                <el-icon :size="28" color="#67C23A"><Calendar /></el-icon>
               </div>
               <div class="function-text">活动中心</div>
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="6">
+            <el-card class="function-card" shadow="hover" @click="goToAIAnalyzer">
+              <div class="function-icon">
+                <el-icon :size="28" color="#F56C6C"><MagicStick /></el-icon>
+              </div>
+              <div class="function-text">AI识别</div>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
             <el-card class="function-card" shadow="hover" @click="goToProfile">
               <div class="function-icon">
-                <el-icon :size="32" color="#E6A23C"><User /></el-icon>
+                <el-icon :size="28" color="#E6A23C"><User /></el-icon>
               </div>
               <div class="function-text">个人中心</div>
             </el-card>
@@ -79,7 +87,7 @@ import { ref } from 'vue'
 import BottomNav from '@/components/BottomNav.vue'
 import { useRouter } from 'vue-router'
 import { ElIcon } from 'element-plus'
-import { Location, Clock, LocationFilled, Calendar, User } from '@element-plus/icons-vue'
+import { Location, Clock, LocationFilled, Calendar, User, MagicStick } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const onNavigate = (key) => {
@@ -103,6 +111,10 @@ const goToMap = () => {
 
 const goToActivity = () => {
   router.push('/activity')
+}
+
+const goToAIAnalyzer = () => {
+  router.push('/ai-analyzer')
 }
 
 const goToProfile = () => {

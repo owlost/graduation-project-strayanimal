@@ -36,6 +36,7 @@ public class MVCConfig implements WebMvcConfigurer {
                         // 开放给游客的接口
                         "/activity_type/**",            // 活动类型查看
                         "/rescue/**",                   // 救助信息查看（如果有的话）
+                        "/ai/**",                       // AI分析接口
                         
                         // 其他可以考虑开放的接口
                         "/image/**"                     // 图片资源
