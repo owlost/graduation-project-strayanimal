@@ -15,13 +15,13 @@ const router = createRouter({
       path: '/',
       name: 'home',
       redirect: '/map',
-      meta: { requiresAuth: false } //不用login的
+      meta: { requiresAuth: false }
     },
     {
       path: '/login',
       name: 'login',
       component: Login,
-      meta: { requiresAuth: false } //不用login的
+      meta: { requiresAuth: false }
     },
     {
       path: '/my',

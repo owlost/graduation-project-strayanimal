@@ -24,20 +24,19 @@ public class LoginInterceptor implements HandlerInterceptor {
         String method = request.getMethod();
         System.out.println("--- LoginInterceptor Start --- Request URI: " + requestURI + ", Method: " + method);
         
-        // 特殊处理：/group_activity 路径的GET请求允许游客访问，其他方法需要认证
+        // group_activity GET request allow visitor，其他方法需要认证
         if (requestURI.startsWith("/group_activity")) {
             if ("GET".equals(method)) {
-                System.out.println("✅ 允许游客GET访问活动列表：" + requestURI);
-                return true; // 游客可以查看活动列表
+                System.out.println("visitor can access groupAvtivityList ：" + requestURI);
+                return true;
             } else {
-                System.out.println("🔒 " + method + " 请求需要认证：" + requestURI);
-                // 继续后面的认证逻辑
+                System.out.println(method + " need auth" + requestURI);
             }
         }
         
         // 添加调试：检查是否是图片请求
         if (requestURI.startsWith("/upload/")) {
-            System.out.println("🚨 警告：拦截器捕获到图片请求，但这应该被排除！URI: " + requestURI);
+            System.out.println("警告：拦截器捕获到图片请求，但这应该被排除！URI: " + requestURI);
         }
         
         //1.get token from frontend

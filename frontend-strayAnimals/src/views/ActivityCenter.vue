@@ -1,20 +1,17 @@
 <template>
   <div class="activity-center-container">
-    <!-- 顶部标题栏 -->
     <el-header class="top-header">
-      <h1 class="header-title">活动中心</h1>
+      <h1 class="header-title">Activity Center</h1>
     </el-header>
 
-    <!-- 主内容区 -->
     <el-main class="main-content">
       <el-tabs v-model="activeTab" class="activity-tabs" stretch>
-        <!-- 紧急救助标签页 -->
-        <el-tab-pane label="紧急救助" name="rescues">
-          <!-- 搜索和筛选栏 -->
+        <!-- solo rescue -->
+        <el-tab-pane label="Solo Rescue" name="rescues">
           <div class="filter-bar">
             <el-input
               v-model="rescueSearchKeyword"
-              placeholder="搜索关键词..."
+              placeholder="Search..."
               class="search-input"
               clearable
             >
@@ -23,34 +20,33 @@
               </template>
             </el-input>
             <el-select v-model="rescueSortOrder" class="sort-select">
-              <el-option label="距离最近" value="distance" />
-              <el-option label="最新发布" value="latest" />
+              <el-option label="Nearest" value="distance" />
+              <el-option label="Newest" value="latest" />
             </el-select>
           </div>
 
-          <!-- 救助卡片列表 -->
+          <!-- solo rescue list -->
           <el-row :gutter="12" class="card-list">
             <el-col :span="12" v-for="rescue in rescues" :key="rescue.id">
               <el-card shadow="hover" class="rescue-card">
-                <img :src="rescue.imageUrl" class="card-image" alt="救助动物图片" />
+                <img :src="rescue.imageUrl" class="card-image" alt="rescue img" />
                 <div class="card-body">
                   <h3 class="card-title">{{ rescue.title }}</h3>
-                  <p class="card-subtitle">距离 {{ rescue.distance }} m</p>
+                  <p class="card-subtitle">distance {{ rescue.distance }} m</p>
                   <el-tag :type="getStatusTagType(rescue.status)" size="small" class="status-tag">{{ rescue.statusText }}</el-tag>
                 </div>
               </el-card>
             </el-col>
           </el-row>
-          <el-empty v-if="rescues.length === 0" description="暂无紧急救助信息"></el-empty>
+          <el-empty v-if="rescues.length === 0" description="no information"></el-empty>
         </el-tab-pane>
 
-        <!-- 集体活动标签页 -->
-        <el-tab-pane label="集体活动" name="activities">
-          <!-- 搜索和筛选栏 -->
+        <!--group activity -->
+        <el-tab-pane label="GroupActivity" name="activities">
           <div class="filter-bar">
             <el-input
               v-model="activitySearchKeyword"
-              placeholder="搜索活动..."
+              placeholder="Search..."
               class="search-input"
               clearable
               @keyup.enter="fetchGroupActivities"
@@ -60,10 +56,10 @@
               </template>
             </el-input>
             <el-select v-model="activitySortOrder" class="sort-select">
-              <el-option label="距离最近" value="distance" />
-              <el-option label="最新发布" value="latest" />
+              <el-option label="Nearest" value="distance" />
+              <el-option label="Newest" value="latest" />
             </el-select>
-             <el-select v-model="activityTypeFilter" class="sort-select" placeholder="所有类型" clearable>
+             <el-select v-model="activityTypeFilter" class="sort-select" placeholder="All Types" clearable>
               <el-option
                 v-for="type in activityTypes"
                 :key="type.id"
@@ -73,30 +69,27 @@
             </el-select>
           </div>
 
-          <!-- 活动卡片列表 -->
+          <!-- list -->
            <el-row :gutter="12" class="card-list">
             <el-col :span="12" v-for="activity in groupActivities" :key="activity.id">
               <el-card shadow="hover" class="activity-card" @click="viewDetails(activity.id)">
-                <img :src="activity.imageUrl" class="card-image" alt="活动图片" />
+                <img :src="activity.imageUrl" class="card-image" alt="activityImage" />
                 <div class="card-body">
                   <h3 class="card-title">{{ activity.title }}</h3>
                   <p class="card-subtitle">{{ activity.startTime }}</p>
-                  <p v-if="activity.distance" class="card-distance">距离 {{ activity.distance }} m</p>
+                  <p v-if="activity.distance" class="card-distance">distance {{ activity.distance }} m</p>
                   <el-button type="primary" size="small" class="signup-button" @click.stop="viewDetails(activity.id)">View Details</el-button>
                 </div>
               </el-card>
             </el-col>
           </el-row>
-          <el-empty v-if="groupActivities.length === 0" description="暂无集体活动信息"></el-empty>
+          <el-empty v-if="groupActivities.length === 0" description="No Information"></el-empty>
         </el-tab-pane>
       </el-tabs>
     </el-main>
 
-    <!-- 底部导航栏 -->
     <BottomNav active="activity" />
-
-    <!-- 登录提示对话框 -->
-    <LoginPrompt v-model="showLoginPrompt" message="登录后即可参与活动报名等更多功能" />
+    <LoginPrompt v-model="showLoginPrompt" message="login in plz" />
   </div>
 </template>
 
@@ -107,7 +100,7 @@ import BottomNav from '@/components/BottomNav.vue';
 import LoginPrompt from '@/components/LoginPrompt.vue';
 import { Search } from '@element-plus/icons-vue';
 import api from '@/api/request';
-import { debounce } from 'lodash-es'; // 需要安装 lodash-es
+import { debounce } from 'lodash-es';
 import { isLoggedIn } from '@/utils/authUtils';
 
 const router = useRouter();
@@ -126,7 +119,7 @@ const activeTab = ref('activities');
 // 紧急救助相关数据
 const rescueSearchKeyword = ref('');
 const rescueSortOrder = ref('distance');
-const rescues = ref([]); // 改为从后端获取
+const rescues = ref([]);
 
 // 集体活动相关数据
 const activitySearchKeyword = ref('');
@@ -299,15 +292,6 @@ const fetchGroupActivities = async () => {
   }
 };
 
-// TODO: 实现救助信息的API调用
-const fetchRescues = async () => {
-  try {
-    console.log('TODO: 实现救助信息API');
-  } catch (error) {
-    console.error('获取救助信息失败:', error);
-  }
-};
-
 // 获取活动类型
 const fetchActivityTypes = async () => {
   try {
@@ -316,7 +300,7 @@ const fetchActivityTypes = async () => {
       activityTypes.value = res.data;
     }
   } catch (error) {
-    console.error('获取活动类型失败:', error);
+    console.error('fail gain avtivity information:', error);
   }
 };
 

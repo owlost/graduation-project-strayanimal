@@ -46,13 +46,13 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             
             // 2. 验证用户是否为志愿者
             if (!"VOLUNTEER".equals(currentUser.getRole())) {
-                return Result.fail("只有认证志愿者才能签到");
+                return Result.fail("Only certified volunteers can check in");
             }
             
             // 3. 获取活动信息
             GroupActivity activity = groupActivityService.getById(activityId);
             if (activity == null) {
-                return Result.fail("活动不存在");
+                return Result.fail("The activity does not exist");
             }
             
             // 4. 验证用户是否已报名该活动
@@ -61,16 +61,16 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                     .eq("user_id", userId).eq("activity_id", activityId)
             );
             if (signupCount == 0) {
-                return Result.fail("您尚未报名此活动，无法签到");
+                return Result.fail("You have not signed up for this activity and cannot check in");
             }
             
             // 5. 验证活动时间（活动期间内才能签到）
             LocalDateTime now = LocalDateTime.now();
             if (now.isBefore(activity.getStartTime())) {
-                return Result.fail("活动尚未开始，无法签到");
+                return Result.fail("The activity has not started yet and cannot be checked in");
             }
             if (now.isAfter(activity.getEndTime())) {
-                return Result.fail("活动已结束，无法签到");
+                return Result.fail("The activity has ended and cannot be checked in");
             }
             
             // 6. 检查是否已经签到过
@@ -80,12 +80,12 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                     .eq("activity_id", activityId)
             );
             if (checkInCount > 0) {
-                return Result.fail("您已经签到过此活动了");
+                return Result.fail("You have already checked in for this activity");
             }
             
             // 7. 验证地理位置（距离活动地点500米内）
             if (activity.getLatitude() == null || activity.getLongitude() == null) {
-                return Result.fail("活动地点信息不完整，无法验证位置");
+                return Result.fail("Incomplete activity location information, unable to verify location");
             }
             
             double distance = calculateDistance(
@@ -94,7 +94,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             );
             
             if (distance > 500) { // 500米限制
-                return Result.fail(String.format("您距离活动地点太远(%.0f米)，请到活动现场签到", distance));
+                return Result.fail(String.format("You are too far from the activity location (%.0f meters), please check in at the activity site", distance));
             }
             
             // 8. 记录签到信息
@@ -102,8 +102,8 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             checkIn.setUserId(userId);
             checkIn.setActivityId(activityId);
             checkIn.setCheckInTime(now);
-            checkIn.setCheckInType("IN"); // 使用数据库枚举允许的值
-            checkIn.setNote(String.format("志愿者签到，距离活动地点 %.0f 米", distance));
+            checkIn.setCheckInType("IN"); // 使用允许的值
+            checkIn.setNote(String.format("Volunteer check-in, %.0f meters from the activity location", distance));
             
             this.save(checkIn);
             
@@ -125,7 +125,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                     .eq("user_id", userId)
             ).stream().mapToDouble(VolunteerLog::getAwardedHours).sum();
             
-            log.info("用户{}成功签到活动{}，获得{}小时志愿时长，累计{}小时", userId, activityId, activity.getVolunteerHoursCredit(), totalHours);
+            log.info("User {} successfully checked in for activity {}, gained {} volunteer hours, total {} hours", userId, activityId, activity.getVolunteerHoursCredit(), totalHours);
             
             Map<String, Object> result = new HashMap<>();
             result.put("checkInId", checkIn.getId());
@@ -136,9 +136,8 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             return Result.ok(result);
             
         } catch (Exception e) {
-            log.error("签到失败：activityId={}, userId={}", activityId, 
-                currentUser != null ? currentUser.getId() : "unknown", e);
-            return Result.fail("签到失败：" + e.getMessage());
+            log.error("Check-in failed: activityId={}, userId={}", activityId, currentUser != null ? currentUser.getId() : "unknown", e);
+            return Result.fail("Check-in failed: " + e.getMessage());
         }
     }
 
@@ -164,8 +163,8 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             return Result.ok(status);
             
         } catch (Exception e) {
-            log.error("获取签到状态失败：activityId={}", activityId, e);
-            return Result.fail("获取签到状态失败");
+            log.error("Failed to get check-in status: activityId={}", activityId, e);
+            return Result.fail("Failed to get check-in status");
         }
     }
 
@@ -174,7 +173,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
         // 获取当前登录用户信息
         UserDTO currentUser = ThreadLocalUtil.getUser();
         if (currentUser == null) {
-            return Result.fail("用户未登录");
+            return Result.fail("User not logged in");
         }
         
         Integer userId = currentUser.getId();

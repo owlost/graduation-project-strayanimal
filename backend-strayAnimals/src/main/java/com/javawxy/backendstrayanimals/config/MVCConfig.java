@@ -14,6 +14,9 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.nio.file.Paths;
 
+/**
+ * 把 LoginInterceptor 注册到 Spring MVC 的拦截器链中。
+ */
 @Configuration
 public class MVCConfig implements WebMvcConfigurer {
     @Resource

@@ -1,33 +1,32 @@
 <template>
   <div v-if="activity" class="activity-detail-container">
-    <!-- 头部图片与返回按钮 -->
+    <!-- image and back button -->
     <div class="header-image-container">
       <el-carousel v-if="activity.imageUrls && activity.imageUrls.length > 0" height="224px" arrow="never">
         <el-carousel-item v-for="(url, index) in activity.imageUrls" :key="index">
-          <img :src="fullImageUrl(url)" :alt="'活动图片 ' + (index + 1)" class="header-image">
+          <img :src="fullImageUrl(url)" :alt="'ActivityImg ' + (index + 1)" class="header-image">
         </el-carousel-item>
       </el-carousel>
-      <img v-else src="https://placehold.co/800x600?text=No+Image" alt="默认图片" class="header-image">
+      <img v-else src="https://placehold.co/800x600?text=No+Image" alt="defult image" class="header-image">
       <div class="header-overlay"></div>
       <el-button class="back-button" circle icon="ArrowLeft" @click="goBack"></el-button>
     </div>
 
-    <!-- 主要内容区 -->
     <main class="main-content">
-      <!-- 标题和类型 -->
+      <!-- type and tittle -->
       <section class="mb-6">
-        <el-tag type="primary" size="large" effect="light" round>{{ activity.activityTypeName || '活动' }}</el-tag>
+        <el-tag type="primary" size="large" effect="light" round>{{ activity.activityTypeName }}</el-tag>
         <h1 class="title">{{ activity.title }}</h1>
       </section>
 
-      <!-- 关键信息 -->
+      <!-- details -->
       <section class="space-y-5 mb-6">
         <div class="info-item">
           <div class="info-icon-wrapper bg-blue-100">
             <el-icon :size="20" class="text-blue-600"><Calendar /></el-icon>
           </div>
           <div class="info-text">
-            <h3 class="info-title">日期与时间</h3>
+            <h3 class="info-title">Date and Time </h3>
             <p class="info-content">{{ formatDateTimeRange(activity.startTime, activity.endTime) }}</p>
           </div>
         </div>
@@ -36,46 +35,44 @@
             <el-icon :size="20" class="text-blue-600"><Location /></el-icon>
           </div>
           <div class="info-text">
-            <h3 class="info-title">活动地点</h3>
+            <h3 class="info-title">Location</h3>
             <p class="info-content">{{ activity.locationText }}</p>
           </div>
         </div>
       </section>
 
-      <!-- 地图 -->
+      <!-- map -->
       <section id="map" class="map-container mb-6"></section>
 
-      <!-- 活动描述 -->
       <section class="mb-6">
-        <h3 class="section-title">关于活动</h3>
-        <p class="description">{{ activity.description || '暂无详细描述。' }}</p>
+        <h3 class="section-title">Other Information</h3>
+        <p class="description">{{ activity.description || 'No info' }}</p>
       </section>
 
-      <!-- 志愿者信息 -->
       <section>
-        <h3 class="section-title">志愿者信息</h3>
+        <h3 class="section-title">Volunteer recruit</h3>
         <div class="volunteer-info-card">
           <div class="volunteer-info-item">
-            <p class="font-semibold text-gray-800">可用名额</p>
+            <p class="font-semibold text-gray-800">Available Slot</p>
             <p class="text-2xl font-bold text-blue-600">
               {{ activity.availableSlots }}
               <span class="text-base font-normal text-gray-500">/ {{ activity.totalSlots }}</span>
             </p>
           </div>
           <div class="volunteer-info-item">
-            <p class="font-semibold text-gray-800">志愿时长</p>
+            <p class="font-semibold text-gray-800">Volunteer Credit Hour</p>
             <p class="text-2xl font-bold text-blue-600">
               {{ activity.volunteerHoursCredit }}
-              <span class="text-base font-normal text-gray-500">小时</span>
+              <span class="text-base font-normal text-gray-500">Hour</span>
             </p>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- 底部悬浮按钮 -->
+    <!-- button -->
     <div class="bottom-bar">
-      <!-- 未签到时显示报名和签到按钮 -->
+      <!-- Display the registration and check-in buttons if not checked in -->
       <div v-if="!checkInStatus.hasCheckedIn" class="button-row">
         <el-button
           type="primary"
@@ -84,10 +81,10 @@
           size="large"
           round
         >
-          立即报名 ({{ activity.availableSlots }}个名额剩余)
+          Signup Now ({{ activity.availableSlots }}availableSlots)
         </el-button>
 
-        <!-- 签到按钮 - 只有志愿者且活动已开始时才显示 -->
+        <!-- check in button -->
         <el-button
           v-if="canCheckIn"
           type="success"
@@ -97,7 +94,7 @@
           round
           :loading="checkInLoading"
         >
-          {{ checkInLoading ? '签到中...' : '现场签到' }}
+          {{ checkInLoading ? 'check in ing...' : 'check in now' }}
         </el-button>
       </div>
 
@@ -106,19 +103,19 @@
         <div class="success-card-compact">
           <div class="success-header">
             <el-icon :size="18" color="#67c23a"><SuccessFilled /></el-icon>
-            <span class="success-text">已签到</span>
+            <span class="success-text">Checked in</span>
             <el-button
               type="text"
               size="small"
               @click="checkSignUpAndCheckInStatus(activity.id)"
               class="refresh-btn"
             >
-              刷新
+              Refersh
             </el-button>
           </div>
           <div class="checkin-details-compact">
             <span>{{ formatCheckInTime(checkInStatus.checkInTime) }}</span>
-            <span>获得 {{ checkInStatus.awardedHours || activity.volunteerHoursCredit }} 小时</span>
+            <span>Gained {{ checkInStatus.awardedHours }} Hours</span>
           </div>
         </div>
       </div>
@@ -169,11 +166,11 @@ const canCheckIn = computed(() => {
 });
 
 const formatDateTimeRange = (start, end) => {
-  if (!start || !end) return '待定';
+  if (!start || !end) return 'Not sure';
   const startDate = new Date(start);
   const endDate = new Date(end);
-  const startStr = startDate.toLocaleString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const endStr = endDate.toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const startStr = startDate.toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const endStr = endDate.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
   return `${startStr} - ${endStr}`;
 };
 
@@ -192,21 +189,22 @@ let map = null;
 const initMap = () => {
   if (!activity.value || !activity.value.latitude || !activity.value.longitude) return;
 
-  // 使用 nextTick 确保DOM已更新
+  // 确保DOM(id为map的那段代码的页面先画出来) 然后再加载真正的地图
   nextTick(() => {
     const mapContainer = document.getElementById('map');
     if (mapContainer && !map) {
       map = L.map('map').setView([activity.value.latitude, activity.value.longitude], 15);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
-      }).addTo(map);
+      }).addTo(map); //put openstreetmap tile into leaflet map
       L.marker([activity.value.latitude, activity.value.longitude]).addTo(map)
-        .bindPopup(activity.value.locationText || '活动地点')
+        .bindPopup(activity.value.locationText || 'Specific location')
         .openPopup();
     }
   });
 };
 
+//TODO: 不理解这段代码...
 onMounted(async () => {
   const activityId = route.params.id;
   if (activityId) {
@@ -221,10 +219,10 @@ onMounted(async () => {
           await checkSignUpAndCheckInStatus(activityId);
         }
       } else {
-        console.error('获取活动详情失败:', res.errorMsg);
+        console.error('Fail to get activity details: ', res.errorMsg);
       }
     } catch (error) {
-      console.error('获取活动详情异常:', error);
+      console.error('activity details error: ', error);
     }
   }
 });
@@ -235,10 +233,10 @@ const checkSignUpAndCheckInStatus = async (activityId) => {
     const res = await api.get(`/activity_checkin/status/${activityId}`);
     if (res.success) {
       checkInStatus.value = res.data;
-      console.log('签到状态已更新:', checkInStatus.value);
+      console.log('Updated:', checkInStatus.value);
     }
   } catch (error) {
-    console.error('获取签到状态失败:', error);
+    console.error('Fail to get check in state:', error);
     // 获取状态失败时，重置为未签到状态
     checkInStatus.value = { hasCheckedIn: false };
   }
@@ -258,8 +256,8 @@ const getUserLocation = () => {
           resolve(location);
         },
         (error) => {
-          console.error('获取位置失败:', error);
-          ElMessage.error('获取位置失败，请确保已允许位置权限');
+          console.error('Failed to get location:', error);
+          ElMessage.error('Failed to get location, please ensure location permissions are allowed');
           reject(error);
         },
         {
@@ -269,8 +267,8 @@ const getUserLocation = () => {
         }
       );
     } else {
-      const error = new Error('浏览器不支持地理位置获取');
-      ElMessage.error('浏览器不支持地理位置获取');
+      const error = new Error('Browser does not support location retrieval');
+      ElMessage.error('Browser does not support location retrieval');
       reject(error);
     }
   });
@@ -278,7 +276,7 @@ const getUserLocation = () => {
 
 // 处理签到
 const handleCheckIn = async () => {
-  if (!requireLogin(router, route.fullPath, '请先登录才能签到')) {
+  if (!requireLogin(router, route.fullPath, 'Please login and check in~')) {
     return;
   }
 
@@ -296,7 +294,7 @@ const handleCheckIn = async () => {
 
     if (res.success) {
       // 显示成功消息
-      ElMessage.success(`签到成功！获得${res.data.awardedHours}小时志愿时长`);
+      ElMessage.success(`Check-in successful! Gained ${res.data.awardedHours} volunteer hours`);
 
       // 重新从服务器获取签到状态，确保状态同步
       await checkSignUpAndCheckInStatus(activity.value.id);
@@ -304,7 +302,7 @@ const handleCheckIn = async () => {
   } catch (error) {
     console.error('签到失败:', error);
     if (!error.message || error.message === 'Network Error') {
-      ElMessage.error('签到失败，请检查网络连接');
+      ElMessage.error('Check-in failed, please check your network connection');
     }
   } finally {
     checkInLoading.value = false;
@@ -313,7 +311,7 @@ const handleCheckIn = async () => {
 
 const activitySignup = async() => {
   // 检查是否已登录
-  if (!requireLogin(router, route.fullPath, '请先登录才能报名参加活动')) {
+  if (!requireLogin(router, route.fullPath, 'Please log in first to sign up for the activity')) {
     return;
   }
 
@@ -321,7 +319,7 @@ const activitySignup = async() => {
     const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`);
     if (res.success) {
       activity.value.availableSlots -= 1;
-      ElMessage.success("报名成功! 报名ID: " + res.data);
+      ElMessage.success("Sign-up successful! Sign-up ID: " + res.data);
     }
     // 移除 else 分支，因为 request.js 已经处理了 success: false 的情况
   } catch (error) {
@@ -329,7 +327,7 @@ const activitySignup = async() => {
     console.error('报名失败:', error);
     // 只有在网络错误时才显示提示，业务逻辑错误已由 request.js 处理
     if (!error.message || error.message === 'Network Error') {
-      ElMessage.error('报名失败，请检查网络连接');
+      ElMessage.error('Sign-up failed, please check your network connection');
     }
   }
 };
