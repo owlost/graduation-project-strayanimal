@@ -12,15 +12,21 @@ import com.javawxy.backendstrayanimals.service.IGroupActivityService;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.geo.Distance;
+import org.springframework.data.geo.Point;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.javawxy.backendstrayanimals.utils.Constants.GROUPACTIVITY_GEO_KEY;
 
 @Slf4j
 @Service
@@ -34,6 +40,9 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
     
     @Autowired
     private VolunteerLogMapper volunteerLogMapper;
+    
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     @Transactional
@@ -88,10 +97,12 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                 return Result.fail("Incomplete activity location information, unable to verify location");
             }
             
-            double distance = calculateDistance(
-                userLatitude, userLongitude,
-                activity.getLatitude(), activity.getLongitude()
-            );
+            // 使用Redis GEO计算距离
+            double distance = calculateDistanceByRedisGEO(activityId, activity.getActivityTypeId(), userLatitude, userLongitude);
+            
+            if (distance < 0) { // 计算失败
+                return Result.fail("Unable to verify location, please try again later");
+            }
             
             if (distance > 500) { // 500米限制
                 return Result.fail(String.format("You are too far from the activity location (%.0f meters), please check in at the activity site", distance));
@@ -198,20 +209,37 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
     }
     
     /**
-     * 计算两点间距离（米）
-     * 使用Haversine公式
+     * 使用Redis GEO计算用户到活动地点的距离（米）
+     * 参考ApplicationTests中的实现方式
      */
-    private double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
-        final int R = 6371; // 地球半径（公里）
-        
-        double latDistance = Math.toRadians(lat2 - lat1);
-        double lonDistance = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(latDistance / 2) * Math.sin(latDistance / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        double distance = R * c * 1000; // 转换为米
-        
-        return distance;
+    private double calculateDistanceByRedisGEO(Integer activityId, Integer activityTypeId, Double userLatitude, Double userLongitude) {
+        try {
+            // 构建Redis key，和ApplicationTests中的方式一致
+            String key = GROUPACTIVITY_GEO_KEY + activityTypeId;
+            String activityIdStr = activityId.toString();
+            
+            // 临时添加用户位置到Redis GEO中
+            String tempUserKey = "temp_user_" + System.currentTimeMillis();
+            Point userLocation = new Point(userLongitude, userLatitude);
+            stringRedisTemplate.opsForGeo().add(key, userLocation, tempUserKey);
+            
+            // 计算距离
+            Distance distance = stringRedisTemplate.opsForGeo().distance(key, activityIdStr, tempUserKey);
+            
+            // 清理临时用户位置
+            stringRedisTemplate.opsForGeo().remove(key, tempUserKey);
+            
+            if (distance != null) {
+                double distanceInMeters = distance.getValue();
+                log.info("Redis GEO calculated distance: {} meters", distanceInMeters);
+                return distanceInMeters;
+            } else {
+                log.error("Failed to calculate distance using Redis GEO for activity: {}", activityId);
+                return -1; // 返回-1表示计算失败
+            }
+        } catch (Exception e) {
+            log.error("Error calculating distance using Redis GEO: {}", e.getMessage(), e);
+            return -1; // 返回-1表示计算失败
+        }
     }
 }
