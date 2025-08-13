@@ -2,10 +2,6 @@
   <div class="map-container">
     <!-- 顶部标题栏 -->
     <el-header class="map-header">
-      <el-button @click="goBack" type="text" size="large" class="back-btn">
-        <el-icon><ArrowLeft /></el-icon>
-      </el-button>
-      <span>活动地图</span>
       <el-button @click="centerToUser" type="primary" size="small">
         📍 定位到我
       </el-button>
@@ -25,6 +21,9 @@
         <span>志愿活动</span>
       </div>
     </div>
+
+    <!-- 底部导航栏 -->
+    <BottomNav active="home" />
   </div>
 </template>
 
@@ -34,7 +33,7 @@ import { useRouter } from 'vue-router'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import api from '@/api/request'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import BottomNav from '@/components/BottomNav.vue'
 
 const router = useRouter()
 const map = ref(null)
@@ -194,12 +193,7 @@ const centerToUser = () => {
   }
 }
 
-// 9. 返回上一页
-const goBack = () => {
-  router.go(-1) // 返回上一页
-}
-
-// 10. 格式化时间显示
+// 9. 格式化时间显示
 const formatTime = (timeString) => {
   if (!timeString) return '时间未定'
 
@@ -220,7 +214,7 @@ onMounted(() => {
 
 <style scoped>
 .map-container {
-  height: 100vh;
+  height: 100vh; /* 恢复完整高度 */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -232,14 +226,9 @@ onMounted(() => {
   align-items: center;
   background: white;
   border-bottom: 1px solid #eee;
-  padding: 12px 16px;
+  padding: 16px 16px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   z-index: 1000;
-}
-
-.back-btn {
-  color: #409EFF;
-  font-size: 18px;
 }
 
 .map-content {
@@ -249,8 +238,8 @@ onMounted(() => {
 
 .map-legend {
   position: absolute;
-  bottom: 20px;
-  left: 20px;
+  top: 20px; /* 移到顶部 */
+  right: 20px; /* 移到右侧 */
   background: white;
   padding: 12px;
   border-radius: 8px;

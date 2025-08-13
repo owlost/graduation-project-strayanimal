@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper, ActivitySignup> implements IActivitySignupService {
@@ -84,5 +86,34 @@ public class ActivitySignupServiceImpl extends ServiceImpl<ActivitySignupMapper,
             //5. 返回报名表的条目的id
             return Result.ok(activitySignup.getId());
         }
+
+    @Override
+    public Result getMyEnrollments() {
+        // 获取当前登录用户信息
+        UserDTO currentUser = ThreadLocalUtil.getUser();
+        if (currentUser == null) {
+            return Result.fail("用户未登录");
+        }
+        
+        Integer userId = currentUser.getId();
+        
+        // 查询用户的所有报名记录，并联查活动详情
+        List<ActivitySignup> signups = this.list(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivitySignup>()
+                .eq("user_id", userId)
+                .orderByDesc("signup_time")
+        );
+        
+        // 获取活动详情
+        List<GroupActivity> activities = new ArrayList<>();
+        for (ActivitySignup signup : signups) {
+            GroupActivity activity = groupActivityService.getById(signup.getActivityId());
+            if (activity != null) {
+                activities.add(activity);
+            }
+        }
+        
+        return Result.ok(activities);
+    }
 
 }

@@ -33,6 +33,10 @@ public class MVCConfig implements WebMvcConfigurer {
                         // 静态资源
                         "/upload/**",
                         
+                        // 系统相关
+                        "/error",
+                        "/favicon.ico",
+                        
                         // 开放给游客的接口
                         "/activity_type/**",            // 活动类型查看
                         "/rescue/**",                   // 救助信息查看（如果有的话）
@@ -57,6 +61,10 @@ public class MVCConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        System.out.println("配置静态资源映射:");
+        System.out.println("请求路径: /upload/**");
+        System.out.println("文件路径: file:" + uploadBasePath);
+        
         registry.addResourceHandler("/upload/**")
                 .addResourceLocations("file:" + uploadBasePath);
     }

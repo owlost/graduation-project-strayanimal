@@ -3,8 +3,8 @@
     <el-row class="nav-bar" align="middle" justify="space-between">
       <el-col :span="5">
         <el-button class="nav-item" :class="{active: active === 'home'}" type="text" @click="onSelect('home')">
-          <el-icon :size="24"><House /></el-icon>
-          <span>首页</span>
+          <el-icon :size="24"><LocationFilled /></el-icon>
+          <span>地图</span>
         </el-button>
       </el-col>
       <el-col :span="5">
@@ -40,7 +40,7 @@
 
 <script setup>
 import { defineProps } from 'vue'
-import { House, Calendar, CirclePlusFilled, Bell, User } from '@element-plus/icons-vue'
+import { LocationFilled, Calendar, CirclePlusFilled, Bell, User } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { useNotification } from '@/composables/useNotification'
 
@@ -59,7 +59,7 @@ const { unreadCount, refreshUnreadCount } = useNotification()
 
 const onSelect = (key) => {
   const routes = {
-    'home': '/',
+    'home': '/map',
     'activity': '/activity',
     'publish': '/publish',  // 需要创建对应路由
     'notice': '/notice',    // 需要创建对应路由
@@ -92,7 +92,7 @@ defineExpose({
   margin: 0 auto;
   background: #fff;
   border-top: 1px solid #e5e7eb;
-  z-index: 100;
+  z-index: 2000; /* 提高 z-index 确保在地图之上 */
   height: 64px;
   box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
 }
@@ -168,7 +168,7 @@ defineExpose({
   position: absolute;
   left: 50%;
   transform: translateX(-50%) translateY(-18px);
-  z-index: 2;
+  z-index: 2001; /* 确保在底部导航栏之上 */
   background: #2563eb !important;
   color: #fff !important;
   box-shadow: 0 2px 8px rgba(37,99,235,0.15);

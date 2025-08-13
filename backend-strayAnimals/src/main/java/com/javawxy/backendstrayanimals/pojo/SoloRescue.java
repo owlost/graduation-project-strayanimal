@@ -41,4 +41,10 @@ public class SoloRescue {
     private LocalDateTime claimTime;
 
     private LocalDateTime completeTime;
+
+    private String aiAnalysisResult;
+
+    private String emergencyLevel;
+
+    private String animalSpecies;
 }

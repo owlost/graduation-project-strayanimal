@@ -17,7 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -165,6 +167,35 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             log.error("获取签到状态失败：activityId={}", activityId, e);
             return Result.fail("获取签到状态失败");
         }
+    }
+
+    @Override
+    public Result getMyCheckedInActivities() {
+        // 获取当前登录用户信息
+        UserDTO currentUser = ThreadLocalUtil.getUser();
+        if (currentUser == null) {
+            return Result.fail("用户未登录");
+        }
+        
+        Integer userId = currentUser.getId();
+        
+        // 查询用户的所有签到记录，并联查活动详情
+        List<ActivityCheckIn> checkIns = this.list(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivityCheckIn>()
+                .eq("user_id", userId)
+                .orderByDesc("check_in_time")
+        );
+        
+        // 获取活动详情
+        List<GroupActivity> activities = new ArrayList<>();
+        for (ActivityCheckIn checkIn : checkIns) {
+            GroupActivity activity = groupActivityService.getById(checkIn.getActivityId());
+            if (activity != null) {
+                activities.add(activity);
+            }
+        }
+        
+        return Result.ok(activities);
     }
     
     /**

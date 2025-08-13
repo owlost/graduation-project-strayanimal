@@ -103,22 +103,23 @@
 
       <!-- 已签到时显示状态 -->
       <div v-else class="checked-in-status">
-        <div class="success-card">
-          <el-icon :size="24" color="#67c23a"><SuccessFilled /></el-icon>
-          <h3>签到成功</h3>
-          <div class="checkin-details">
-            <p>签到时间: {{ formatCheckInTime(checkInStatus.checkInTime) }}</p>
-            <p>获得志愿时长: {{ checkInStatus.awardedHours || activity.volunteerHoursCredit }}小时</p>
-            <p v-if="checkInStatus.note">{{ checkInStatus.note }}</p>
+        <div class="success-card-compact">
+          <div class="success-header">
+            <el-icon :size="18" color="#67c23a"><SuccessFilled /></el-icon>
+            <span class="success-text">已签到</span>
+            <el-button
+              type="text"
+              size="small"
+              @click="checkSignUpAndCheckInStatus(activity.id)"
+              class="refresh-btn"
+            >
+              刷新
+            </el-button>
           </div>
-          <el-button
-            type="text"
-            size="small"
-            @click="checkSignUpAndCheckInStatus(activity.id)"
-            style="margin-top: 10px;"
-          >
-            刷新状态
-          </el-button>
+          <div class="checkin-details-compact">
+            <span>{{ formatCheckInTime(checkInStatus.checkInTime) }}</span>
+            <span>获得 {{ checkInStatus.awardedHours || activity.volunteerHoursCredit }} 小时</span>
+          </div>
         </div>
       </div>
     </div>
@@ -469,33 +470,54 @@ const activitySignup = async() => {
 }
 
 .checked-in-status {
-  text-align: center;
-  padding: 16px 0;
+  padding: 8px 0;
 }
 
-.success-card {
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+.success-card-compact {
+  background: rgba(103, 194, 58, 0.1);
   border: 1px solid #67c23a;
-  border-radius: 12px;
-  padding: 20px;
-  text-align: center;
+  border-radius: 8px;
+  padding: 12px 16px;
 }
 
-.success-card h3 {
-  margin: 8px 0 16px 0;
+.success-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.success-text {
   color: #67c23a;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
+  flex: 1;
+  margin-left: 6px;
+  text-align: left;
 }
 
-.checkin-details {
-  font-size: 14px;
+.refresh-btn {
+  padding: 0;
+  font-size: 12px;
+  color: #409eff;
+}
+
+.checkin-details-compact {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
   color: #666;
-  line-height: 1.5;
 }
 
-.checkin-details p {
-  margin: 4px 0;
+.checkin-details-compact span {
+  flex: 1;
+  text-align: left;
+}
+
+.checkin-details-compact span:last-child {
+  text-align: right;
+  color: #67c23a;
+  font-weight: 500;
 }
 
 .loading-container {

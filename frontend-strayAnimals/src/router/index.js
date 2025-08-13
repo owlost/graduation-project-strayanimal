@@ -1,12 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import My from '../views/My.vue'
-import Home from '../views/Home.vue'
 import Admin from '../views/Admin.vue'
 import ActivityCenter from '../views/ActivityCenter.vue'
 import ActivityDetail from '../views/ActivityDetail.vue'
 import BecomeVolunteerView from '../views/BecomeVolunteerView.vue'
 import NotificationPage from '../views/NotificationPage.vue'
+import MyActivities from '../views/MyActivities.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,7 +14,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: Home,
+      redirect: '/map',
       meta: { requiresAuth: false } //不用login的
     },
     {
@@ -52,6 +52,12 @@ const router = createRouter({
       component: BecomeVolunteerView,
       meta: { requiresAuth: true } // 标记这个页面需要登录
     },
+    { // 3. 添加我的活动路由
+      path: '/my-activities',
+      name: 'my-activities',
+      component: MyActivities,
+      meta: { requiresAuth: true } // 需要登录才能查看
+    },
     { // 3. 添加地图路由
       path: '/map',
       name: 'map',
@@ -69,6 +75,12 @@ const router = createRouter({
       name: 'ai-analyzer',
       component: () => import('../views/AIAnalyzer.vue'),
       meta: { requiresAuth: false } // 游客也可以使用AI分析功能
+    },
+    { // 6. 添加发布救助路由
+      path: '/publish',
+      name: 'publish-rescue',
+      component: () => import('../views/PublishRescue.vue'),
+      meta: { requiresAuth: true } // 需要登录才能发布救助信息
     }
   ],
 })

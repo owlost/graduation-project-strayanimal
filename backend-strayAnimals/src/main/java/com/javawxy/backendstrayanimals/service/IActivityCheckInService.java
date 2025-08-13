@@ -21,4 +21,10 @@ public interface IActivityCheckInService extends IService<ActivityCheckIn> {
      * @return 签到状态信息
      */
     Result getCheckInStatus(Integer activityId);
+    
+    /**
+     * 获取用户已签到（已完成）的活动列表
+     * @return 已完成的活动列表
+     */
+    Result getMyCheckedInActivities();
 }

@@ -36,7 +36,7 @@
           </el-card>
         </el-col>
         <el-col :span="8">
-          <el-card class="stat-item" shadow="never">
+          <el-card class="stat-item clickable-stat" shadow="never" @click="navigateToMyActivities">
             <div class="stat-value">{{ userStats.activityCount || 0 }}</div>
             <div class="stat-label">已报名活动</div>
           </el-card>
@@ -111,6 +111,11 @@ onMounted(fetchUser)
 const navigateToBecomeVolunteer = () => {
   router.push('/become_volunteer')
 }
+
+const navigateToMyActivities = () => {
+  router.push('/my-activities')
+}
+
 const onLogout = async () => {
   try {
     // 先调用后端登出接口
@@ -171,6 +176,20 @@ const onLogout = async () => {
   background: #fff;
   box-shadow: 0 1px 4px rgba(0,0,0,0.03);
   padding: 12px 0;
+}
+
+.clickable-stat {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clickable-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.clickable-stat:active {
+  transform: translateY(0);
 }
 .stat-value {
   font-size: 22px;
