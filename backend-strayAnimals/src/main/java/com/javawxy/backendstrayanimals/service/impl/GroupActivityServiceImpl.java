@@ -60,19 +60,8 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         // 要判断是否需要根据坐标查询
         // 没传递经纬度就是不用
         if (longitude == null || latitude == null) {
-            List<GroupActivityVO> list = groupActivityMapper.selectActivityWithType(keyword, typeId);
-            for (GroupActivityVO vo : list) {
-                List<Integer> imageIds = groupActivityImageMapper.selectImageIdsByActivityId(vo.getId());
-                if (imageIds != null && !imageIds.isEmpty()) {
-                    // 将查询到的 imageIds 设置到 VO 中
-                    vo.setImageIds(imageIds);
-
-                    List<String> urls = imageMapper.selectBatchIds(imageIds)
-                            .stream().map(Image::getImageUrl).collect(Collectors.toList());
-                    vo.setImageUrls(urls);
-                }
-            }
-            return list;
+            // 直接用Mapper联查，图片信息已自动映射
+            return groupActivityMapper.selectActivityWithType(keyword, typeId);
         }
         // 从redis里面根据距离查询, 需要的结果是活动id和距离
         List<Integer> allIds = new ArrayList<>();

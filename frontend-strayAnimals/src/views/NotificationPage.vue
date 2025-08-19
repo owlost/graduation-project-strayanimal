@@ -2,7 +2,7 @@
   <div class="notification-page">
     <!-- 简单标题栏 -->
     <div class="page-header">
-      <span class="page-title">消息通知</span>
+      <span class="page-title">Notifications</span>
       <div class="header-actions">
         <el-button
           v-if="notifications.length > 0"
@@ -12,7 +12,7 @@
           :loading="markingAll"
           :icon="Check"
         >
-          全部已读
+          Mark All Read
         </el-button>
         <el-button
           v-if="notifications.length > 0"
@@ -22,7 +22,7 @@
           :loading="clearing"
           :icon="Delete"
         >
-          清空
+          Clear
         </el-button>
       </div>
     </div>
@@ -35,14 +35,14 @@
       </div>
 
       <!-- 空状态 -->
-      <el-empty v-else-if="notifications.length === 0" description="暂无通知">
+      <el-empty v-else-if="notifications.length === 0" description="No notifications">
         <template #image>
           <el-icon size="80" color="#C0C4CC">
             <Bell />
           </el-icon>
         </template>
         <template #description>
-          <p>当您有新的活动通知时，会在这里显示</p>
+          <p>When you have new activity notifications, they will be displayed here</p>
         </template>
       </el-empty>
 
@@ -123,7 +123,7 @@
             size="large"
             plain
           >
-            {{ loadingMore ? '加载中...' : '加载更多' }}
+            {{ loadingMore ? 'Loading...' : 'Load More' }}
           </el-button>
         </div>
       </div>
@@ -191,8 +191,8 @@ export default {
 
     // 统一错误处理
     const handleApiError = (error, operation) => {
-      console.error(`${operation}失败:`, error)
-      ElMessage.error(`${operation}失败，请稍后重试`)
+      console.error(`${operation} failed:`, error)
+      ElMessage.error(`${operation} failed, please try again later`)
     }
 
     // 触发通知状态更新
@@ -224,7 +224,7 @@ export default {
           currentOffset.value = offset + newNotifications.length
         }
       } catch (error) {
-        handleApiError(error, '加载通知')
+        handleApiError(error, 'Load notifications')
       } finally {
         loading.value = false
         loadingMore.value = false
@@ -248,10 +248,9 @@ export default {
           }
           // 立即触发通知状态更新
           triggerNotificationUpdate()
-          ElMessage.success('标记成功')
         }
       } catch (error) {
-        handleApiError(error, '标记通知')
+        handleApiError(error, 'Mark notification')
       }
     }
 
@@ -267,10 +266,10 @@ export default {
           })
           // 立即触发通知状态更新
           triggerNotificationUpdate()
-          ElMessage.success('已标记所有通知为已读')
+          ElMessage.success('All notifications marked as read')
         }
       } catch (error) {
-        handleApiError(error, '标记所有通知')
+        handleApiError(error, 'Mark all notifications')
       } finally {
         markingAll.value = false
       }
@@ -279,9 +278,9 @@ export default {
     // 删除通知
     const deleteNotification = async (notificationId) => {
       try {
-        await ElMessageBox.confirm('确定要删除这条通知吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
+        await ElMessageBox.confirm('Are you sure you want to delete this notification?', 'Confirm', {
+          confirmButtonText: 'Delete',
+          cancelButtonText: 'Cancel',
           type: 'warning'
         })
 
@@ -291,11 +290,11 @@ export default {
           notifications.value = notifications.value.filter(n => n.notificationId !== notificationId)
           // 立即触发通知状态更新
           triggerNotificationUpdate()
-          ElMessage.success('删除成功')
+          ElMessage.success('Deleted successfully')
         }
       } catch (error) {
         if (error !== 'cancel') {
-          handleApiError(error, '删除通知')
+          handleApiError(error, 'Delete notification')
         }
       }
     }
@@ -303,9 +302,9 @@ export default {
     // 清空所有通知
     const clearAll = async () => {
       try {
-        await ElMessageBox.confirm('确定要清空所有通知吗？此操作不可恢复！', '警告', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
+        await ElMessageBox.confirm('Are you sure you want to clear all notifications? This action cannot be undone!', 'Warning', {
+          confirmButtonText: 'Clear All',
+          cancelButtonText: 'Cancel',
           type: 'warning'
         })
 
@@ -315,11 +314,11 @@ export default {
           notifications.value = []
           // 立即触发通知状态更新
           triggerNotificationUpdate()
-          ElMessage.success('已清空所有通知')
+          ElMessage.success('All notifications cleared')
         }
       } catch (error) {
         if (error !== 'cancel') {
-          handleApiError(error, '清空通知')
+          handleApiError(error, 'Clear notifications')
         }
       } finally {
         clearing.value = false
@@ -334,11 +333,11 @@ export default {
       const diff = now - date
 
       if (diff < 60000) { // 1分钟内
-        return '刚刚'
+        return 'Just now'
       } else if (diff < 3600000) { // 1小时内
-        return Math.floor(diff / 60000) + '分钟前'
+        return Math.floor(diff / 60000) + ' minutes ago'
       } else if (diff < 86400000) { // 24小时内
-        return Math.floor(diff / 3600000) + '小时前'
+        return Math.floor(diff / 3600000) + ' hours ago'
       } else {
         return date.toLocaleDateString() + ' ' + date.toLocaleTimeString().slice(0, 5)
       }
@@ -348,7 +347,8 @@ export default {
     const formatActivityTime = (timeString) => {
       if (!timeString) return ''
       const date = new Date(timeString)
-      return date.getMonth() + 1 + '月' + date.getDate() + '日 ' +
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      return months[date.getMonth()] + ' ' + date.getDate() + ' ' +
              date.getHours() + ':' + String(date.getMinutes()).padStart(2, '0')
     }
 

@@ -35,15 +35,6 @@ public class ActivityCheckInController {
     public Result getCheckInStatus(@PathVariable Integer activityId) {
         return activityCheckInService.getCheckInStatus(activityId);
     }
-
-    /**
-     * 获取用户已签到（已完成）的活动列表
-     * @return 已完成的活动列表
-     */
-    @GetMapping("/myCheckedInActivities")
-    public Result getMyCheckedInActivities() {
-        return activityCheckInService.getMyCheckedInActivities();
-    }
     
     /**
      * 签到请求DTO

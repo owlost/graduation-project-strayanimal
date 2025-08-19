@@ -21,9 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import static com.javawxy.backendstrayanimals.utils.Constants.GROUPACTIVITY_GEO_KEY;
@@ -177,35 +175,6 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             log.error("Failed to get check-in status: activityId={}", activityId, e);
             return Result.fail("Failed to get check-in status");
         }
-    }
-
-    @Override
-    public Result getMyCheckedInActivities() {
-        // 获取当前登录用户信息
-        UserDTO currentUser = ThreadLocalUtil.getUser();
-        if (currentUser == null) {
-            return Result.fail("User not logged in");
-        }
-        
-        Integer userId = currentUser.getId();
-        
-        // 查询用户的所有签到记录，并联查活动详情
-        List<ActivityCheckIn> checkIns = this.list(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivityCheckIn>()
-                .eq("user_id", userId)
-                .orderByDesc("check_in_time")
-        );
-        
-        // 获取活动详情
-        List<GroupActivity> activities = new ArrayList<>();
-        for (ActivityCheckIn checkIn : checkIns) {
-            GroupActivity activity = groupActivityService.getById(checkIn.getActivityId());
-            if (activity != null) {
-                activities.add(activity);
-            }
-        }
-        
-        return Result.ok(activities);
     }
     
     /**

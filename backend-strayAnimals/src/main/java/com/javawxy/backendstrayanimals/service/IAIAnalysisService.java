@@ -14,10 +14,5 @@ public interface IAIAnalysisService {
      * @return 分析结果
      */
     Result analyzeAnimalImage(MultipartFile file);
-    
-    /**
-     * 获取分析历史记录
-     * @return 历史记录列表
-     */
-    Result getAnalysisHistory();
+
 }

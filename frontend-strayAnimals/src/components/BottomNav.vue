@@ -4,13 +4,13 @@
       <el-col :span="5">
         <el-button class="nav-item" :class="{active: active === 'home'}" type="text" @click="onSelect('home')">
           <el-icon :size="24"><LocationFilled /></el-icon>
-          <span>地图</span>
+          <span>Map</span>
         </el-button>
       </el-col>
       <el-col :span="5">
         <el-button class="nav-item" :class="{active: active === 'activity'}" type="text" @click="onSelect('activity')">
           <el-icon :size="24"><Calendar /></el-icon>
-          <span>活动</span>
+          <span>Activities</span>
         </el-button>
       </el-col>
       <el-col :span="4" class="publish-col">
@@ -25,13 +25,13 @@
             <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="notice-badge">
             </el-badge>
           </div>
-          <span>通知</span>
+          <span>Notifications</span>
         </el-button>
       </el-col>
       <el-col :span="5">
         <el-button class="nav-item" :class="{active: active === 'my'}" type="text" @click="onSelect('my')">
           <el-icon :size="24"><User /></el-icon>
-          <span>我的</span>
+          <span>Profile</span>
         </el-button>
       </el-col>
     </el-row>

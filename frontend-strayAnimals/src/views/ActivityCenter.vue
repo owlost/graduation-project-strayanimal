@@ -189,9 +189,10 @@ const getUserLocationFromDB = async () => {
   }
 };
 
-// --- 方法 ---
 const getUserLocation = () => {
+  //get location is async so use Promise
   return new Promise((resolve) => {
+    // check if browser supports geolocation
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
@@ -199,46 +200,21 @@ const getUserLocation = () => {
             longitude: position.coords.longitude,
             latitude: position.coords.latitude
           };
-          console.log('获取到浏览器位置:', userLocation.value);
+          console.log('position', userLocation.value);
 
-          // 保存位置到数据库
+          // save to database
           await saveUserLocation(userLocation.value.longitude, userLocation.value.latitude);
 
           resolve(userLocation.value);
         },
-        async (error) => {
-          console.warn('获取浏览器位置失败:', error.message);
-
-          // 尝试从数据库获取用户之前保存的位置
-          const dbLocation = await getUserLocationFromDB();
-          if (dbLocation) {
-            userLocation.value = dbLocation;
-            console.log('使用数据库中的位置:', userLocation.value);
-            resolve(userLocation.value);
-          } else {
-            // 最后使用默认位置
-            userLocation.value = { ...DEFAULT_LOCATION };
-            console.log('使用默认位置:', userLocation.value);
-            resolve(userLocation.value);
-          }
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 600000
-        }
       );
     } else {
-      console.warn('浏览器不支持获取地理位置');
-
-      // 浏览器不支持时，尝试从数据库获取
+      console.warn('can not get location');
       getUserLocationFromDB().then(dbLocation => {
         if (dbLocation) {
           userLocation.value = dbLocation;
-          console.log('使用数据库中的位置:', userLocation.value);
         } else {
           userLocation.value = { ...DEFAULT_LOCATION };
-          console.log('使用默认位置:', userLocation.value);
         }
         resolve(userLocation.value);
       });

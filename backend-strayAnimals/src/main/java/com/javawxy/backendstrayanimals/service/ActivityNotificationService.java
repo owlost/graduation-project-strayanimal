@@ -37,10 +37,10 @@ public class ActivityNotificationService {
             userId,
             activityId,
             "SIGNUP_SUCCESS",
-            "报名成功",
-            "您已成功报名活动\"" + activity.getTitle() + "\"！活动时间：" + 
-            activity.getStartTime().getMonth().getValue() + "月" + 
-            activity.getStartTime().getDayOfMonth() + "日 " +
+            "Registration Successful",
+            "You have successfully registered for the activity \"" + activity.getTitle() + "\"! Activity time: " + 
+            activity.getStartTime().getMonth().name().substring(0, 3) + " " + 
+            activity.getStartTime().getDayOfMonth() + " " +
             activity.getStartTime().getHour() + ":" + 
             String.format("%02d", activity.getStartTime().getMinute()),
             createActivityExtraData(activity)
@@ -55,8 +55,8 @@ public class ActivityNotificationService {
                 userId,
                 activityId,
                 "ACTIVITY_REMINDER_24H",
-                "活动提醒",
-                "您报名的活动\"" + activity.getTitle() + "\"将在明天举行，请准时参加！地点：" + activity.getLocationText(),
+                "Activity Reminder",
+                "The activity \"" + activity.getTitle() + "\" you registered for will be held tomorrow. Please attend on time! Location: " + activity.getLocationText(),
                 createActivityExtraData(activity)
             );
             
@@ -69,10 +69,10 @@ public class ActivityNotificationService {
                 userId,
                 activityId,
                 "ACTIVITY_REMINDER_IMMEDIATE",
-                "活动提醒（立即）",
-                "您刚刚报名的活动\"" + activity.getTitle() + "\"即将举行！开始时间：" + 
+                "Activity Reminder (Immediate)",
+                "The activity \"" + activity.getTitle() + "\" you just registered for is about to start! Start time: " + 
                 activity.getStartTime().format(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")) + 
-                "，地点：" + activity.getLocationText(),
+                ", Location: " + activity.getLocationText(),
                 createActivityExtraData(activity)
             );
             
@@ -82,25 +82,6 @@ public class ActivityNotificationService {
             System.out.println("24小时提醒跳过: 活动已结束 - 当前时间=" + now + ", 活动开始时间=" + activity.getStartTime());
         }
         
-        // 活动开始前2小时提醒
-        LocalDateTime reminderTime2h = activity.getStartTime().minusHours(2);
-        if (reminderTime2h.isAfter(now)) {
-            NotificationData twoHourReminder = createNotification(
-                userId,
-                activityId,
-                "ACTIVITY_REMINDER_2H",
-                "活动即将开始",
-                "您报名的活动\"" + activity.getTitle() + "\"将在2小时后开始！请准备出发。地点：" + activity.getLocationText(),
-                createActivityExtraData(activity)
-            );
-            
-            long delaySeconds = Duration.between(now, reminderTime2h).getSeconds();
-            System.out.println("2小时提醒设置: 当前时间=" + now + ", 提醒时间=" + reminderTime2h + ", 延时=" + delaySeconds + "秒");
-            delayQueue.addDelayedNotification(twoHourReminder, delaySeconds);
-        } else {
-            System.out.println("2小时提醒跳过: 提醒时间已过 - 当前时间=" + now + ", 应提醒时间=" + reminderTime2h);
-        }
-        
         // 活动开始前30分钟提醒
         LocalDateTime reminderTime30min = activity.getStartTime().minusMinutes(30);
         if (reminderTime30min.isAfter(now)) {
@@ -108,8 +89,8 @@ public class ActivityNotificationService {
                 userId,
                 activityId,
                 "ACTIVITY_REMINDER_30MIN",
-                "活动马上开始",
-                "您报名的活动\"" + activity.getTitle() + "\"将在30分钟后开始！请立即出发。",
+                "Activity Starting Soon",
+                "The activity \"" + activity.getTitle() + "\" you registered for will start in 30 minutes! Please leave now.",
                 createActivityExtraData(activity)
             );
             
@@ -118,67 +99,6 @@ public class ActivityNotificationService {
             delayQueue.addDelayedNotification(thirtyMinReminder, delaySeconds);
         } else {
             System.out.println("30分钟提醒跳过: 提醒时间已过 - 当前时间=" + now + ", 应提醒时间=" + reminderTime30min);
-        }
-    }
-    
-    /**
-     * 活动取消通知
-     */
-    public void notifyActivityCancelled(String userId, GroupActivity activity, String reason) {
-        NotificationData cancelNotification = createNotification(
-            userId,
-            activity.getId().toString(),
-            "ACTIVITY_CANCELLED",
-            "活动取消通知",
-            "很抱歉，您报名的活动\"" + activity.getTitle() + "\"已被取消。原因：" + reason,
-            createActivityExtraData(activity)
-        );
-        
-        notificationProcessor.processImmediateNotification(cancelNotification);
-    }
-    
-    /**
-     * 活动时间变更通知
-     */
-    public void notifyActivityTimeChanged(String userId, GroupActivity activity, LocalDateTime oldTime) {
-        NotificationData timeChangeNotification = createNotification(
-            userId,
-            activity.getId().toString(),
-            "ACTIVITY_TIME_CHANGED",
-            "活动时间变更",
-            "您报名的活动\"" + activity.getTitle() + "\"的时间已变更。新时间：" + 
-            activity.getStartTime().getMonth().getValue() + "月" + 
-            activity.getStartTime().getDayOfMonth() + "日 " +
-            activity.getStartTime().getHour() + ":" + 
-            String.format("%02d", activity.getStartTime().getMinute()),
-            createActivityExtraData(activity)
-        );
-        
-        notificationProcessor.processImmediateNotification(timeChangeNotification);
-    }
-    
-    /**
-     * 活动结束后感谢通知
-     */
-    public void scheduleThankYouNotification(String userId, GroupActivity activity) {
-        NotificationData thankYou = createNotification(
-            userId,
-            activity.getId().toString(),
-            "ACTIVITY_THANK_YOU",
-            "感谢您的参与",
-            "感谢您参与活动\"" + activity.getTitle() + "\"！您的爱心行动为流浪动物带来了温暖。",
-            createActivityExtraData(activity)
-        );
-        
-        // 活动结束后1小时发送感谢通知
-        LocalDateTime sendTime = activity.getEndTime().plusHours(1);
-        long delaySeconds = Duration.between(LocalDateTime.now(), sendTime).getSeconds();
-        
-        if (delaySeconds > 0) {
-            delayQueue.addDelayedNotification(thankYou, delaySeconds);
-        } else {
-            // 如果活动已结束，立即发送
-            notificationProcessor.processImmediateNotification(thankYou);
         }
     }
     

@@ -8,9 +8,9 @@
         class="back-btn"
         :icon="ArrowLeft"
       >
-        返回
+        Back
       </el-button>
-      <h2 class="page-title">发布救助信息（演示）</h2>
+      <h2 class="page-title">Publish Rescue</h2>
       <div class="header-spacer"></div>
     </div>
 
@@ -27,57 +27,57 @@
         <template #header>
           <div class="section-header">
             <el-icon><InfoFilled /></el-icon>
-            <span>基本信息</span>
+            <span>Basic Information</span>
           </div>
         </template>
 
-        <el-form-item label="救助标题" prop="title">
+        <el-form-item label="Rescue Title" prop="title">
           <el-input
             v-model="form.title"
-            placeholder="请输入救助标题，如：小猫被困需要救助"
+            placeholder="title"
             maxlength="100"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="详细描述" prop="description">
+        <el-form-item label="Detailed Description" prop="description">
           <el-input
             v-model="form.description"
             type="textarea"
             :rows="4"
-            placeholder="请详细描述动物的情况、发现地点、状态等信息"
+            placeholder="Describe"
             maxlength="500"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="联系方式" prop="contactInfo">
+        <el-form-item label="Contact Information" prop="contactInfo">
           <el-input
             v-model="form.contactInfo"
-            placeholder="请输入您的联系方式"
+            placeholder="contact info"
             maxlength="50"
           />
         </el-form-item>
 
-        <el-form-item label="动物种类" prop="animalSpecies">
+        <el-form-item label="Animal Species" prop="animalSpecies">
           <el-select
             v-model="form.animalSpecies"
-            placeholder="请选择动物种类"
+            placeholder="animal type"
             clearable
             filterable
             allow-create
             style="width: 100%"
           >
-            <el-option label="狗" value="狗" />
-            <el-option label="猫" value="猫" />
-            <el-option label="鸟" value="鸟" />
-            <el-option label="鸡" value="鸡" />
-            <el-option label="鸭" value="鸭" />
-            <el-option label="鹅" value="鹅" />
-            <el-option label="兔子" value="兔子" />
-            <el-option label="其他" value="其他" />
+            <el-option label="Dog" value="Dog" />
+            <el-option label="Cat" value="Cat" />
+            <el-option label="Bird" value="Bird" />
+            <el-option label="Chicken" value="Chicken" />
+            <el-option label="Duck" value="Duck" />
+            <el-option label="Goose" value="Goose" />
+            <el-option label="Rabbit" value="Rabbit" />
+            <el-option label="Other" value="Other" />
           </el-select>
-          <div class="field-tip">AI分析后会自动填充，也可以手动选择或输入</div>
+          <div class="field-tip">AI will auto-fill after image analysis</div>
         </el-form-item>
       </el-card>
 
@@ -86,11 +86,11 @@
         <template #header>
           <div class="section-header">
             <el-icon><Picture /></el-icon>
-            <span>上传图片</span>
+            <span>Upload Images</span>
           </div>
         </template>
 
-        <el-form-item label="动物照片" prop="imageFile">
+        <el-form-item label="Animal Photo" prop="imageFile">
           <el-upload
             ref="uploadRef"
             class="image-uploader"
@@ -105,7 +105,6 @@
             <img v-if="form.imageUrl" :src="fullImageUrl(form.imageUrl)" class="uploaded-image" />
             <el-icon v-else class="image-uploader-icon"><Plus /></el-icon>
           </el-upload>
-          <div class="upload-tip">只能上传jpg/png文件，且不超过2MB</div>
         </el-form-item>
 
         <!-- AI分析按钮 -->
@@ -116,7 +115,7 @@
             :loading="analyzing"
             :icon="MagicStick"
           >
-            {{ analyzing ? 'AI分析中...' : 'AI智能分析' }}
+            {{ analyzing ? 'AI Analyzing...' : 'AI Smart Analysis' }}
           </el-button>
         </el-form-item>
       </el-card>
@@ -126,39 +125,38 @@
         <template #header>
           <div class="section-header">
             <el-icon><Location /></el-icon>
-            <span>位置信息</span>
+            <span>location</span>
           </div>
         </template>
 
-        <el-form-item label="位置描述" prop="locationText">
+        <el-form-item label="Location Description" prop="locationText">
           <el-input
             v-model="form.locationText"
-            placeholder="请描述具体位置，如：XX大学校园内、XX小区门口"
-            maxlength="100"
+            placeholder="Describe the location"
           />
-          <div class="field-tip">请手动描述具体位置，便于志愿者准确找到地点</div>
+          <div class="field-tip">Help volunteers find the place</div>
         </el-form-item>
 
-        <el-form-item label="获取位置">
+        <el-form-item label="Get Location">
           <div class="location-actions">
             <el-button
               @click="getCurrentLocation"
               :loading="gettingLocation"
               :icon="Aim"
             >
-              {{ gettingLocation ? '定位中...' : '获取当前位置' }}
+              {{ gettingLocation ? 'Locating...' : 'Get Current Location' }}
             </el-button>
             <span v-if="form.longitude && form.latitude" class="location-info">
-              经度: {{ form.longitude?.toFixed(6) }}, 纬度: {{ form.latitude?.toFixed(6) }}
+              Longitude: {{ form.longitude?.toFixed(6) }}, Latitude: {{ form.latitude?.toFixed(6) }}
             </span>
           </div>
         </el-form-item>
 
         <!-- 地图拾取 -->
-        <el-form-item label="地图选点">
+        <el-form-item label="Map Selection">
           <div class="map-container">
             <div id="rescue-map" class="map"></div>
-            <div class="map-tip">点击地图标记救助地点</div>
+            <div class="map-tip">Click map to mark rescue location</div>
           </div>
         </el-form-item>
       </el-card>
@@ -168,59 +166,55 @@
         <template #header>
           <div class="section-header">
             <el-icon><MagicStick /></el-icon>
-            <span>AI分析结果</span>
+            <span>AI Analysis Results</span>
           </div>
         </template>
 
-        <!-- 紧急度评估 -->
-        <div v-if="aiAnalysisResult.emergency_assessment" class="analysis-section">
-          <h4>紧急度评估</h4>
-          <el-tag
-            :type="getEmergencyTagType(aiAnalysisResult.emergency_assessment.priority_level)"
-            size="large"
-          >
-            {{ aiAnalysisResult.emergency_assessment.priority_level }}
-          </el-tag>
-          <p><strong>是否需要立即帮助：</strong>{{ aiAnalysisResult.emergency_assessment.needs_immediate_help }}</p>
-          <p><strong>预计响应时间：</strong>{{ aiAnalysisResult.emergency_assessment.response_time_needed }}</p>
+        <!-- 简化的AI分析结果 -->
+        <div class="analysis-section">
+          <h4>AI Analysis Results</h4>
+          <div v-if="aiAnalysisResult.animal_type" class="analysis-item">
+            <p><strong>Animal Type:</strong> {{ aiAnalysisResult.animal_type }}</p>
+          </div>
+          <div v-if="aiAnalysisResult.health_status" class="analysis-item">
+            <p><strong>Health Status:</strong> {{ aiAnalysisResult.health_status }}</p>
+          </div>
+          <div v-if="aiAnalysisResult.urgency_level" class="analysis-item">
+            <el-tag
+              :type="getEmergencyTagType(aiAnalysisResult.urgency_level)"
+              size="large"
+            >
+              {{ aiAnalysisResult.urgency_level }}
+            </el-tag>
+          </div>
+          <div v-if="aiAnalysisResult.immediate_actions && aiAnalysisResult.immediate_actions.length > 0" class="analysis-item">
+            <h5>Immediate Actions:</h5>
+            <ul class="action-list">
+              <li v-for="action in aiAnalysisResult.immediate_actions" :key="action">
+                {{ action }}
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <!-- 立即行动指导 -->
-        <div v-if="aiAnalysisResult.immediate_actions" class="analysis-section">
-          <h4>立即行动指导</h4>
-          <ul class="action-list">
-            <li v-for="action in aiAnalysisResult.immediate_actions" :key="action">
-              {{ action }}
-            </li>
-          </ul>
-        </div>
-
-        <!-- 动物分析 -->
-        <div v-if="aiAnalysisResult.animal_analysis" class="analysis-section">
-          <h4>动物分析</h4>
-          <p><strong>种类品种：</strong>{{ aiAnalysisResult.animal_analysis.species_and_breed }}</p>
-          <p><strong>年龄体型：</strong>{{ aiAnalysisResult.animal_analysis.age_and_size }}</p>
-          <p><strong>健康状况：</strong>{{ aiAnalysisResult.animal_analysis.health_condition }}</p>
-        </div>
-
-        <!-- 自动填充按钮 -->
+        <!-- Auto fill button -->
         <el-form-item>
           <el-button type="warning" @click="autoFillFromAI" :icon="Edit">
-            自动填充信息
+            Auto Fill Info
           </el-button>
         </el-form-item>
       </el-card>
 
       <!-- 提交按钮 -->
       <div class="form-actions">
-        <el-button size="large" @click="resetForm">重置</el-button>
+        <el-button size="large" @click="resetForm">Reset</el-button>
         <el-button
           type="primary"
           size="large"
           @click="submitForm"
           :loading="submitting"
         >
-          {{ submitting ? '处理中...' : '完成填写（演示）' }}
+          {{ submitting ? 'Submitting...' : 'Submit (Demo)' }}
         </el-button>
       </div>
     </el-form>
@@ -272,21 +266,21 @@ const form = reactive({
   animalSpecies: '' // 添加动物种类字段
 })
 
-// 表单验证规则
+// Form validation rules
 const rules = {
   title: [
-    { required: true, message: '请输入救助标题', trigger: 'blur' },
-    { min: 5, max: 100, message: '标题长度在 5 到 100 个字符', trigger: 'blur' }
+    { required: true, message: 'Please enter title', trigger: 'blur' },
+    { min: 5, max: 100, message: 'Title: 5-100 characters', trigger: 'blur' }
   ],
   description: [
-    { required: true, message: '请输入详细描述', trigger: 'blur' },
-    { min: 10, max: 500, message: '描述长度在 10 到 500 个字符', trigger: 'blur' }
+    { required: true, message: 'Please enter description', trigger: 'blur' },
+    { min: 10, max: 500, message: 'Description: 10-500 characters', trigger: 'blur' }
   ],
   contactInfo: [
-    { required: true, message: '请输入联系方式', trigger: 'blur' }
+    { required: true, message: 'Please enter contact info', trigger: 'blur' }
   ],
   locationText: [
-    { required: true, message: '请输入位置描述', trigger: 'blur' }
+    { required: true, message: 'Please enter location', trigger: 'blur' }
   ]
 }
 
@@ -317,10 +311,10 @@ const beforeImageUpload = (file) => {
   const isLt2M = file.size / 1024 / 1024 < 2
 
   if (!isJPG) {
-    ElMessage.error('只能上传 JPG/PNG 格式的图片!')
+    ElMessage.error('Only JPG/PNG files!')
   }
   if (!isLt2M) {
-    ElMessage.error('上传图片大小不能超过 2MB!')
+    ElMessage.error('File too large! Max 2MB')
   }
 
   // 保存原始文件用于AI分析
@@ -341,20 +335,20 @@ const handleImageSuccess = (response) => {
     form.imageFile = response.data
     console.log('图片URL:', form.imageUrl)
     console.log('完整图片URL:', fullImageUrl(form.imageUrl))
-    ElMessage.success('图片上传成功')
+    ElMessage.success('Image uploaded')
   } else {
-    ElMessage.error('图片上传失败：' + response.message)
+    ElMessage.error('Upload failed: ' + response.message)
   }
 }
 
 const handleImageError = () => {
-  ElMessage.error('图片上传失败')
+  ElMessage.error('Upload failed')
 }
 
 // AI分析
 const analyzeImage = async () => {
   if (!form.originalFile) {
-    ElMessage.warning('请先上传图片')
+    ElMessage.warning('Upload image first')
     return
   }
 
@@ -374,8 +368,8 @@ const analyzeImage = async () => {
       aiAnalysisResult.value = response.data
 
       // 自动填充动物种类
-      if (response.data.animal_analysis && response.data.animal_analysis.species_and_breed) {
-        const speciesInfo = response.data.animal_analysis.species_and_breed
+      if (response.data.animal_type) {
+        const speciesInfo = response.data.animal_type
         console.log('AI识别的动物种类:', speciesInfo)
 
         // 从AI分析结果中提取主要动物种类
@@ -386,13 +380,13 @@ const analyzeImage = async () => {
         }
       }
 
-      ElMessage.success('AI分析完成，已自动填充动物种类')
+      ElMessage.success('AI analysis completed')
     } else {
-      ElMessage.error('AI分析失败：' + response.message)
+      ElMessage.error('AI analysis failed: ' + response.message)
     }
   } catch (error) {
     console.error('AI分析失败:', error)
-    ElMessage.error('AI分析失败，请稍后重试')
+    ElMessage.error('AI analysis failed, try again')
   } finally {
     analyzing.value = false
   }
@@ -404,15 +398,15 @@ const extractAnimalSpecies = (speciesInfo) => {
 
   const info = speciesInfo.toLowerCase()
 
-  // 定义关键词映射
+  // 定义关键词映射 - 更新为英文输出
   const speciesMap = [
-    { keywords: ['狗', 'dog', '犬', '金毛', '哈士奇', '柴犬', '泰迪', '拉布拉多'], species: '狗' },
-    { keywords: ['猫', 'cat', '咪', '橘猫', '黑猫', '白猫', '波斯猫', '英短'], species: '猫' },
-    { keywords: ['鸟', 'bird', '鸽子', '麻雀', '燕子', '喜鹊'], species: '鸟' },
-    { keywords: ['鸡', 'chicken', '公鸡', '母鸡', '小鸡'], species: '鸡' },
-    { keywords: ['鸭', 'duck', '鸭子'], species: '鸭' },
-    { keywords: ['鹅', 'goose', '鹅子', '白鹅'], species: '鹅' },
-    { keywords: ['兔', 'rabbit', '兔子'], species: '兔子' }
+    { keywords: ['狗', 'dog', '犬', '金毛', 'golden retriever', '哈士奇', 'husky', '柴犬', 'shiba', '泰迪', 'poodle', '拉布拉多', 'labrador'], species: 'Dog' },
+    { keywords: ['猫', 'cat', '咪', 'kitten', '橘猫', '黑猫', '白猫', '波斯猫', 'persian', '英短', 'british'], species: 'Cat' },
+    { keywords: ['鸟', 'bird', '鸽子', 'pigeon', '麻雀', 'sparrow', '燕子', 'swallow', '喜鹊', 'magpie'], species: 'Bird' },
+    { keywords: ['鸡', 'chicken', '公鸡', 'rooster', '母鸡', 'hen', '小鸡', 'chick'], species: 'Chicken' },
+    { keywords: ['鸭', 'duck', '鸭子'], species: 'Duck' },
+    { keywords: ['鹅', 'goose', '鹅子', '白鹅'], species: 'Goose' },
+    { keywords: ['兔', 'rabbit', '兔子', 'bunny'], species: 'Rabbit' }
   ]
 
   // 按优先级查找匹配的种类
@@ -424,16 +418,17 @@ const extractAnimalSpecies = (speciesInfo) => {
     }
   }
 
-  return '其他' // 默认返回其他
+  return 'Other' // 默认返回其他
 }
 
 // 紧急度标签类型
 const getEmergencyTagType = (level) => {
   const levelMap = {
-    '高紧急': 'danger',
-    '中等紧急': 'warning',
-    '低紧急': 'info',
-    '非紧急': 'success'
+    'High Emergency': 'danger',
+    'Moderate Emergency': 'warning',
+    'Low Priority': 'info',
+    'Life Critical': 'danger',
+    'Non-urgent': 'success'
   }
   return levelMap[level] || 'info'
 }
@@ -445,38 +440,35 @@ const autoFillFromAI = () => {
   const analysis = aiAnalysisResult.value
 
   // 自动填充标题（如果为空）
-  if (!form.title && analysis.animal_analysis?.species_and_breed) {
-    form.title = `救助${analysis.animal_analysis.species_and_breed}`
+  if (!form.title && analysis.animal_type) {
+    form.title = `Rescue ${analysis.animal_type}`
   }
 
   // 自动填充描述（追加AI分析信息）
   const aiDescriptions = []
-  if (analysis.animal_analysis?.health_condition) {
-    aiDescriptions.push(`健康状况：${analysis.animal_analysis.health_condition}`)
+  if (analysis.health_status) {
+    aiDescriptions.push(`Health Status: ${analysis.health_status}`)
   }
-  if (analysis.emergency_assessment?.priority_level) {
-    aiDescriptions.push(`紧急程度：${analysis.emergency_assessment.priority_level}`)
-  }
-  if (analysis.animal_analysis?.age_and_size) {
-    aiDescriptions.push(`年龄体型：${analysis.animal_analysis.age_and_size}`)
+  if (analysis.urgency_level) {
+    aiDescriptions.push(`Urgency Level: ${analysis.urgency_level}`)
   }
 
   if (aiDescriptions.length > 0) {
-    const aiInfo = aiDescriptions.join('；')
+    const aiInfo = aiDescriptions.join('; ')
     if (form.description) {
-      form.description += `\n\nAI分析：${aiInfo}`
+      form.description += `\n\nAI Analysis: ${aiInfo}`
     } else {
-      form.description = `AI分析：${aiInfo}`
+      form.description = `AI Analysis: ${aiInfo}`
     }
   }
 
-  ElMessage.success('已自动填充AI分析信息')
+  ElMessage.success('AI info auto-filled')
 }
 
 // 位置获取 - 使用Leaflet的locate方法
 const getCurrentLocation = () => {
   if (!map) {
-    ElMessage.error('地图尚未加载完成')
+    ElMessage.error('Map not ready')
     return
   }
 
@@ -488,7 +480,7 @@ const getCurrentLocation = () => {
 
   // 使用Leaflet的locate方法
   map.locate({
-    setView: true,
+    setView: false,  // 改为false，让updateMapMarker来控制视图
     maxZoom: 16,
     enableHighAccuracy: true,
     timeout: 10000,
@@ -497,82 +489,30 @@ const getCurrentLocation = () => {
 }
 
 // 处理定位成功事件
-const onLocationFound = async (e) => {
+const onLocationFound = (e) => {
   gettingLocation.value = false
   const { lat, lng } = e.latlng
+
+  console.log('onLocationFound: 定位成功', { lat, lng })
 
   // 更新坐标
   form.latitude = lat
   form.longitude = lng
 
-  // 逆地理编码获取地址
-  try {
-    const address = await getAddressFromCoordinates(lat, lng)
-    if (address) {
-      form.location = address
-      ElMessage.success('位置获取成功')
-    } else {
-      ElMessage.warning('位置获取成功，但地址解析失败')
-    }
-  } catch (error) {
-    console.error('地址解析错误:', error)
-    ElMessage.warning('位置获取成功，但地址解析失败')
-  }
+  // 更新地图标记
+  updateMapMarker()
+
+  // 简单显示坐标信息
+  form.locationText = `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+
+  ElMessage.success('Location obtained')
 }
 
 // 处理定位失败事件
 const onLocationError = (e) => {
   gettingLocation.value = false
   console.error('定位失败:', e.message)
-  ElMessage.error('定位失败: ' + e.message)
-}
-
-// 逆地理编码 - 根据坐标获取地址，使用Leaflet Control Geocoder
-const getAddressFromCoordinates = async (lat, lng) => {
-  try {
-    // 创建地理编码器实例
-    const geocoder = L.Control.Geocoder.nominatim({
-      serviceUrl: 'https://nominatim.openstreetmap.org/',
-      htmlTemplate: function(r) {
-        return r.name
-      }
-    })
-
-    // 执行逆地理编码
-    return new Promise((resolve, reject) => {
-      geocoder.reverse(
-        L.latLng(lat, lng),
-        1, // 只获取一个结果
-        (results) => {
-          if (results && results.length > 0) {
-            const result = results[0]
-            let address = result.name || result.html || ''
-
-            // 简化地址，移除一些冗余信息
-            address = address
-              .replace(/中华人民共和国/, '')
-              .replace(/China/, '')
-              .replace(/\s+/g, ' ')
-              .trim()
-              .substring(0, 100) // 限制长度
-
-            console.log('逆地理编码成功:', address)
-            resolve(address)
-          } else {
-            console.warn('逆地理编码未找到结果')
-            resolve(null)
-          }
-        },
-        (error) => {
-          console.error('逆地理编码失败:', error)
-          reject(error)
-        }
-      )
-    })
-  } catch (error) {
-    console.error('逆地理编码失败:', error)
-    return null
-  }
+  ElMessage.error('Location failed: ' + e.message)
 }
 
 // 地图相关
@@ -595,7 +535,7 @@ const initMap = () => {
         form.latitude = lat
         form.longitude = lng
         updateMapMarker()
-        ElMessage.success('位置已标记，请手动填写位置描述')
+        ElMessage.success('Location marked')
       })
 
       // 初始标记
@@ -607,15 +547,26 @@ const initMap = () => {
 }
 
 const updateMapMarker = () => {
-  if (!map || !form.latitude || !form.longitude) return
+  if (!map || !form.latitude || !form.longitude) {
+    console.log('updateMapMarker: 缺少必要条件', { map: !!map, lat: form.latitude, lng: form.longitude })
+    return
+  }
+
+  console.log('updateMapMarker: 更新标记到位置', form.latitude, form.longitude)
+
+  // 更新地图视图到新位置
+  map.setView([form.latitude, form.longitude], 16)
 
   if (marker) {
+    console.log('updateMapMarker: 更新现有标记位置')
     marker.setLatLng([form.latitude, form.longitude])
   } else {
+    console.log('updateMapMarker: 创建新标记')
     marker = L.marker([form.latitude, form.longitude]).addTo(map)
   }
 
-  marker.bindPopup('救助地点').openPopup()
+  marker.bindPopup('Rescue Location').openPopup()
+  console.log('updateMapMarker: 标记已添加并显示弹窗')
 }
 
 // 表单提交（演示版本 - 不保存到数据库）
@@ -625,12 +576,12 @@ const submitForm = async () => {
     await formRef.value.validate()
 
     if (!form.latitude || !form.longitude) {
-      ElMessage.warning('请选择救助地点')
+      ElMessage.warning('Please select location')
       return
     }
 
     if (!form.imageUrl) {
-      ElMessage.warning('请上传动物照片')
+      ElMessage.warning('Please upload photo')
       return
     }
 
@@ -639,22 +590,22 @@ const submitForm = async () => {
     // 模拟提交过程
     await new Promise(resolve => setTimeout(resolve, 1000))
 
-    ElMessage.success('救助信息填写完成！（演示模式，未保存到数据库）')
+    ElMessage.success('Rescue info submitted! (Demo mode)')
 
-    // 显示填写的信息摘要
+    // Show summary
     await ElMessageBox.alert(
       `<div style="text-align: left;">
-        <h4>填写信息摘要：</h4>
-        <p><strong>标题：</strong>${form.title}</p>
-        <p><strong>位置：</strong>${form.location || '已获取坐标'}</p>
-        <p><strong>动物种类：</strong>${form.animalSpecies || '未识别'}</p>
-        <p><strong>AI分析：</strong>${aiAnalysisResult.value ? '已完成' : '未分析'}</p>
-        <p><strong>图片：</strong>已上传</p>
+        <h4>Summary:</h4>
+        <p><strong>Title:</strong> ${form.title}</p>
+        <p><strong>Location:</strong> ${form.locationText || 'GPS location'}</p>
+        <p><strong>Animal:</strong> ${form.animalSpecies || 'Unknown'}</p>
+        <p><strong>AI Analysis:</strong> ${aiAnalysisResult.value ? 'Done' : 'Not done'}</p>
+        <p><strong>Photo:</strong> Uploaded</p>
       </div>`,
-      '信息确认',
+      'Submitted',
       {
         dangerouslyUseHTMLString: true,
-        confirmButtonText: '返回首页',
+        confirmButtonText: 'Back to Home',
         type: 'success'
       }
     )
@@ -665,7 +616,7 @@ const submitForm = async () => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('表单验证失败:', error)
-      ElMessage.error('请检查填写信息')
+      ElMessage.error('Please check your input')
     }
   } finally {
     submitting.value = false

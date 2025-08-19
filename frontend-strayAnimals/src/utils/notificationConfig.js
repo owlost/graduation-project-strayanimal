@@ -4,68 +4,32 @@
  */
 
 export const NOTIFICATION_TYPES = {
-  // 活动相关通知
+  // 基础通知
   SIGNUP_SUCCESS: {
-    text: '报名成功',
-    tag: 'success',
-    icon: 'SuccessFilled',
-    color: '#67C23A'
-  },
-  ACTIVITY_REMINDER_24H: {
-    text: '活动提醒',
-    tag: 'warning',
-    icon: 'Bell',
-    color: '#409EFF'
-  },
-  ACTIVITY_REMINDER_2H: {
-    text: '活动提醒',
-    tag: 'warning',
-    icon: 'Bell',
-    color: '#E6A23C'
-  },
-  ACTIVITY_REMINDER_30MIN: {
-    text: '紧急提醒',
-    tag: 'danger',
-    icon: 'Warning',
-    color: '#F56C6C'
-  },
-  ACTIVITY_REMINDER_IMMEDIATE: {
-    text: '立即提醒',
-    tag: 'danger',
-    icon: 'Warning',
-    color: '#F56C6C'
-  },
-  ACTIVITY_CANCELLED: {
-    text: '活动取消',
-    tag: 'danger',
-    icon: 'CircleClose',
-    color: '#F56C6C'
-  },
-  ACTIVITY_TIME_CHANGED: {
-    text: '时间变更',
-    tag: 'info',
-    icon: 'InfoFilled',
-    color: '#409EFF'
-  },
-  ACTIVITY_THANK_YOU: {
-    text: '感谢',
+    text: 'Registration Success',
     tag: 'success',
     icon: 'SuccessFilled',
     color: '#67C23A'
   },
 
-  // 测试通知
-  TEST_NOTIFICATION: {
-    text: '测试通知',
-    tag: 'info',
-    icon: 'InfoFilled',
-    color: '#909399'
-  },
-  DELAYED_TEST_NOTIFICATION: {
-    text: '延时测试',
-    tag: 'info',
+  // 活动提醒（仅保留24小时、30分钟和立即提醒）
+  ACTIVITY_REMINDER_24H: {
+    text: 'Activity Reminder',
+    tag: 'warning',
     icon: 'Bell',
     color: '#409EFF'
+  },
+  ACTIVITY_REMINDER_30MIN: {
+    text: 'Urgent Reminder',
+    tag: 'danger',
+    icon: 'Warning',
+    color: '#F56C6C'
+  },
+  ACTIVITY_REMINDER_IMMEDIATE: {
+    text: 'Immediate Reminder',
+    tag: 'danger',
+    icon: 'Warning',
+    color: '#F56C6C'
   }
 }
 
@@ -74,7 +38,7 @@ export const NOTIFICATION_TYPES = {
  */
 export const getNotificationConfig = (type) => {
   return NOTIFICATION_TYPES[type] || {
-    text: '通知',
+    text: 'Notification',
     tag: 'info',
     icon: 'InfoFilled',
     color: '#909399'

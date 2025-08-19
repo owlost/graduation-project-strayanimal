@@ -3,6 +3,7 @@ package com.javawxy.backendstrayanimals.controller;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.pojo.Image;
 import com.javawxy.backendstrayanimals.mapper.ImageMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/image")
 public class ImageController {
@@ -27,9 +29,21 @@ public class ImageController {
         try {
             java.io.File dir = new java.io.File(savePath);
             if (!dir.exists()) dir.mkdirs();
-            String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            
+            // 获取文件扩展名
+            String originalFilename = file.getOriginalFilename();
+            String fileExtension = "";
+            if (originalFilename != null && originalFilename.contains(".")) {
+                fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            }
+            
+            // 生成安全的文件名：只使用UUID和扩展名，避免中文和特殊字符问题
+            String fileName = UUID.randomUUID() + fileExtension;
             file.transferTo(new java.io.File(savePath + fileName));
             String url = "/upload/" + fileName;
+            
+            log.info("File uploaded successfully: original={}, saved={}, url={}", 
+                    originalFilename, fileName, url);
 
             Image image = new Image();
             image.setImageUrl(url);
@@ -42,7 +56,8 @@ public class ImageController {
             data.put("imageUrl", image.getImageUrl());
             return Result.ok(data);
         } catch (Exception e) {
-            return Result.fail("图片上传失败: " + e.getMessage());
+            log.error("Image upload failed: {}", e.getMessage(), e);
+            return Result.fail("Image upload failed: " + e.getMessage());
         }
     }
 }

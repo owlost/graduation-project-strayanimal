@@ -23,24 +23,6 @@
 
     <!-- 分析结果 -->
     <div v-if="analysisResults" class="results">
-      <!-- 紧急度评估 -->
-      <div v-if="analysisResults.emergency_assessment" class="emergency-section">
-        <h3>🚨 紧急度评估</h3>
-        <div class="emergency-grid">
-          <div class="emergency-item" :class="getPriorityLevelClass(analysisResults.emergency_assessment.priority_level)">
-            <strong>紧急等级:</strong> {{ analysisResults.emergency_assessment.priority_level }}
-          </div>
-          <div class="emergency-item">
-            <strong>需要立即救助:</strong> {{ analysisResults.emergency_assessment.needs_immediate_help }}
-          </div>
-          <div class="emergency-item">
-            <strong>建议响应时间:</strong> {{ analysisResults.emergency_assessment.response_time_needed }}
-          </div>
-          <div v-if="analysisResults.emergency_assessment.risk_factors" class="emergency-item risk-factors">
-            <strong>主要风险:</strong> {{ analysisResults.emergency_assessment.risk_factors }}
-          </div>
-        </div>
-      </div>
 
       <!-- 现场指导 -->
       <div class="field-guidance">
@@ -52,103 +34,24 @@
           </div>
         </div>
 
-        <div v-if="analysisResults.do_not_actions && analysisResults.do_not_actions.length > 0" class="do-not-actions">
-          <h3>⛔ 绝对禁止事项</h3>
-          <div v-for="(action, index) in analysisResults.do_not_actions" :key="index" class="action-item danger">
-            <span class="action-icon">❌</span>
-            <span class="action-text">{{ action }}</span>
-          </div>
-        </div>
       </div>
 
-      <!-- 志愿者需求信息 -->
-      <div v-if="analysisResults.volunteer_needs" class="volunteer-needs">
-        <h3>👥 志愿者需求</h3>
-        <div class="needs-grid">
-          <div v-if="analysisResults.volunteer_needs.required_volunteer_type" class="need-item">
-            <strong>🎯 需要志愿者类型:</strong>
-            <p>{{ analysisResults.volunteer_needs.required_volunteer_type }}</p>
-          </div>
-          <div v-if="analysisResults.volunteer_needs.required_items" class="need-item">
-            <strong>🎒 需要携带物品:</strong>
-            <p>{{ analysisResults.volunteer_needs.required_items }}</p>
-          </div>
-          <div v-if="analysisResults.volunteer_needs.estimated_people_needed" class="need-item">
-            <strong>👨‍👩‍👧‍👦 预计需要人数:</strong>
-            <p>{{ analysisResults.volunteer_needs.estimated_people_needed }}</p>
-          </div>
-          <div v-if="analysisResults.volunteer_needs.location_requirements" class="need-item">
-            <strong>📍 地点要求:</strong>
-            <p>{{ analysisResults.volunteer_needs.location_requirements }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 动物状况分析 -->
-      <div v-if="analysisResults.animal_analysis" class="animal-analysis">
-        <h3>🐾 动物状况分析</h3>
+      <!-- 简化的动物分析 -->
+      <div class="simplified-analysis">
+        <h3>🐾 AI分析结果</h3>
         <div class="analysis-grid">
-          <div v-if="analysisResults.animal_analysis.species_and_breed" class="analysis-item">
-            <strong>🔍 种类品种:</strong>
-            <p>{{ analysisResults.animal_analysis.species_and_breed }}</p>
+          <div v-if="analysisResults.animal_type" class="analysis-item">
+            <strong>🔍 动物类型:</strong>
+            <p>{{ analysisResults.animal_type }}</p>
           </div>
-          <div v-if="analysisResults.animal_analysis.age_and_size" class="analysis-item">
-            <strong>📏 年龄体型:</strong>
-            <p>{{ analysisResults.animal_analysis.age_and_size }}</p>
-          </div>
-          <div v-if="analysisResults.animal_analysis.health_condition" class="analysis-item">
+          <div v-if="analysisResults.health_status" class="analysis-item">
             <strong>🏥 健康状况:</strong>
-            <p>{{ analysisResults.animal_analysis.health_condition }}</p>
+            <p>{{ analysisResults.health_status }}</p>
           </div>
-          <div v-if="analysisResults.animal_analysis.behavior_prediction" class="analysis-item">
-            <strong>😊 行为预判:</strong>
-            <p>{{ analysisResults.animal_analysis.behavior_prediction }}</p>
+          <div v-if="analysisResults.urgency_level" class="analysis-item">
+            <strong>⚡ 紧急程度:</strong>
+            <p>{{ analysisResults.urgency_level }}</p>
           </div>
-        </div>
-      </div>
-
-      <!-- 后续计划 -->
-      <div v-if="analysisResults.follow_up_plan" class="follow-up-plan">
-        <h3>📋 后续安排计划</h3>
-        <div class="plan-grid">
-          <div v-if="analysisResults.follow_up_plan.medical_urgency" class="plan-item">
-            <strong>🚑 医疗紧急程度:</strong>
-            <p>{{ analysisResults.follow_up_plan.medical_urgency }}</p>
-          </div>
-          <div v-if="analysisResults.follow_up_plan.temporary_care" class="plan-item">
-            <strong>🏠 临时安置建议:</strong>
-            <p>{{ analysisResults.follow_up_plan.temporary_care }}</p>
-          </div>
-          <div v-if="analysisResults.follow_up_plan.long_term_plan" class="plan-item">
-            <strong>🎯 长期安排:</strong>
-            <p>{{ analysisResults.follow_up_plan.long_term_plan }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 自动生成的求助内容 -->
-      <div v-if="analysisResults.generated_content" class="generated-content">
-        <h3>📝 一键发布内容</h3>
-
-        <div v-if="analysisResults.generated_content.volunteer_recruitment_post" class="content-item recruitment-post">
-          <h4>🆘 志愿者招募帖</h4>
-          <div class="content-text">{{ analysisResults.generated_content.volunteer_recruitment_post }}</div>
-          <div class="content-actions">
-            <button @click="copyToClipboard(analysisResults.generated_content.volunteer_recruitment_post)" class="copy-btn">复制内容</button>
-            <button @click="createRescuePost(analysisResults.generated_content.volunteer_recruitment_post)" class="post-btn">直接发布救助帖</button>
-          </div>
-        </div>
-
-        <div v-if="analysisResults.generated_content.vet_consultation_info" class="content-item vet-info">
-          <h4>👩‍⚕️ 兽医咨询信息</h4>
-          <div class="content-text">{{ analysisResults.generated_content.vet_consultation_info }}</div>
-          <button @click="copyToClipboard(analysisResults.generated_content.vet_consultation_info)" class="copy-btn">复制给兽医</button>
-        </div>
-
-        <div v-if="analysisResults.generated_content.social_media_appeal" class="content-item social-media">
-          <h4>📢 社交媒体扩散文案</h4>
-          <div class="content-text">{{ analysisResults.generated_content.social_media_appeal }}</div>
-          <button @click="copyToClipboard(analysisResults.generated_content.social_media_appeal)" class="copy-btn">复制分享</button>
         </div>
       </div>
 
@@ -231,10 +134,10 @@ const analyzeImage = async () => {
 const getPriorityLevelClass = (priorityLevel) => {
   if (!priorityLevel) return ''
 
-  if (priorityLevel.includes('生命危急')) return 'danger-critical'
-  if (priorityLevel.includes('高度紧急')) return 'danger-high'
-  if (priorityLevel.includes('中等紧急')) return 'danger-medium'
-  if (priorityLevel.includes('低优先级')) return 'danger-low'
+  if (priorityLevel.includes('Life Critical')) return 'danger-critical'
+  if (priorityLevel.includes('High Emergency')) return 'danger-high'
+  if (priorityLevel.includes('Moderate Emergency')) return 'danger-medium'
+  if (priorityLevel.includes('Low Priority')) return 'danger-low'
 
   return ''
 }

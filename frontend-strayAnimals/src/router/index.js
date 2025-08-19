@@ -6,7 +6,6 @@ import ActivityCenter from '../views/ActivityCenter.vue'
 import ActivityDetail from '../views/ActivityDetail.vue'
 import BecomeVolunteerView from '../views/BecomeVolunteerView.vue'
 import NotificationPage from '../views/NotificationPage.vue'
-import MyActivities from '../views/MyActivities.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -51,12 +50,6 @@ const router = createRouter({
       name: 'become-volunteer',
       component: BecomeVolunteerView,
       meta: { requiresAuth: true } // 标记这个页面需要登录
-    },
-    { // 3. 添加我的活动路由
-      path: '/my-activities',
-      name: 'my-activities',
-      component: MyActivities,
-      meta: { requiresAuth: true } // 需要登录才能查看
     },
     { // 3. 添加地图路由
       path: '/map',

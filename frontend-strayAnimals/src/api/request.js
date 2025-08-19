@@ -35,7 +35,7 @@ instance.interceptors.response.use(
       return res
     } else {
       // 如果 success 为 false，说明是业务逻辑错误，直接通过 ElMessage 提示
-      ElMessage.error(res.errorMsg || '操作失败')
+      ElMessage.error(res.errorMsg || 'Operation failed')
       return Promise.reject(new Error(res.errorMsg || 'Error'))
     }
   },
@@ -45,7 +45,7 @@ instance.interceptors.response.use(
 
     if (error.response && error.response.status === 401) {
       // 登录状态码，执行退出操作
-      ElMessage.error('登录状态已过期，请重新登录')
+      ElMessage.error('Login session expired, please login again')
       localStorage.removeItem('token') // 清除token
       // 跳转到登录页，并携带当前页面路径作为查询参数，方便登录后跳回
       router.push({
@@ -54,7 +54,7 @@ instance.interceptors.response.use(
       })
     } else {
       // 其他网络错误
-      ElMessage.error(error.message || '网络错误，请稍后重试')
+      ElMessage.error(error.message || 'Network error, please try again later')
     }
 
     return Promise.reject(error)

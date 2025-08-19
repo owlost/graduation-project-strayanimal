@@ -4,7 +4,27 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.javawxy.backendstrayanimals.mapper.GroupActivityMapper">
 
-    <select id="selectActivityWithType" resultType="com.javawxy.backendstrayanimals.pojo.GroupActivityVO">
+    <resultMap id="GroupActivityVOMap" type="com.javawxy.backendstrayanimals.pojo.GroupActivityVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="locationText" column="locationText"/>
+        <result property="startTime" column="startTime"/>
+        <result property="endTime" column="endTime"/>
+        <result property="totalSlots" column="totalSlots"/>
+        <result property="availableSlots" column="availableSlots"/>
+        <result property="status" column="status"/>
+        <result property="volunteerHoursCredit" column="volunteerHoursCredit"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+        <result property="activityTypeName" column="activityTypeName"/>
+        <result property="activityTypeId" column="activityTypeId"/>
+        <collection property="imageUrls" ofType="string">
+            <result column="imageUrl"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectActivityWithType" resultMap="GroupActivityVOMap">
         SELECT
             ga.id,
             ga.title,
@@ -19,11 +39,13 @@
             ga.longitude,
             ga.latitude,
             at.type_name AS activityTypeName,
-            ga.activity_type_id AS activityTypeId
+            ga.activity_type_id AS activityTypeId,
+            img.image_url AS imageUrl
         FROM
             group_activity ga
-        LEFT JOIN
-            activity_type at ON ga.activity_type_id = at.id
+        LEFT JOIN activity_type at ON ga.activity_type_id = at.id
+        LEFT JOIN group_activity_image gai ON ga.id = gai.activity_id
+        LEFT JOIN image img ON gai.image_id = img.id
         <where>
             <if test="keyword != null and keyword != ''">
                 ga.title LIKE CONCAT('%', #{keyword}, '%')
@@ -32,8 +54,7 @@
                 AND ga.activity_type_id = #{typeId}
             </if>
         </where>
-        ORDER BY
-            ga.create_time DESC
+        ORDER BY ga.create_time DESC
     </select>
 
     <select id="selectActivityWithTypeById" resultType="com.javawxy.backendstrayanimals.pojo.GroupActivityVO">

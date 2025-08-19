@@ -1,7 +1,7 @@
 <template>
   <el-container class="profile-container" v-if="user">
     <el-header class="header">
-      <span class="header-title">我的</span>
+      <span class="header-title">Profile</span>
       <el-button type="text" icon="el-icon-setting" circle></el-button>
     </el-header>
     <el-main>
@@ -14,10 +14,10 @@
             <div class="profile-info">
               <div class="nickname">{{ user.username }}</div>
               <!-- 根据角色显示不同Tag -->
-              <el-tag v-if="user.role === 'VOLUNTEER'" type="success" size="small" class="ml-1">认证志愿者</el-tag>
-              <el-tag v-else-if="user.role === 'ADMIN'" type="warning" size="small" class="ml-1">管理员</el-tag>
-              <el-tag v-else-if="user.role === 'REGULAR_USER'" type="info" size="small" class="ml-1">普通用户</el-tag>
-              <el-tag v-else type="info" size="small" class="ml-1">普通用户</el-tag>
+              <el-tag v-if="user.role === 'VOLUNTEER'" type="success" size="small" class="ml-1">Certified Volunteer</el-tag>
+              <el-tag v-else-if="user.role === 'ADMIN'" type="warning" size="small" class="ml-1">Administrator</el-tag>
+              <el-tag v-else-if="user.role === 'REGULAR_USER'" type="info" size="small" class="ml-1">Regular User</el-tag>
+              <el-tag v-else type="info" size="small" class="ml-1">Regular User</el-tag>
             </div>
           </el-col>
         </el-row>
@@ -26,19 +26,19 @@
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
             <div class="stat-value">{{ userStats.volunteerHours || 0 }}h</div>
-            <div class="stat-label">志愿时长</div>
+            <div class="stat-label">Volunteer Hours</div>
           </el-card>
         </el-col>
         <el-col :span="8">
           <el-card class="stat-item" shadow="never">
             <div class="stat-value">{{ userStats.rescueCount || 0 }}</div>
-            <div class="stat-label">完成救助</div>
+            <div class="stat-label">Completed Rescues</div>
           </el-card>
         </el-col>
         <el-col :span="8">
-          <el-card class="stat-item clickable-stat" shadow="never" @click="navigateToMyActivities">
+          <el-card class="stat-item" shadow="never">
             <div class="stat-value">{{ userStats.activityCount || 0 }}</div>
-            <div class="stat-label">已报名活动</div>
+            <div class="stat-label">Registered Activities</div>
           </el-card>
         </el-col>
       </el-row>
@@ -47,11 +47,11 @@
           <!-- 根据角色显示不同菜单项 -->
           <el-menu-item v-if="user.role === 'REGULAR_USER'" @click="navigateToBecomeVolunteer">
             <el-icon><UserFilled /></el-icon>
-            <span>成为志愿者</span>
+            <span>Become a Volunteer</span>
           </el-menu-item>
           <el-menu-item @click="onLogout">
             <el-icon><switch-button /></el-icon>
-            <span>退出登录</span>
+            <span>Logout</span>
           </el-menu-item>
         </el-menu>
       </el-card>
@@ -64,7 +64,7 @@ import { ref, onMounted, defineEmits } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/api/request' // 1. 导入标准api实例，替换axios
 import defaultAvatar from '@/assets/defult_avatar.jpg'
-import { Document, SwitchButton, UserFilled } from '@element-plus/icons-vue'
+import { SwitchButton, UserFilled } from '@element-plus/icons-vue'
 import { logout as authLogout } from '@/utils/authUtils'
 
 const router = useRouter()
@@ -110,10 +110,6 @@ onMounted(fetchUser)
 
 const navigateToBecomeVolunteer = () => {
   router.push('/become_volunteer')
-}
-
-const navigateToMyActivities = () => {
-  router.push('/my-activities')
 }
 
 const onLogout = async () => {

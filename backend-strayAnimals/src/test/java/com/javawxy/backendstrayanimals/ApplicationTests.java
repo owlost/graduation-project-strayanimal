@@ -35,11 +35,11 @@ public class ApplicationTests {
                     = new ArrayList<>(value.size());
             for(GroupActivity groupActivity : value){
                 locations.add(new RedisGeoCommands.GeoLocation<>(
-                        groupActivity.getId().toString(),
+                        groupActivity.getId().toString(),  //member
                         new Point(groupActivity.getLongitude(), groupActivity.getLatitude())
                 ));
             }
-            //批量添加到redis
+            //batch add to redis
             stringRedisTemplate.opsForGeo().add(key, locations);
         }
     }

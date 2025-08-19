@@ -16,9 +16,4 @@ public class ActivitySignupController {
     public Result enrollActivity(@PathVariable("id") Integer activityId){
         return activitySignupService.enrollActivity(activityId);
     }
-
-    @GetMapping("/myEnrollments")
-    public Result getMyEnrollments(){
-        return activitySignupService.getMyEnrollments();
-    }
 }
