@@ -57,7 +57,7 @@
         ORDER BY ga.create_time DESC
     </select>
 
-    <select id="selectActivityWithTypeById" resultType="com.javawxy.backendstrayanimals.pojo.GroupActivityVO">
+    <select id="selectActivityWithTypeById" resultMap="GroupActivityVOMap">
         SELECT
             ga.id,
             ga.title,
@@ -72,13 +72,45 @@
             ga.longitude,
             ga.latitude,
             at.type_name AS activityTypeName,
-            ga.activity_type_id AS activityTypeId
+            ga.activity_type_id AS activityTypeId,
+            img.image_url AS imageUrl
         FROM
             group_activity ga
-        LEFT JOIN
-            activity_type at ON ga.activity_type_id = at.id
+        LEFT JOIN activity_type at ON ga.activity_type_id = at.id
+        LEFT JOIN group_activity_image gai ON ga.id = gai.activity_id
+        LEFT JOIN image img ON gai.image_id = img.id
         WHERE
             ga.id = #{id}
+    </select>
+
+    <select id="selectActivityWithTypeByIds" resultMap="GroupActivityVOMap">
+        SELECT
+            ga.id,
+            ga.title,
+            ga.description,
+            ga.location_text AS locationText,
+            ga.start_time AS startTime,
+            ga.end_time AS endTime,
+            ga.total_slots AS totalSlots,
+            ga.available_slots AS availableSlots,
+            ga.status,
+            ga.volunteer_hours_credit AS volunteerHoursCredit,
+            ga.longitude,
+            ga.latitude,
+            at.type_name AS activityTypeName,
+            ga.activity_type_id AS activityTypeId,
+            img.image_url AS imageUrl
+        FROM
+            group_activity ga
+        LEFT JOIN activity_type at ON ga.activity_type_id = at.id
+        LEFT JOIN group_activity_image gai ON ga.id = gai.activity_id
+        LEFT JOIN image img ON gai.image_id = img.id
+        WHERE
+            ga.id IN
+            <foreach item="id" index="index" collection="ids" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        ORDER BY FIELD(ga.id,${orderByField})
     </select>
 
 </mapper> 

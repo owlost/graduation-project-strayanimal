@@ -34,7 +34,7 @@ logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
-# ??
+
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
@@ -46,9 +46,9 @@ upload:
 # Google Cloud API Configuration
 google:
   api:
-    key: AIzaSyBtEagPZ1TNdgsXhgiZE0ji_vphi2bZP3I  # 替换为你的真实API密钥
+    key: AIzaSyBtEagPZ1TNdgsXhgiZE0ji_vphi2bZP3I
   project:
-    id: 593885699816     # 替换为你的Google Cloud项目ID
-  location: us-central1     # 你的区域
+    id: 593885699816
+  location: us-central1
 
 

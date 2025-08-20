@@ -9,12 +9,7 @@
         <!-- solo rescue -->
         <el-tab-pane label="Solo Rescue" name="rescues">
           <div class="filter-bar">
-            <el-input
-              v-model="rescueSearchKeyword"
-              placeholder="Search..."
-              class="search-input"
-              clearable
-            >
+            <el-input v-model="rescueSearchKeyword" placeholder="Search..." class="search-input" clearable>
               <template #append>
                 <el-button :icon="Search" />
               </template>
@@ -33,7 +28,8 @@
                 <div class="card-body">
                   <h3 class="card-title">{{ rescue.title }}</h3>
                   <p class="card-subtitle">distance {{ rescue.distance }} m</p>
-                  <el-tag :type="getStatusTagType(rescue.status)" size="small" class="status-tag">{{ rescue.statusText }}</el-tag>
+                  <el-tag :type="getStatusTagType(rescue.status)" size="small" class="status-tag">{{ rescue.statusText
+                    }}</el-tag>
                 </div>
               </el-card>
             </el-col>
@@ -44,13 +40,8 @@
         <!--group activity -->
         <el-tab-pane label="GroupActivity" name="activities">
           <div class="filter-bar">
-            <el-input
-              v-model="activitySearchKeyword"
-              placeholder="Search..."
-              class="search-input"
-              clearable
-              @keyup.enter="fetchGroupActivities"
-            >
+            <el-input v-model="activitySearchKeyword" placeholder="Search..." class="search-input" clearable
+              @keyup.enter="fetchGroupActivities">
               <template #append>
                 <el-button :icon="Search" @click="fetchGroupActivities" />
               </template>
@@ -59,18 +50,13 @@
               <el-option label="Nearest" value="distance" />
               <el-option label="Newest" value="latest" />
             </el-select>
-             <el-select v-model="activityTypeFilter" class="sort-select" placeholder="All Types" clearable>
-              <el-option
-                v-for="type in activityTypes"
-                :key="type.id"
-                :label="type.typeName"
-                :value="type.id"
-              />
+            <el-select v-model="activityTypeFilter" class="sort-select" placeholder="All Types" clearable>
+              <el-option v-for="type in activityTypes" :key="type.id" :label="type.typeName" :value="type.id" />
             </el-select>
           </div>
 
           <!-- list -->
-           <el-row :gutter="12" class="card-list">
+          <el-row :gutter="12" class="card-list">
             <el-col :span="12" v-for="activity in groupActivities" :key="activity.id">
               <el-card shadow="hover" class="activity-card" @click="viewDetails(activity.id)">
                 <img :src="activity.imageUrl" class="card-image" alt="activityImage" />
@@ -78,7 +64,9 @@
                   <h3 class="card-title">{{ activity.title }}</h3>
                   <p class="card-subtitle">{{ activity.startTime }}</p>
                   <p v-if="activity.distance" class="card-distance">distance {{ activity.distance }} m</p>
-                  <el-button type="primary" size="small" class="signup-button" @click.stop="viewDetails(activity.id)">View Details</el-button>
+                  <el-button type="primary" size="small" class="signup-button"
+                    @click.stop="viewDetails(activity.id)">View
+                    Details</el-button>
                 </div>
               </el-card>
             </el-col>
@@ -192,33 +180,39 @@ const getUserLocationFromDB = async () => {
 const getUserLocation = () => {
   //get location is async so use Promise
   return new Promise((resolve) => {
-    // check if browser supports geolocation
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          userLocation.value = {
-            longitude: position.coords.longitude,
-            latitude: position.coords.latitude
-          };
-          console.log('position', userLocation.value);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        userLocation.value = {
+          longitude: position.coords.longitude,
+          latitude: position.coords.latitude
+        };
+        console.log('position', userLocation.value);
 
-          // save to database
-          await saveUserLocation(userLocation.value.longitude, userLocation.value.latitude);
+        // save to database
+        await saveUserLocation(userLocation.value.longitude, userLocation.value.latitude);
 
-          resolve(userLocation.value);
-        },
-      );
-    } else {
-      console.warn('can not get location');
-      getUserLocationFromDB().then(dbLocation => {
+        resolve(userLocation.value);
+      },
+      // if user reject location
+      async (error) => {
+        // try to get location from database
+        const dbLocation = await getUserLocationFromDB();
         if (dbLocation) {
           userLocation.value = dbLocation;
+          resolve(userLocation.value);
         } else {
+          // default
           userLocation.value = { ...DEFAULT_LOCATION };
+          resolve(userLocation.value);
         }
-        resolve(userLocation.value);
-      });
-    }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 600000
+      }
+    );
+
   });
 };
 
@@ -348,8 +342,10 @@ onMounted(async () => {
   z-index: 100;
   height: 56px;
 }
+
 .header-title {
-  font-size: 1.125rem; /* 18px */
+  font-size: 1.125rem;
+  /* 18px */
   font-weight: 600;
   color: #1f2937;
 }
@@ -357,20 +353,24 @@ onMounted(async () => {
 /* 主内容区 */
 .main-content {
   flex-grow: 1;
-  padding-bottom: 80px; /* 为底部导航栏留出空间 */
+  padding-bottom: 80px;
+  /* 为底部导航栏留出空间 */
   overflow-y: auto;
 }
 
 /* Element Plus Tabs 样式覆盖 */
 .activity-tabs {
   position: sticky;
-  top: 56px; /* 紧贴在header下方 */
+  top: 56px;
+  /* 紧贴在header下方 */
   background-color: #ffffff;
   z-index: 99;
 }
+
 :deep(.el-tabs__header) {
   margin: 0;
 }
+
 :deep(.el-tabs__item) {
   font-size: 1rem;
   font-weight: 500;
@@ -383,9 +383,11 @@ onMounted(async () => {
   padding: 12px;
   background-color: #ffffff;
 }
+
 .search-input {
   flex-grow: 1;
 }
+
 .sort-select {
   width: 120px;
 }
@@ -395,49 +397,63 @@ onMounted(async () => {
   padding: 0 12px;
 }
 
-.rescue-card, .activity-card {
+.rescue-card,
+.activity-card {
   margin-bottom: 12px;
   border-radius: 8px;
 }
+
 :deep(.el-card__body) {
   padding: 0;
 }
+
 .card-image {
   width: 100%;
   height: 120px;
   object-fit: cover;
   display: block;
 }
+
 .card-body {
   padding: 8px;
 }
+
 .card-title {
   font-weight: 600;
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.875rem;
+  /* 14px */
   color: #1f2937;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .card-subtitle {
-  font-size: 0.75rem; /* 12px */
+  font-size: 0.75rem;
+  /* 12px */
   color: #6b7280;
   margin-top: 4px;
 }
+
 .card-distance {
-  font-size: 0.75rem; /* 12px */
+  font-size: 0.75rem;
+  /* 12px */
   color: #3b82f6;
   margin-top: 4px;
   font-weight: 500;
 }
+
 .status-tag {
   margin-top: 8px;
 }
+
 .signup-button {
   width: 100%;
   margin-top: 8px;
 }
+
 .activity-card {
-  cursor: pointer; /* 添加指针样式，提示可点击 */
+  cursor: pointer;
+  /* 添加指针样式，提示可点击 */
 }
 </style>
