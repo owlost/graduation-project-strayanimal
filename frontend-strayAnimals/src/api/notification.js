@@ -5,14 +5,10 @@ import request from './request'
  */
 
 // 获取通知列表
-export const getNotifications = (offset = 0, limit = 20) => {
+export const getNotifications = () => {
   return request({
     method: 'GET',
-    url: '/notifications/list',
-    params: {
-      offset,
-      limit
-    }
+    url: '/notifications/list'
   })
 }
 

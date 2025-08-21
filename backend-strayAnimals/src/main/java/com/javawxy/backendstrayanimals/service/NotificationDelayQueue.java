@@ -19,63 +19,33 @@ public class NotificationDelayQueue {
     private RedisTemplate<String, Object> redisTemplate;
     
     private static final String DELAY_QUEUE_KEY = "notification:delay:queue";
-    
-    /**
-     * 添加延时通知任务
-     * @param notificationData 通知数据
-     * @param delaySeconds 延时秒数
-     */
+
     public void addDelayedNotification(NotificationData notificationData, long delaySeconds) {
-        // 为通知生成唯一ID
+        // unique id
         if (notificationData.getNotificationId() == null) {
             notificationData.setNotificationId(UUID.randomUUID().toString());
         }
-        
-        long executeTime = System.currentTimeMillis() + delaySeconds * 1000;
-        
-        // 使用ZSet存储延时任务，score为执行时间
-        redisTemplate.opsForZSet().add(
-            DELAY_QUEUE_KEY, 
-            notificationData, 
-            executeTime
-        );
-        
-        System.out.println("Added delayed notification: " + notificationData.getTitle() + 
-                          " for user: " + notificationData.getUserId() + 
-                          " delay: " + delaySeconds + " seconds");
+        long executeTime = System.currentTimeMillis() + delaySeconds * 1000;//millisecond
+        // use ZSet store delay task(key, member,score(time))
+        //zset can sorted by execute time.
+        redisTemplate.opsForZSet().add(DELAY_QUEUE_KEY, notificationData, executeTime);
     }
-    
+
     /**
-     * 获取到期的通知任务
+     * 获取到期! 到期就要处理了!!
+     * @return set because unique, and do not need sequence
      */
     public Set<Object> getExpiredNotifications() {
         long currentTime = System.currentTimeMillis();
-        
         // 获取所有到期的任务
+        //score 在 0 ~ 当前时间 的元素说明到期
         Set<Object> expiredTasks = redisTemplate.opsForZSet()
             .rangeByScore(DELAY_QUEUE_KEY, 0, currentTime);
-            
         if (expiredTasks != null && !expiredTasks.isEmpty()) {
-            // 删除已处理的任务
+            // 从delay queue中移除哇
             redisTemplate.opsForZSet()
                 .removeRangeByScore(DELAY_QUEUE_KEY, 0, currentTime);
         }
-        
         return expiredTasks != null ? expiredTasks : new java.util.HashSet<>();
-    }
-    
-    /**
-     * 取消指定的延时通知
-     * @param notificationData 要取消的通知
-     */
-    public void cancelDelayedNotification(NotificationData notificationData) {
-        redisTemplate.opsForZSet().remove(DELAY_QUEUE_KEY, notificationData);
-    }
-    
-    /**
-     * 获取队列中任务数量
-     */
-    public Long getQueueSize() {
-        return redisTemplate.opsForZSet().count(DELAY_QUEUE_KEY, 0, Double.MAX_VALUE);
     }
 }

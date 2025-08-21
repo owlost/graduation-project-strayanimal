@@ -10,10 +10,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-/**
- * 通知处理器
- * 定时处理延时队列中的通知任务
- */
 @Component
 public class NotificationProcessor {
     
@@ -27,16 +23,12 @@ public class NotificationProcessor {
     private static final String USER_UNREAD_COUNT_KEY = "user:unread:count:";
     
     /**
-     * 每30秒检查一次延时队列
+     * every 30s check
      */
     @Scheduled(fixedRate = 30000)
     public void processDelayedNotifications() {
+        //check expired notification.
         Set<Object> expiredNotifications = delayQueue.getExpiredNotifications();
-        
-        if (!expiredNotifications.isEmpty()) {
-            System.out.println("Processing " + expiredNotifications.size() + " expired notifications");
-        }
-        
         for (Object obj : expiredNotifications) {
             if (obj instanceof NotificationData) {
                 NotificationData notification = (NotificationData) obj;
@@ -46,37 +38,24 @@ public class NotificationProcessor {
     }
     
     /**
-     * 处理单个通知
+     * deliver notification
      */
     private void processNotification(NotificationData notification) {
         try {
-            // 确保通知有唯一ID
+            // for immediate notification
             if (notification.getNotificationId() == null) {
                 notification.setNotificationId(java.util.UUID.randomUUID().toString());
             }
-            
-            // 设置处理时间
             notification.setCreateTime(LocalDateTime.now());
-            
-            // 将通知存储到用户的通知列表中
+            // store notification to redis
             String userKey = USER_NOTIFICATIONS_KEY + notification.getUserId();
-            
-            // 添加到用户通知列表（List结构，最新的在前面）
+            //leftPush -->newest first
             redisTemplate.opsForList().leftPush(userKey, notification);
-            
-            // 设置过期时间（30天）
-            redisTemplate.expire(userKey, Duration.ofDays(30));
-            
-            // 更新未读计数
+            redisTemplate.expire(userKey, Duration.ofDays(30)); // expire time
+            // unread number
             incrementUnreadCount(notification.getUserId());
-            
-            System.out.println("Processed notification: " + notification.getTitle() + 
-                              " ID: " + notification.getNotificationId() +
-                              " for user: " + notification.getUserId());
-            
         } catch (Exception e) {
             System.err.println("Error processing notification: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     
@@ -88,9 +67,10 @@ public class NotificationProcessor {
         redisTemplate.opsForValue().increment(countKey);
         redisTemplate.expire(countKey, Duration.ofDays(30));
     }
-    
+
     /**
-     * 手动处理通知（用于立即发送）
+     * immediately notify
+     * @param notification
      */
     public void processImmediateNotification(NotificationData notification) {
         processNotification(notification);
