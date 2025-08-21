@@ -1,24 +1,19 @@
 /**
- * 通知状态管理 Composable
- * 统一管理未读通知数量，避免重复轮询
+ * mamage unread count
  */
 import { ref, onMounted, onUnmounted } from 'vue'
 import { getUnreadCount } from '@/api/notification'
 
-// 全局状态
 const unreadCount = ref(0)
 const isPolling = ref(false)
-let pollInterval = null
-let subscribers = new Set()
+let pollInterval = null //定时器的编号
+let subscribers = new Set() //订阅者
 
-// 统一的错误处理
-const handleError = (error, operation = '获取未读数量') => {
-  console.error(`${operation}失败:`, error)
-}
 
-// 获取未读数量
+// get unread count
 const fetchUnreadCount = async () => {
   try {
+    //check login status
     const token = localStorage.getItem('token')
     if (!token) {
       unreadCount.value = 0
@@ -28,39 +23,41 @@ const fetchUnreadCount = async () => {
     const response = await getUnreadCount()
     if (response.success) {
       const newCount = response.data || 0
+      //if update unread count, notify subscribers
       if (unreadCount.value !== newCount) {
         unreadCount.value = newCount
-        // 通知所有订阅者
         notifySubscribers()
       }
     }
   } catch (error) {
-    handleError(error)
-    unreadCount.value = 0
+    console.log(error)
   }
 }
 
-// 通知所有订阅者
+// notify subscribers(通知部门)
 const notifySubscribers = () => {
+  //traverse subscribers and notify them
   subscribers.forEach(callback => {
     try {
-      callback(unreadCount.value)
+      //callback is every subscriber
+      //unreadCount.value pass to subscriber, let themself deside what to do
+      callback(unreadCount.value) //回调函数的参数
     } catch (error) {
-      console.error('通知订阅者失败:', error)
+      console.error('notify subscribers failed:', error)
     }
   })
 }
 
-// 开始轮询（全局只有一个）
+// start polling
 const startPolling = () => {
+  //if already polling, do nothing
   if (isPolling.value) return
-
   isPolling.value = true
-  fetchUnreadCount() // 立即获取一次
-  pollInterval = setInterval(fetchUnreadCount, 15000) // 15秒轮询
+  fetchUnreadCount() //立即获取一次
+  pollInterval = setInterval(fetchUnreadCount, 30000) //30秒轮询
 }
 
-// 停止轮询
+// stop polling
 const stopPolling = () => {
   if (pollInterval) {
     clearInterval(pollInterval)
@@ -69,13 +66,16 @@ const stopPolling = () => {
   isPolling.value = false
 }
 
-// 立即刷新未读数量
+// refresh unread count
 const refreshUnreadCount = () => {
   fetchUnreadCount()
 }
 
-// 订阅未读数量变化
+
+// subscribe unread count change
+//compponent find this function to subscribe, and callback is component's address
 const subscribe = (callback) => {
+  //add callback(component) to subscribers
   subscribers.add(callback)
 
   // 返回取消订阅函数
@@ -92,31 +92,29 @@ const subscribe = (callback) => {
 // 主要的 Composable 函数
 export const useNotification = () => {
   let unsubscribe = null
-
-  // 组件挂载时
+//遥控器 remote control
   onMounted(() => {
-    // 如果还没开始轮询，启动轮询
     if (!isPolling.value) {
       startPolling()
     }
 
-    // 订阅变化（可选，如果组件需要响应变化）
-    unsubscribe = subscribe(() => {
-      // 这里可以添加组件特定的逻辑
+    // 调用 subscribe
+    unsubscribe = subscribe((count) => {
+      console.log('组件收到未读数:', count)
     })
   })
 
-  // 组件卸载时
   onUnmounted(() => {
+    // 组件卸载时取消订阅
     if (unsubscribe) {
       unsubscribe()
     }
   })
 
   return {
-    unreadCount, // 响应式的未读数量
-    refreshUnreadCount, // 手动刷新函数
-    fetchUnreadCount // 直接获取函数
+    unreadCount,
+    refreshUnreadCount,
+    fetchUnreadCount
   }
 }
 

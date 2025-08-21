@@ -1,10 +1,6 @@
 import request from './request'
 
-/**
- * 通知相关API
- */
-
-// 获取通知列表
+// get notifications list
 export const getNotifications = () => {
   return request({
     method: 'GET',
@@ -12,7 +8,7 @@ export const getNotifications = () => {
   })
 }
 
-// 获取未读通知数量
+// get unread count
 export const getUnreadCount = () => {
   return request({
     method: 'GET',
@@ -20,7 +16,7 @@ export const getUnreadCount = () => {
   })
 }
 
-// 标记通知为已读
+// mark as read
 export const markAsRead = (notificationId = null) => {
   return request({
     method: 'POST',
@@ -29,7 +25,7 @@ export const markAsRead = (notificationId = null) => {
   })
 }
 
-// 删除通知
+// delete notification
 export const deleteNotification = (notificationId) => {
   return request({
     method: 'DELETE',
@@ -37,7 +33,7 @@ export const deleteNotification = (notificationId) => {
   })
 }
 
-// 清空所有通知
+// clear all notifications
 export const clearAllNotifications = () => {
   return request({
     method: 'DELETE',
