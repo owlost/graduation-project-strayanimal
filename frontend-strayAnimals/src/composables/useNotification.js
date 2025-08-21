@@ -34,14 +34,14 @@ const fetchUnreadCount = async () => {
   }
 }
 
-// notify subscribers(通知部门)
+// notify subscribers 调用所有回调
 const notifySubscribers = () => {
   //traverse subscribers and notify them
   subscribers.forEach(callback => {
     try {
       //callback is every subscriber
       //unreadCount.value pass to subscriber, let themself deside what to do
-      callback(unreadCount.value) //回调函数的参数
+      callback(unreadCount.value) //unreadCount.value是回调函数的参数
     } catch (error) {
       console.error('notify subscribers failed:', error)
     }
@@ -97,13 +97,12 @@ export const useNotification = () => {
     if (!isPolling.value) {
       startPolling()
     }
-
     // 调用 subscribe
-    unsubscribe = subscribe((count) => {
-      console.log('组件收到未读数:', count)
+    //当 notifySubscribers 执行 callback(unreadCount.value) 时，unreadCount.value 的值就会被传给 count
+    unsubscribe = subscribe((count) => { //count是形参
+      console.log('Notification组件收到未读数:', count)
     })
   })
-
   onUnmounted(() => {
     // 组件卸载时取消订阅
     if (unsubscribe) {

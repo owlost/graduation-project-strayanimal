@@ -85,10 +85,7 @@ import {
   deleteNotification as deleteNotificationApi,
   clearAllNotifications,
 } from '@/api/notification'
-import {
-  getNotificationTypeTag,
-  getNotificationTypeText,
-} from '@/utils/notificationConfig'
+
 import { notificationUpdated } from '@/composables/useNotification'
 import BottomNav from '@/components/BottomNav.vue'
 
@@ -237,9 +234,7 @@ export default {
       deleteNotification,
       clearAll,
       formatTime,
-      formatActivityTime,
-      getNotificationTypeTag,
-      getNotificationTypeText,
+      formatActivityTime
     }
   },
 }
