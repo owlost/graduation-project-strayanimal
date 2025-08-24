@@ -117,7 +117,6 @@ public class NotificationController {
             }
             return Result.ok("标记成功");
         } catch (Exception e) {
-            e.printStackTrace();
             return Result.fail("标记失败");
         }
     }
@@ -175,7 +174,6 @@ public class NotificationController {
             redisTemplate.delete(countKey);
             return Result.ok("success clear");
         } catch (Exception e) {
-            e.printStackTrace();
             return Result.fail("fail clear");
         }
     }

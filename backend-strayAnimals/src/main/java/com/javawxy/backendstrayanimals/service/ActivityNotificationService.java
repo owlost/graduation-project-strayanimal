@@ -30,11 +30,7 @@ public class ActivityNotificationService {
             activityId,
             "SIGNUP_SUCCESS",
             "Registration Successful",
-            "registered for the activity  " + activity.getTitle() + " ! Activity time: " +
-            activity.getStartTime().getMonth().name().substring(0, 3) + " " + 
-            activity.getStartTime().getDayOfMonth() + " " +
-            activity.getStartTime().getHour() + ":" + 
-            String.format("%02d", activity.getStartTime().getMinute()),
+            "registered for the activity  " + activity.getTitle() + "!!!!!",
             createActivityExtraData(activity)
         );
         // send
@@ -49,7 +45,7 @@ public class ActivityNotificationService {
                 activityId,
                 "ACTIVITY_REMINDER_24H",
                 "Activity Reminder",
-                "The activity " + activity.getTitle() + "you registered for will be held tomorrow. Please attend on time! Location: " + activity.getLocationText(),
+                "The activity " + activity.getTitle() + "you registered for will be held tomorrow. ",
                 createActivityExtraData(activity)
             );
             //current time to reminder time (second)
@@ -64,9 +60,7 @@ public class ActivityNotificationService {
                 activityId,
                 "ACTIVITY_REMINDER_IMMEDIATE",
                 "Activity Reminder (Immediate)",
-                "The activity " + activity.getTitle() + "you just registered for is about to start! Start time: " +
-                activity.getStartTime().format(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")) +
-                ", Location: " + activity.getLocationText(),
+                "The activity " + activity.getTitle() + "you just registered for is about to start!",
                 createActivityExtraData(activity)
             );
 

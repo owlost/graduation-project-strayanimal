@@ -64,7 +64,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             String key = GROUPACTIVITY_GEO_KEY + typeId;
             GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                     GeoReference.fromCoordinate(longitude, latitude),
-                    new Distance(50000),
+                    new Distance(500000000),
                     RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
             if (results != null) {
                 List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
@@ -82,7 +82,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
                 String key = GROUPACTIVITY_GEO_KEY + activityType.getId();
                 GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                         GeoReference.fromCoordinate(longitude, latitude),
-                        new Distance(50000),
+                        new Distance(50000000),
                         RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance());
                 if (results != null) {
                     List<GeoResult<RedisGeoCommands.GeoLocation<String>>> resultLists = results.getContent();
@@ -112,8 +112,8 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         // 准备有序的string, 为下面的数据库按序查询做准备
         String idStr = StrUtil.join(",", allIds);
         
-        // 使用 Mapper 联查获取完整的 VO 数据（包含类型名称和图片信息）
-        List<GroupActivityVO> result = groupActivityMapper.selectActivityWithTypeByIds(allIds, idStr);
+        // 使用 Mapper 联查获取完整的 VO 数据（包含类型名称和图片信息），并按需应用关键字/类型过滤
+        List<GroupActivityVO> result = groupActivityMapper.selectActivityWithTypeByIds(keyword, typeId, allIds, idStr);
         
         // 只需要设置距离信息
         for (GroupActivityVO vo : result) {

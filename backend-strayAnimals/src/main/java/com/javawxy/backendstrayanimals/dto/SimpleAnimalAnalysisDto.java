@@ -5,9 +5,7 @@ import lombok.Data;
 
 import java.util.List;
 
-/**
- * 简化的动物分析结果DTO - 只保留核心功能
- */
+
 @Data
 public class SimpleAnimalAnalysisDto {
 

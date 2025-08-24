@@ -61,8 +61,8 @@ const onSelect = (key) => {
   const routes = {
     'home': '/map',
     'activity': '/activity',
-    'publish': '/publish',  // 需要创建对应路由
-    'notice': '/notice',    // 需要创建对应路由
+    'publish': '/publish',
+    'notice': '/notice',
     'my': '/my'
   }
 

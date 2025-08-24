@@ -46,9 +46,6 @@ upload:
 # Google Cloud API Configuration
 google:
   api:
-    key: AIzaSyBtEagPZ1TNdgsXhgiZE0ji_vphi2bZP3I
-  project:
-    id: 593885699816
-  location: us-central1
+    key: AIzaSyCKY88iuK5OTBODJ87GUAcnMcR2urMJxiE
 
 

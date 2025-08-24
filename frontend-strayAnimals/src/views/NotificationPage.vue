@@ -1,56 +1,33 @@
 <template>
-  <div class="notification-page">
-    <div class="page-header">
-      <span class="page-title">Notifications</span>
+  <div>
+    <div>
+      <h1>Notifications</h1>
       <div class="header-actions">
-        <el-button
-          v-if="notifications.length > 0"
-          size="small"
-          type="primary"
-          @click="markAllAsRead"
-          :loading="markingAll"
-        >
+        <el-button v-if="notifications.length > 0" size="small" type="primary" @click="markAllAsRead">
           Mark All Read
         </el-button>
-        <el-button
-          v-if="notifications.length > 0"
-          size="small"
-          type="danger"
-          @click="clearAll"
-          :loading="clearing"
-        >
+        <el-button v-if="notifications.length > 0" size="small" type="danger" @click="clearAll">
           Clear All
         </el-button>
       </div>
     </div>
 
-    <el-card class="notifications-card" shadow="hover" v-loading="loading">
-      <el-empty
-        v-if="!loading && notifications.length === 0"
-        :image-size="0"
-        description="You don't have any notifications yet."
-      />
+    <div>
+      <el-empty v-if="notifications.length === 0" description="You don't have any notifications yet." />
 
-      <div v-else class="notifications-list">
-        <div
-          v-for="notification in notifications"
-          :key="notification.notificationId"
-          :class="['notification-item', { 'unread': !notification.isRead }]"
-          @click="markAsRead(notification.notificationId)"
-        >
+      <div v-else>
+        <div v-for="notification in notifications" :key="notification.notificationId" class="notification-item">
           <div class="notification-content">
             <div class="notification-header">
-              <span class="notification-title">{{ notification.title }}</span>
-              <el-text class="notification-time" size="small" type="info">
+              <span class="notification-title" :class="{ 'is-read': notification.isRead }">{{ notification.title
+                }}</span>
+              <el-text class="notification-time">
                 {{ formatTime(notification.createTime) }}
               </el-text>
             </div>
-            <el-text class="notification-message">{{ notification.content }}</el-text>
+            <el-text>{{ notification.content }}</el-text>
 
-            <div
-              v-if="notification.extraData && notification.extraData.activityTitle"
-              class="activity-details"
-            >
+            <div v-if="notification.extraData && notification.extraData.activityTitle" class="activity-details">
               <el-text size="small">
                 <strong>Time:</strong> {{ formatActivityTime(notification.extraData.startTime) }}
               </el-text>
@@ -60,18 +37,19 @@
             </div>
           </div>
 
-          <el-button
-            size="small"
-            type="danger"
-            text
-            @click.stop="deleteNotification(notification.notificationId)"
-          >
-            Delete
-          </el-button>
+          <div class="action-buttons">
+            <el-button v-if="!notification.isRead" type="success" size="small"
+              @click.stop="markAsRead(notification.notificationId)">
+              Mark Read
+            </el-button>
+
+            <el-button type="danger" size="small" @click.stop="deleteNotification(notification.notificationId)">
+              Delete
+            </el-button>
+          </div>
         </div>
       </div>
-    </el-card>
-
+    </div>
     <BottomNav active="notice" />
   </div>
 </template>
@@ -96,36 +74,23 @@ export default {
   },
   setup() {
     const notifications = ref([])
-    const loading = ref(false)
-    const markingAll = ref(false)
-    const clearing = ref(false)
-
-    const handleApiError = (error, operation) => {
-      console.error(`${operation} failed:`, error)
-      ElMessage.error(`${operation} failed, please try again later`)
-    }
-
     const triggerNotificationUpdate = () => {
       notificationUpdated()
     }
 
     const loadNotifications = async () => {
       try {
-        loading.value = true
         const response = await getNotifications()
         if (response.success) {
           notifications.value = response.data || []
         }
       } catch (error) {
-        handleApiError(error, 'Load notifications')
-      } finally {
-        loading.value = false
+        console.error('Load notifications:', error)
       }
     }
 
     const markAsRead = async (notificationId) => {
       try {
-        // Find the notification first to avoid API call if already read
         const notification = notifications.value.find(n => n.notificationId === notificationId);
         if (notification && !notification.isRead) {
           const response = await markAsReadApi(notificationId)
@@ -135,13 +100,12 @@ export default {
           }
         }
       } catch (error) {
-        handleApiError(error, 'Mark notification')
+        console.error('Mark notification:', error)
       }
     }
 
     const markAllAsRead = async () => {
       try {
-        markingAll.value = true
         const response = await markAsReadApi()
         if (response.success) {
           notifications.value.forEach(notification => {
@@ -151,9 +115,7 @@ export default {
           ElMessage.success('All notifications marked as read')
         }
       } catch (error) {
-        handleApiError(error, 'Mark all notifications')
-      } finally {
-        markingAll.value = false
+        console.error('Mark all notifications:', error)
       }
     }
 
@@ -171,9 +133,7 @@ export default {
           ElMessage.success('Deleted successfully')
         }
       } catch (error) {
-        if (error !== 'cancel') {
-          handleApiError(error, 'Delete notification')
-        }
+        console.error('Delete notification:', error)
       }
     }
 
@@ -184,7 +144,6 @@ export default {
           cancelButtonText: 'Cancel',
           type: 'warning'
         })
-        clearing.value = true
         const response = await clearAllNotifications()
         if (response.success) {
           notifications.value = []
@@ -192,14 +151,10 @@ export default {
           ElMessage.success('All notifications cleared')
         }
       } catch (error) {
-        if (error !== 'cancel') {
-          handleApiError(error, 'Clear notifications')
-        }
-      } finally {
-        clearing.value = false
+        console.error('Clear notifications:', error)
       }
     }
-    
+
     const formatTime = (timeString) => {
       if (!timeString) return ''
       const date = new Date(timeString)
@@ -226,9 +181,6 @@ export default {
 
     return {
       notifications,
-      loading,
-      markingAll,
-      clearing,
       markAsRead,
       markAllAsRead,
       deleteNotification,
@@ -241,64 +193,59 @@ export default {
 </script>
 
 <style scoped>
-.notification-page {
-  min-height: 100vh;
-  background: #f5f7fa;
-  padding: 16px;
-  box-sizing: border-box;
-}
-.page-header {
+.header-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  gap: 10px;
 }
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-}
-.notifications-card {
-  margin-bottom: 80px;
-}
+
 .notification-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
   padding: 16px 8px;
   border-bottom: 1px solid #e4e7ed;
-  cursor: pointer;
 }
-.notifications-list .notification-item:last-child {
-  border-bottom: none;
-}
-.notification-item.unread {
-  background-color: #f5f7fa;
-  font-weight: 600;
-}
+
 .notification-content {
-  flex: 1;
+  flex-grow: 1;
+  min-width: 0;
 }
+
 .notification-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
 }
+
 .notification-title {
-  font-size: 14px;
+  font-size: 16px;
+  /* Slightly larger for better hierarchy */
+  font-weight: 500;
 }
-.notification-message {
-  margin-top: 4px;
-  color: #606266;
-  font-weight: normal; /* Unread text shouldn't be bold */
+
+/* Added to prevent the time from wrapping awkwardly */
+.notification-time {
+  white-space: nowrap;
+  font-size: 12px;
 }
+
 .activity-details {
   margin-top: 10px;
-  padding: 8px;
-  border-radius: 4px;
-  background-color: #f9f9f9;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-weight: normal; /* Unread text shouldn't be bold */
+  font-weight: normal;
+  padding-left: 8px;
+  border-left: 2px solid #f0f2f5;
 }
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
 </style>

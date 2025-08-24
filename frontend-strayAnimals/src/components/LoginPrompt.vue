@@ -2,7 +2,7 @@
 <template>
   <el-dialog 
     v-model="visible" 
-    title="需要登录" 
+    title="plz login" 
     width="90%" 
     :before-close="handleClose"
     center
@@ -11,14 +11,14 @@
       <el-icon size="60" color="#409EFF" class="prompt-icon">
         <User />
       </el-icon>
-      <h3>请先登录</h3>
+      <h3>plz login</h3>
       <p>{{ message }}</p>
     </div>
     
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="handleClose">取消</el-button>
-        <el-button type="primary" @click="handleLogin">去登录</el-button>
+        <el-button @click="handleClose">cancel</el-button>
+        <el-button type="primary" @click="handleLogin">go login</el-button>
       </div>
     </template>
   </el-dialog>
@@ -36,7 +36,7 @@ const props = defineProps({
   },
   message: {
     type: String,
-    default: '登录后即可参与活动报名等更多功能'
+    default: 'plz login to join activity'
   }
 });
 

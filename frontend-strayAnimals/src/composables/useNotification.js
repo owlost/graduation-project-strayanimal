@@ -53,8 +53,8 @@ const startPolling = () => {
   //if already polling, do nothing
   if (isPolling.value) return
   isPolling.value = true
-  fetchUnreadCount() //立即获取一次
-  pollInterval = setInterval(fetchUnreadCount, 30000) //30秒轮询
+  fetchUnreadCount() //immediately get once
+  pollInterval = setInterval(fetchUnreadCount, 30000) //30s polling
 }
 
 // stop polling

@@ -110,6 +110,12 @@
             <foreach item="id" index="index" collection="ids" open="(" separator="," close=")">
                 #{id}
             </foreach>
+            <if test="keyword != null and keyword != ''">
+                AND ga.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="typeId != null">
+                AND ga.activity_type_id = #{typeId}
+            </if>
         ORDER BY FIELD(ga.id,${orderByField})
     </select>
 

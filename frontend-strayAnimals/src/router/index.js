@@ -63,12 +63,7 @@ const router = createRouter({
       component: NotificationPage,
       meta: { requiresAuth: true } // 需要登录才能查看通知
     },
-    { // 5. 添加AI分析器路由
-      path: '/ai-analyzer',
-      name: 'ai-analyzer',
-      component: () => import('../views/AIAnalyzer.vue'),
-      meta: { requiresAuth: false } // 游客也可以使用AI分析功能
-    },
+
     { // 6. 添加发布救助路由
       path: '/publish',
       name: 'publish-rescue',
