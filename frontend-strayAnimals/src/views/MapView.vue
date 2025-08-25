@@ -27,7 +27,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import L from 'leaflet'
+//mport L from 'leaflet'
 import api from '@/api/request'
 import BottomNav from '@/components/BottomNav.vue'
 
@@ -110,7 +110,13 @@ const centerToUser = () => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  // 1. 先异步加载核心的Leaflet库
+  L = await import('leaflet');
+  // 2. 异步加载AwesomeMarkers插件
+  await import('leaflet.awesome-markers');
+
+  // 3. 等待库加载完毕后，再执行后续的地图初始化和数据获取操作
   initMap()
   getUserLocation()
 })

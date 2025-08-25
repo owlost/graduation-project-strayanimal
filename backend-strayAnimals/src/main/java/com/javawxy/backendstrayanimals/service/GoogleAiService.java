@@ -56,30 +56,21 @@ public class GoogleAiService {
     private String buildDirectAnalysisPrompt(String userDescription) {
         return String.format("""
             You are an animal identification and field-triage expert. Analyze this image and give guidance for rescue volunteers.
-
             User description: %s
-
             Provide ONLY these fields:
             1) animal_type: species and breed if recognizable
             2) health_status: concise but clear health/state assessment
-            3) urgency_level: one of [Lost Pet, Low Priority, Moderate Emergency, High Emergency, Life Critical]
+            3) urgency_level: one of [Lost Pet,  Moderate Emergency, High Emergency, Life Critical]
             4) immediate_actions: 3-5 specific, condition-based steps tailored to what you see
-
             Immediate actions must be practical and targeted. Prefer concrete actions over generic advice. 
             Each action line should be imperative mood, no filler.
-
             Return PURE JSON ONLY (no explanations, no Markdown, no backticks).
             JSON format:
             {
                 "animal_type": "Dog - Breed or mix" ,
                 "health_status": "State summary (e.g., 'Possible injury to hind leg')",
-                "urgency_level": "Lost Pet | Low Priority | Moderate Emergency | High Emergency | Life Critical",
-                "immediate_actions": [
-                    "Action 1",
-                    "Action 2",
-                    "Action 3",
-                    "Action 4 (optional)",
-                    "Action 5 (optional)"
+                "urgency_level": "Lost Pet | Moderate Emergency | High Emergency | Life Critical",
+                "immediate_actions": [ "Action 1", "Action 2", "Action 3", "Action 4 (optional)", "Action 5 (optional)"
                 ]
             }
             """, userDescription != null ? userDescription : "Found a stray animal that needs help");

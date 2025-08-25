@@ -16,7 +16,6 @@
     <el-form
       ref="formRef"
       :model="form"
-      :rules="rules"
       label-width="100px"
       class="rescue-form"
     >
@@ -74,7 +73,6 @@
             <el-option label="Rabbit" value="Rabbit" />
             <el-option label="Other" value="Other" />
           </el-select>
-          <div class="field-tip">AI will auto-fill after image analysis</div>
         </el-form-item>
       </el-card>
 
@@ -127,11 +125,10 @@
             v-model="form.locationText"
             placeholder="Describe the location"
           />
-          <div class="field-tip">Help volunteers find the place</div>
         </el-form-item>
 
         <el-form-item label="Get Location">
-          <div class="location-actions">
+          <div>
             <el-button
               @click="getCurrentLocation"
               :icon="Aim"
@@ -160,23 +157,23 @@
           </div>
         </template>
 
-        <div class="analysis-section">
-          <div v-if="aiAnalysisResult.animal_type" class="analysis-item">
+        <div >
+          <div v-if="aiAnalysisResult.animal_type">
             <p><strong>Animal Type:</strong> {{ aiAnalysisResult.animal_type }}</p>
           </div>
-          <div v-if="aiAnalysisResult.health_status" class="analysis-item">
+          <div v-if="aiAnalysisResult.health_status">
             <p><strong>Health Status:</strong> {{ aiAnalysisResult.health_status }}</p>
           </div>
-          <div v-if="aiAnalysisResult.urgency_level" class="analysis-item">
+          <div v-if="aiAnalysisResult.urgency_level">
             <el-tag
               :type="getEmergencyTagType(aiAnalysisResult.urgency_level)"
             >
               {{ aiAnalysisResult.urgency_level }}
             </el-tag>
           </div>
-          <div v-if="aiAnalysisResult.immediate_actions && aiAnalysisResult.immediate_actions.length > 0" class="analysis-item">
+          <div v-if="aiAnalysisResult.immediate_actions && aiAnalysisResult.immediate_actions.length > 0">
             <h5>Immediate Actions:</h5>
-            <ul class="action-list">
+            <ul>
               <li v-for="action in aiAnalysisResult.immediate_actions" :key="action">
                 {{ action }}
               </li>
@@ -185,13 +182,13 @@
         </div>
 
         <el-form-item>
-          <el-button type="warning" @click="autoFillFromAI" :icon="Edit">
+          <el-button type="warning" :icon="Edit">
             Auto Fill Info
           </el-button>
         </el-form-item>
       </el-card>
 
-      <div class="form-actions">
+      <div>
         <el-button @click="resetForm">Reset</el-button>
         <el-button type="primary" >Submit</el-button>
       </div>
@@ -237,78 +234,47 @@ const form = reactive({
   originalFile: null,
   animalSpecies: ''
 })
-
-// 表单验证规则
-const rules = {
-  title: [
-    { required: true, message: 'Please enter title', trigger: 'blur' },
-    { min: 5, max: 100, message: 'Title: 5-100 characters', trigger: 'blur' }
-  ],
-  description: [
-    { required: true, message: 'Please enter description', trigger: 'blur' },
-    { min: 10, max: 500, message: 'Description: 10-500 characters', trigger: 'blur' }
-  ],
-  contactInfo: [
-    { required: true, message: 'Please enter contact info', trigger: 'blur' }
-  ],
-  locationText: [
-    { required: true, message: 'Please enter location', trigger: 'blur' }
-  ]
-}
-
-// 图片上传要用的请求头，这个是从本地存的token拿的
 const uploadHeaders = {
   'Authorization': localStorage.getItem('token')
 }
 
-// --------------------- 页面功能函数 ---------------------
-// 返回上一页
+// --------------------- page function ---------------------
+// return to previous page
 const goBack = () => {
   router.go(-1)
 }
 
-// 图片上传相关的函数
-// 服务器地址，图片要从这里加载
-const myServerAddress = 'http://localhost:8080'
-// 拼接完整的图片URL
+// server address
+const baseURL = 'http://localhost:8080'
+// full URL
 const fullImageUrl = (url) => {
   if (!url) return ''
-  // 如果url本身已经是网址了，就不用再加了
-  return url.startsWith('http') ? url : myServerAddress + url
+  // if url is already a URL, return it
+  return url.startsWith('http') ? url : baseURL + url
 }
 
-// 上传图片之前会检查文件
+// before upload image
 const beforeImageUpload = (file) => {
-  // 检查是不是jpg或者png
+  // check if it is jpg or png
   const isJPGorPNG = file.type === 'image/jpeg' || file.type === 'image/png'
-  // 检查图片大小，不能超过2MB
-  const isLt2M = file.size / 1024 / 1024 < 2
 
   if (!isJPGorPNG) {
     ElMessage.error('Only JPG/PNG files!')
   }
-  if (!isLt2M) {
-    ElMessage.error('File too large! Max 2MB')
-  }
-
-  // 如果文件符合要求，就保存下来给AI分析用
-  if (isJPGorPNG && isLt2M) {
+  // if file is valid, save it for AI analysis
+  if (isJPGorPNG) {
     form.originalFile = file
-    console.log('好的，把原始图片文件存起来了，准备给AI分析用:', file)
+    console.log('save for ai', file)
   }
-
-  // 只有都符合才允许上传
-  return isJPGorPNG && isLt2M
+  // only allow upload if all conditions are met
+  return isJPGorPNG
 }
 
 // 图片上传成功后
 const handleImageSuccess = (response) => {
-  console.log('图片上传成功了！服务器给的回复是:', response)
   if (response.success) {
-    // 拿到服务器返回的图片地址
     form.imageUrl = response.data.imageUrl
     ElMessage.success('Image uploaded successfully')
-    // 这里没有自动调用AI分析，需要用户自己点按钮
   } else {
     ElMessage.error('Upload failed: ' + response.message)
   }
@@ -321,33 +287,24 @@ const handleImageError = () => {
 
 // AI分析图片
 const analyzeImage = async () => {
-  // 检查一下有没有上传图片
-  if (!form.originalFile) {
-    ElMessage.warning('You need to upload a photo first')
-    return
-  }
-
   try {
-    // 创建一个表单数据对象，把图片文件放进去
+    // put image file to formData
     const formData = new FormData()
     formData.append('file', form.originalFile)
-
-    // 发送请求给服务器的AI接口
+    // send request to backend
     const response = await api.post('/ai/analyze-animal', formData, {
       headers: {
         'Content-Type': 'multipart/form-data' // 告诉服务器我们传的是文件
       }
     })
-
+//if response success
     if (response.success) {
-      // 拿到AI分析的结果
       aiAnalysisResult.value = response.data
       ElMessage.success('AI analysis completed!')
-
-      // 看看AI分析出来的是什么动物，然后自动填到表单里
+      // get ai result and auto fill form
       if (response.data.animal_type) {
         const species = response.data.animal_type
-        // 简单粗暴地检查一下是不是我们列表里的动物
+        // simple check if it is in the list
         if (species.includes('Dog')) form.animalSpecies = 'Dog'
         else if (species.includes('Cat')) form.animalSpecies = 'Cat'
         else if (species.includes('Bird')) form.animalSpecies = 'Bird'
@@ -355,123 +312,81 @@ const analyzeImage = async () => {
         else if (species.includes('Duck')) form.animalSpecies = 'Duck'
         else if (species.includes('Goose')) form.animalSpecies = 'Goose'
         else if (species.includes('Rabbit')) form.animalSpecies = 'Rabbit'
-        else form.animalSpecies = 'Other' // 都不匹配就是Other
-        console.log('AI说这是个', form.animalSpecies, '自动填好了')
+        else form.animalSpecies = 'Other' 
       }
     } else {
       ElMessage.error('AI analysis failed: ' + response.message)
     }
   } catch (error) {
-    console.error('AI分析出错了:', error)
+    console.error('AI analysis failed:', error)
     ElMessage.error('AI analysis failed, please try again')
   }
 }
 
-// 根据AI分析的紧急程度给标签上色
+// set label type
 const getEmergencyTagType = (level) => {
-  // 用一堆if else来判断标签的颜色
   if (level === 'High Emergency' || level === 'Life Critical') {
     return 'danger'
   } else if (level === 'Moderate Emergency') {
     return 'warning'
-  } else if (level === 'Non-urgent') {
-    return 'success'
   } else {
     return 'info'
   }
 }
 
-// 把AI分析的结果自动填到表单里
-const autoFillFromAI = () => {
-  // 先检查有没有AI分析结果
-  if (!aiAnalysisResult.value) return
-
-  const analysis = aiAnalysisResult.value
-
-  // 如果标题是空的，就用AI分析的动物种类来填
-  if (!form.title && analysis.animal_type) {
-    form.title = `Rescue ${analysis.animal_type}`
-  }
-
-  // 把AI分析的健康状况和紧急程度加到描述里
-  const aiInfo = []
-  if (analysis.health_status) {
-    aiInfo.push(`Health Status: ${analysis.health_status}`)
-  }
-  if (analysis.urgency_level) {
-    aiInfo.push(`Urgency Level: ${analysis.urgency_level}`)
-  }
-
-  // 如果有AI信息，就追加到描述的后面
-  if (aiInfo.length > 0) {
-    const aiText = aiInfo.join('; ')
-    if (form.description) {
-      form.description += `\n\nAI Analysis: ${aiText}`
-    } else {
-      form.description = `AI Analysis: ${aiText}`
-    }
-  }
-
-  ElMessage.success('AI info auto-filled into form!')
-}
-
-// 获取当前位置
+// get current location
 const getCurrentLocation = () => {
   if (!map) {
     ElMessage.error('Map is not ready yet!')
     return
   }
-  // 告诉地图开始定位
   map.locate({
-    setView: true, // 定位成功后自动把地图视角移到当前位置
+    setView: true,
     maxZoom: 16,
     enableHighAccuracy: true,
     timeout: 10000
   })
-
-  // 监听定位成功事件
   map.once('locationfound', onLocationFound)
-  // 监听定位失败事件
   map.once('locationerror', onLocationError)
 }
 
-// 定位成功后做的事情
+// locate success
 const onLocationFound = (e) => {
   const { lat, lng } = e.latlng
-  // 把经纬度存到数据里
+  // save to data
   form.latitude = lat
   form.longitude = lng
-  // 更新地图上的标记
+  // update map marker
   updateMapMarker()
-  // 在输入框里显示经纬度，方便看
+  // show location in input
   form.locationText = `(${lat.toFixed(6)}, ${lng.toFixed(6)})`
   ElMessage.success('Got your location!')
 }
 
-// 定位失败后做的事情
+// locate error
 const onLocationError = (e) => {
   console.error('定位失败了:', e.message)
   ElMessage.error('Failed to get location: ' + e.message)
 }
 
-// 初始化地图
+// init map
 const initMap = () => {
-  // 等页面渲染好再初始化
+  // wait for page to render
   nextTick(() => {
     if (!map) {
-      // 默认地图中心点，就是格拉斯哥
+      // default map center is Glasgow
       const defaultLat = form.latitude || 55.8642
       const defaultLng = form.longitude || -4.2518
 
-      // 创建地图实例，并设置中心和缩放级别
+      // create map instance and set center and zoom level
       map = L.map('rescue-map').setView([defaultLat, defaultLng], 13)
 
-      // 添加地图图层
+      // add map layer
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
       }).addTo(map)
 
-      // 监听地图点击事件，点击哪里就在哪里放标记
+      // listen to map click event, add marker where clicked
       map.on('click', (e) => {
         const { lat, lng } = e.latlng
         form.latitude = lat
@@ -480,7 +395,7 @@ const initMap = () => {
         ElMessage.success('Rescue location marked!')
       })
 
-      // 如果数据里本来就有经纬度，就加个初始标记
+      // if data has latitude and longitude, add initial marker
       if (form.latitude && form.longitude) {
         updateMapMarker()
       }
@@ -488,51 +403,47 @@ const initMap = () => {
   })
 }
 
-// 更新地图上的标记点
+// update map marker
 const updateMapMarker = () => {
-  // 确保地图和经纬度都准备好了，不然就啥也不干
+  // ensure map and latitude and longitude are ready
   if (!map || form.latitude === null || form.longitude === null) {
     return
   }
-
-  // 如果已经有标记了，就更新它的位置
+  // if marker exists, update its position
   if (marker) {
     marker.setLatLng([form.latitude, form.longitude])
   } else {
-    // 如果没有，就创建一个新标记
+    // if not, create a new marker
     marker = L.marker([form.latitude, form.longitude]).addTo(map)
   }
-  // 把地图视角移动到标记点
+  // move map view to marker
   map.setView([form.latitude, form.longitude], 16)
-  // 给标记点加个弹窗
   marker.bindPopup('This is the rescue location').openPopup()
 }
 
-// 重置表单
+// reset form
 const resetForm = () => {
-  // 用element-plus的函数来重置表单
+  // reset  eleplus
   formRef.value.resetFields()
-  // 手动把经纬度和图片清空
+  // manually clear longitude, latitude, and image
   form.longitude = null
   form.latitude = null
   form.imageUrl = ''
   aiAnalysisResult.value = null
-
-  // 还要把地图上的标记也去掉
+  // remove map marker
   if (marker) {
     map.removeLayer(marker)
     marker = null
   }
 }
-
-// 组件加载时，就执行这个函数
+// onMounted
 onMounted(() => {
   initMap()
 })
 
-// 组件卸载时，就执行这个函数
+// onUnmounted
 onUnmounted(() => {
-  // 卸载地图，防止内存泄漏
+  // remove map
   if (map) {
     map.remove()
     map = null
@@ -545,7 +456,7 @@ onUnmounted(() => {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
-  padding-bottom: 100px; /* 为底部导航留空间 */
+  padding-bottom: 100px; /* for bottom nav */
 }
 
 .page-header {
@@ -570,7 +481,7 @@ onUnmounted(() => {
 }
 
 .header-spacer {
-  width: 60px; /* 平衡左侧返回按钮 */
+  width: 60px; 
 }
 
 .rescue-form {
@@ -589,7 +500,6 @@ onUnmounted(() => {
   color: #303133;
 }
 
-/* 图片上传 */
 .image-uploader {
   border: 1px dashed #d9d9d9;
   border-radius: 6px;
@@ -619,20 +529,6 @@ onUnmounted(() => {
   display: block;
 }
 
-
-/* 位置信息 */
-.location-actions {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.location-info {
-  font-size: 12px;
-  color: #909399;
-}
-
 .map-container {
   width: 100%;
 }
@@ -651,49 +547,6 @@ onUnmounted(() => {
   text-align: center;
 }
 
-/* AI分析结果 */
-.analysis-section {
-  margin-bottom: 20px;
-  padding: 15px;
-  background: #f8f9fa;
-  border-radius: 8px;
-}
-
-.analysis-section h4 {
-  margin: 0 0 10px 0;
-  color: #303133;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.action-list {
-  margin: 10px 0;
-  padding-left: 20px;
-}
-
-.action-list li {
-  margin-bottom: 5px;
-  color: #606266;
-}
-
-/* 表单操作 */
-.form-actions {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #eee;
-}
-
-/* 字段提示 */
-.field-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-  line-height: 1.4;
-}
-
 /* 响应式设计 */
 @media (max-width: 768px) {
   .publish-rescue-container {
@@ -706,15 +559,6 @@ onUnmounted(() => {
 
   .page-title {
     font-size: 18px;
-  }
-
-  .form-actions {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .form-actions .el-button {
-    width: 100%;
   }
 }
 </style>

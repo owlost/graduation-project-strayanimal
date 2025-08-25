@@ -24,7 +24,7 @@
           <el-row :gutter="12" class="card-list">
             <el-col :span="12" v-for="rescue in rescues" :key="rescue.id">
               <el-card shadow="hover" class="rescue-card">
-                <img :src="rescue.imageUrl" class="card-image" alt="rescue img" />
+                <img :src="rescue.imageUrl" class="card-image" loading="lazy" alt="rescue img" />
                 <div class="card-body">
                   <h3 class="card-title">{{ rescue.title }}</h3>
                   <p class="card-subtitle">distance {{ rescue.distance }} m</p>
