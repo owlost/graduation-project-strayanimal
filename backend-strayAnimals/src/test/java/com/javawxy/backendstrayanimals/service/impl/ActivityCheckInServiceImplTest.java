@@ -79,7 +79,7 @@ class ActivityCheckInServiceImplTest {
         // Mock activity exists and is ongoing
         GroupActivity activity = new GroupActivity();
         activity.setId(activityId);
-        activity.setTitle("Clean Park");
+        activity.setTitle("I love Corgi");
         activity.setActivityTypeId(2);
         activity.setStartTime(LocalDateTime.now().minusHours(1));
         activity.setEndTime(LocalDateTime.now().plusHours(1));

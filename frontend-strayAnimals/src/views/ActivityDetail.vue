@@ -8,22 +8,21 @@
         </el-carousel-item>
       </el-carousel>
       <img v-else src="https://placehold.co/800x600?text=No+Image" alt="defult image" class="header-image">
-      <div class="header-overlay"></div>
       <el-button class="back-button" circle icon="ArrowLeft" @click="goBack"></el-button>
     </div>
 
     <main class="main-content">
       <!-- type and tittle -->
-      <section class="mb-6">
-        <el-tag type="primary" size="large" effect="light" round>{{ activity.activityTypeName }}</el-tag>
+      <section>
+        <el-tag type="primary">{{ activity.activityTypeName }}</el-tag>
         <h1 class="title">{{ activity.title }}</h1>
       </section>
 
       <!-- details -->
-      <section class="space-y-5 mb-6">
+      <section>
         <div class="info-item">
-          <div class="info-icon-wrapper bg-blue-100">
-            <el-icon :size="20" class="text-blue-600"><Calendar /></el-icon>
+          <div>
+            <el-icon :size="20"><Calendar /></el-icon>
           </div>
           <div class="info-text">
             <h3 class="info-title">Date and Time </h3>
@@ -31,8 +30,8 @@
           </div>
         </div>
         <div class="info-item">
-          <div class="info-icon-wrapper bg-blue-100">
-            <el-icon :size="20" class="text-blue-600"><Location /></el-icon>
+          <div>
+            <el-icon :size="20"><Location /></el-icon>
           </div>
           <div class="info-text">
             <h3 class="info-title">Location</h3>
@@ -42,9 +41,9 @@
       </section>
 
       <!-- map -->
-      <section id="map" class="map-container mb-6"></section>
+      <section id="map" class="map-container"></section>
 
-      <section class="mb-6">
+      <section>
         <h3 class="section-title">Other Information</h3>
         <p class="description">{{ activity.description || 'No info' }}</p>
       </section>
@@ -129,12 +128,12 @@
 <script setup>
 import { ref, onMounted, nextTick, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import api from '@/api/request';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Calendar, Location, SuccessFilled } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { isLoggedIn, requireLogin } from '@/utils/authUtils';
+import { groupActivityApi } from '@/api/groupActivity';
 
 const route = useRoute();
 const router = useRouter();
@@ -209,7 +208,7 @@ onMounted(async () => {
   const activityId = route.params.id;
   if (activityId) {
     try {
-      const res = await api.get(`/group_activity/${activityId}`);
+      const res = await groupActivityApi.getById(activityId);
       if (res.success) {
         activity.value = res.data;
         initMap(); // 数据加载后初始化地图
@@ -230,7 +229,7 @@ onMounted(async () => {
 // 检查签到状态
 const checkSignUpAndCheckInStatus = async (activityId) => {
   try {
-    const res = await api.get(`/activity_checkin/status/${activityId}`);
+    const res = await groupActivityApi.checkinStatus(activityId);
     if (res.success) {
       checkInStatus.value = res.data;
       console.log('Updated:', checkInStatus.value);
@@ -287,7 +286,7 @@ const handleCheckIn = async () => {
     const location = await getUserLocation();
 
     // 调用签到API
-    const res = await api.post(`/activity_checkin/checkin/${activity.value.id}`, {
+    const res = await groupActivityApi.checkin(activity.value.id, {
       latitude: location.latitude,
       longitude: location.longitude
     });
@@ -316,7 +315,7 @@ const activitySignup = async() => {
   }
 
   try {
-    const res = await api.post(`/activity_signup//enrollActivity/${activity.value.id}`);
+    const res = await groupActivityApi.enroll(activity.value.id);
     if (res.success) {
       activity.value.availableSlots -= 1;
       ElMessage.success("Sign-up successful! Sign-up ID: " + res.data);
@@ -335,11 +334,7 @@ const activitySignup = async() => {
 
 <style scoped>
 .activity-detail-container {
-  max-width: 480px;
-  margin: 0 auto;
-  background-color: #ffffff;
-  min-height: 100vh;
-  padding-bottom: 90px; /* 为底部栏留出空间 */
+  padding-bottom: 100px; /* 为底部栏留出空间 */
 }
 
 .header-image-container {
@@ -367,9 +362,7 @@ const activitySignup = async() => {
   color: white !important;
   border: none;
 }
-.back-button:hover {
-  background-color: rgba(0, 0, 0, 0.5) !important;
-}
+
 
 .main-content {
   padding: 20px;
@@ -378,18 +371,10 @@ const activitySignup = async() => {
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: #1f2937;
-  margin-top: 8px;
 }
 
 .info-item {
   display: flex;
-  align-items: flex-start;
-}
-
-.info-icon-wrapper {
-  padding: 8px;
-  border-radius: 8px;
 }
 
 .info-text {

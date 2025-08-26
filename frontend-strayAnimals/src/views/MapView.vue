@@ -28,7 +28,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 //mport L from 'leaflet'
-import api from '@/api/request'
+import { groupActivityApi } from '@/api/groupActivity'
 import BottomNav from '@/components/BottomNav.vue'
 
 const router = useRouter()
@@ -79,7 +79,7 @@ const fetchActivities = async () => {
       params.longitude = userLocation.value.lng
       params.latitude = userLocation.value.lat
     }
-    const res = await api.get('/group_activity', { params })
+    const res = await groupActivityApi.viewAll(params)
     if (res.success && res.data) {
       activities.value = res.data
       addActivityMarkers()

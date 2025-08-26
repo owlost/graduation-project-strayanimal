@@ -1,22 +1,22 @@
 <!-- LoginPrompt.vue - 登录提示对话框组件 -->
 <template>
-  <el-dialog 
-    v-model="visible" 
-    title="plz login" 
-    width="90%" 
+  <el-dialog
+    v-model="visible"
+    title="plz login"
+    width="90%"
     :before-close="handleClose"
     center
   >
-    <div class="login-prompt-content">
-      <el-icon size="60" color="#409EFF" class="prompt-icon">
+    <div style="text-align: center; padding: 16px 0;">
+      <el-icon size="60" color="#409EFF">
         <User />
       </el-icon>
-      <h3>plz login</h3>
+      <h3 style="margin: 16px 0 8px;">plz login</h3>
       <p>{{ message }}</p>
     </div>
     
     <template #footer>
-      <div class="dialog-footer">
+      <div style="text-align: center;">
         <el-button @click="handleClose">cancel</el-button>
         <el-button type="primary" @click="handleLogin">go login</el-button>
       </div>
@@ -72,33 +72,4 @@ const handleLogin = () => {
 </script>
 
 <style scoped>
-.login-prompt-content {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.prompt-icon {
-  margin-bottom: 16px;
-}
-
-.login-prompt-content h3 {
-  margin: 16px 0 8px 0;
-  color: #303133;
-  font-size: 18px;
-}
-
-.login-prompt-content p {
-  margin: 0;
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.dialog-footer {
-  text-align: center;
-}
-
-.dialog-footer .el-button {
-  margin: 0 8px;
-}
 </style>

@@ -145,7 +145,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         // 按创建时间倒序排序（最新的在前面），这对管理员更有意义
         allActivities.sort((a, b) -> {
             if (a.getId() != null && b.getId() != null) {
-                return b.getId().compareTo(a.getId()); // ID大的在前（通常ID大表示更新创建）
+                return b.getId().compareTo(a.getId()); // ID大的在前（newest）
             }
             return 0;
         });

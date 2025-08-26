@@ -1,7 +1,7 @@
 <template>
   <el-row class="login-container" justify="center" align="middle">
     <el-col :xs="22" :sm="16" :md="10" :lg="8" :xl="6">
-      <el-card class="login-card" shadow="always">
+      <el-card shadow="always">
         <div class="app-logo">
           <el-space direction="vertical" alignment="center" :size="10">
             <div class="logo-icon">
@@ -9,8 +9,8 @@
               <img src="@/assets/corgiPaw.png" alt="Logo" class="custom-logo" />
             </div>
 
-            <el-text tag="h1" class="app-title">Welcome!</el-text>
-            <el-text tag="p" class="app-subtitle" type="info">
+            <el-text tag="h1">Welcome!</el-text>
+            <el-text tag="p" type="info">
               unregistered users will be automatically registered
             </el-text>
           </el-space>
@@ -18,17 +18,16 @@
 
         <el-form ref="loginFormRef" :model="form" :rules="rules" @submit.prevent="onSubmit" class="login-form">
           <el-form-item prop="phone">
-            <el-input v-model="form.phone" placeholder="Plz enter your UK phone number" type="tel" size="large"
-              class="form-input">
+            <el-input v-model="form.phone" placeholder="Plz enter your UK phone number" type="tel" size="large">
               <template #prepend><span class="input-label">Phone</span></template>
             </el-input>
           </el-form-item>
 
           <el-form-item prop="code">
-            <el-input v-model="form.code" placeholder="Please enter verify code" size="large" class="form-input">
+            <el-input v-model="form.code" placeholder="Please enter verify code" size="large">
               <template #prepend><span class="input-label">Code</span></template>
               <template #append>
-                <el-button type="primary" :disabled="countdown > 0" @click="sendCode" class="code-button">
+                <el-button type="primary" :disabled="countdown > 0" @click="sendCode">
                   {{ countdown > 0 ? `Resend in ${countdown}s` : 'Request code' }}
                 </el-button>
               </template>
@@ -36,14 +35,14 @@
           </el-form-item>
 
           <el-form-item>
-            <el-button type="primary" size="large" :loading="loading" @click="onSubmit" class="submit-button">
+            <el-button type="primary" size="large" :loading="loading" @click="onSubmit" style="width: 100%">
               Register / Login
             </el-button>
           </el-form-item>
         </el-form>
 
         <div class="terms">
-          <el-text size="small" class="terms-text" tag="p">
+          <el-text size="small" tag="p">
             Log in means you agree to the
             <el-link type="primary" href="#" :underline="false">Terms</el-link>
             and
@@ -216,29 +215,16 @@ const onSubmit = async () => {
   padding: 20px;
 }
 
-/* The el-card component handles its own background, border, and shadow.
-  We override its default padding to match the original design.
-*/
-.login-card {
-  width: 100%;
-  /* Removed background, border-radius, box-shadow */
-}
-
-/* Use :deep to target the inner body of the el-card component */
-:deep(.el-card__body) {
-  padding: 40px 32px;
-}
-
 .app-logo {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .logo-icon {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 16px;
+  padding: 12px;
 }
 
 /* 添加自定义logo的样式 */
@@ -249,96 +235,11 @@ const onSubmit = async () => {
   /* 保持图片比例 */
 }
 
-/* el-text generates its own tags, so styling remains the same */
-.app-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1F2937;
-  margin: 0;
-  /* el-text might not have default margins, which is good */
-}
-
-.app-subtitle {
-  font-size: 14px;
-  color: #6B7280;
-  margin: 0;
-}
-
 .login-form {
   margin-bottom: 24px;
 }
 
-
-.input-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #374151;
-  min-width: 60px;
-  text-align: center;
-}
-
-.code-button {
-  font-size: 14px;
-  font-weight: 500;
-  height: 40px;
-}
-
-.submit-button {
-  width: 100%;
-  height: 48px;
-  font-size: 16px;
-  font-weight: 500;
-}
-
 .terms {
   text-align: center;
-}
-
-/* Styling el-text and el-link */
-.terms-text {
-  color: #6B7280;
-  line-height: 1.5;
-  /* Align items in the line of text vertically */
-  display: inline-flex;
-  align-items: center;
-}
-
-/* You can style el-link directly if needed, but type="primary" is often enough */
-.terms .el-link {
-  font-size: 12px;
-  font-weight: 500;
-  margin: 0 4px;
-  /* Add some space around the links */
-  position: relative;
-  top: -1px;
-  /* Minor vertical alignment adjustment */
-}
-
-
-/* Import fonts - this remains the same */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-* {
-  font-family: 'Inter', sans-serif;
-}
-
-/* Deep selectors for el-input remain the same */
-:deep(.el-input-group__prepend),
-:deep(.el-input-group__append) {
-  background-color: #F9FAFB;
-  border-color: #E5E7EB;
-}
-
-:deep(.el-input__wrapper) {
-  border-color: #E5E7EB;
-}
-
-:deep(.el-input__wrapper:hover) {
-  border-color: #3B82F6;
-}
-
-:deep(.el-input__wrapper.is-focus) {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 1px #3B82F6;
 }
 </style>

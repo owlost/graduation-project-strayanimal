@@ -66,7 +66,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         String code = String.valueOf(codeRandom);
 
         //mock sending code
-        log.debug("the code is: " + code);
+        System.out.println("the code is: " + code);
 // sava in redis and set an expired miniute.
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_PREFIX + phone, code, LOGIN_CODE_TIME, TimeUnit.MINUTES);
         return Result.ok(code);
@@ -101,10 +101,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         
         //查询手机号在数据库中是否存在
         User user = query().eq("phone_number", phone).one();
-        
-        // ---- 【调试日志】 ----
-        System.out.println("【调试日志 - login】: 从数据库查询到的原始User对象: " + user);
-        // ---- 【调试日志结束】 ----
+        System.out.println(" login: User from db" + user);
 
         if (user == null) {
 //      如果user不存在就创建新用户,并且赋给user
@@ -212,7 +209,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             user.setLastKnownLatitude(latitude);
             user.setLastKnownLongitude(longitude);
             boolean success = updateById(user);
-
             if (success) {
                 log.info("用户{}位置更新成功: 纬度={}, 经度={}", userId, latitude, longitude);
                 return Result.ok("位置更新成功");

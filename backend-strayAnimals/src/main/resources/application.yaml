@@ -43,7 +43,7 @@ mybatis-plus:
 upload:
   path: E:/classFile/fianlProject/graduation-project-strayanimal/uploads/
 
-# Google Cloud API Configuration
+# Google
 google:
   api:
     key: AIzaSyCKY88iuK5OTBODJ87GUAcnMcR2urMJxiE

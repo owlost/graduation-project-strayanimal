@@ -11,5 +11,9 @@ export const userApi = {
   login: (loginData) => api.post('/user/login', loginData),
 
   // 获取当前用户信息
-  getCurrentUser: () => api.get('/user/me')
+  getCurrentUser: () => api.get('/user/me'),
+
+  // 位置：更新与获取
+  updateLocation: (longitude, latitude) => api.put('/user/location', { longitude, latitude }),
+  getLocation: () => api.get('/user/location')
 }

@@ -509,9 +509,6 @@ onUnmounted(() => {
   transition: all 0.3s;
 }
 
-.image-uploader:hover {
-  border-color: #409EFF;
-}
 
 .image-uploader-icon {
   font-size: 28px;
