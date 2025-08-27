@@ -81,9 +81,6 @@ const userLocation = ref({
   latitude: null
 });
 
-// login prompt
-const showLoginPrompt = ref(false);
-
 // save user location to database
 const saveUserLocation = async (longitude, latitude) => {
   try {

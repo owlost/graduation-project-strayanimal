@@ -103,7 +103,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             }
             
             if (distance > 500) { // 500米限制
-                return Result.fail(String.format("You are too far from the activity location (%.0f meters), please check in at the activity site", distance));
+                return Result.fail(String.format("too far from the activity location (%.0f meters)", distance));
             }
             
             // 8. 记录签到信息
@@ -179,11 +179,9 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
     
     /**
      * 使用Redis GEO计算用户到活动地点的距离（米）
-     * 参考ApplicationTests中的实现方式
      */
     private double calculateDistanceByRedisGEO(Integer activityId, Integer activityTypeId, Double userLatitude, Double userLongitude) {
         try {
-            // 构建Redis key，和ApplicationTests中的方式一致
             String key = GROUPACTIVITY_GEO_KEY + activityTypeId;
             String activityIdStr = activityId.toString();
             
@@ -203,11 +201,11 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                 log.info("Redis GEO calculated distance: {} meters", distanceInMeters);
                 return distanceInMeters;
             } else {
-                log.error("Failed to calculate distance using Redis GEO for activity: {}", activityId);
-                return -1; // 返回-1表示计算失败
+                log.error("Failed to calculate distance: {}", activityId);
+                return -1;
             }
         } catch (Exception e) {
-            log.error("Error calculating distance using Redis GEO: {}", e.getMessage(), e);
+            log.error("Error calculating distance: {}", e.getMessage(), e);
             return -1; // 返回-1表示计算失败
         }
     }
