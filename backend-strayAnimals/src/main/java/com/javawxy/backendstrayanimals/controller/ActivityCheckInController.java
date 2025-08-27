@@ -22,7 +22,6 @@ public class ActivityCheckInController {
      */
     @PostMapping("/checkin/{activityId}")
     public Result checkIn(@PathVariable Integer activityId, @RequestBody CheckInRequest request) {
-        log.info("用户签到请求：活动ID={}, 用户位置=({}, {})", activityId, request.getLatitude(), request.getLongitude());
         return activityCheckInService.checkIn(activityId, request.getLatitude(), request.getLongitude());
     }
     
@@ -35,10 +34,7 @@ public class ActivityCheckInController {
     public Result getCheckInStatus(@PathVariable Integer activityId) {
         return activityCheckInService.getCheckInStatus(activityId);
     }
-    
-    /**
-     * 签到请求DTO
-     */
+
     public static class CheckInRequest {
         private Double latitude;
         private Double longitude;

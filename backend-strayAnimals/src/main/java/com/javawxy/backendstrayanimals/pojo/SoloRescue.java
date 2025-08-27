@@ -7,10 +7,6 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Solo Rescue Entity
- * Stores user-posted requests for single-volunteer rescues.
- */
 @Data
 @TableName("solo_rescue")
 public class SoloRescue {

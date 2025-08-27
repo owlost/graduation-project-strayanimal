@@ -1,5 +1,6 @@
 package com.javawxy.backendstrayanimals.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
@@ -47,52 +48,48 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
     public Result checkIn(Integer activityId, Double userLatitude, Double userLongitude) {
         UserDTO currentUser = null;
         try {
-            // 1. 获取当前用户
             currentUser = ThreadLocalUtil.getUser();
             Integer userId = currentUser.getId();
-            
-            // 2. 验证用户是否为志愿者
+
             if (!"VOLUNTEER".equals(currentUser.getRole())) {
-                return Result.fail("Only certified volunteers can check in");
+                return Result.fail("Only volunteer can check in");
             }
-            
-            // 3. 获取活动信息
+
             GroupActivity activity = groupActivityService.getById(activityId);
             if (activity == null) {
                 return Result.fail("The activity does not exist");
             }
             
-            // 4. 验证用户是否已报名该活动
+            // already signup?
             Long signupCount = activitySignupMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivitySignup>()
+                new QueryWrapper<ActivitySignup>()
                     .eq("user_id", userId).eq("activity_id", activityId)
             );
             if (signupCount == 0) {
                 return Result.fail("You have not signed up for this activity and cannot check in");
             }
             
-            // 5. 验证活动时间（活动期间内才能签到）
+            // 5. time
             LocalDateTime now = LocalDateTime.now();
             if (now.isBefore(activity.getStartTime())) {
-                return Result.fail("The activity has not started yet and cannot be checked in");
+                return Result.fail("not started yet and cannot be checked in");
             }
             if (now.isAfter(activity.getEndTime())) {
-                return Result.fail("The activity has ended and cannot be checked in");
+                return Result.fail("has ended and cannot be checked in");
             }
             
             // 6. 检查是否已经签到过
             Long checkInCount = this.count(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivityCheckIn>()
+                new QueryWrapper<ActivityCheckIn>()
                     .eq("user_id", userId)
                     .eq("activity_id", activityId)
             );
             if (checkInCount > 0) {
-                return Result.fail("You have already checked in for this activity");
+                return Result.fail("checked in for this activity");
             }
-            
-            // 7. 验证地理位置（距离活动地点500米内）
+
             if (activity.getLatitude() == null || activity.getLongitude() == null) {
-                return Result.fail("Incomplete activity location information, unable to verify location");
+                return Result.fail("no location information");
             }
             
             // 使用Redis GEO计算距离
@@ -130,7 +127,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             
             // 10. 计算用户当前总志愿时长
             Double totalHours = volunteerLogMapper.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<VolunteerLog>()
+                new QueryWrapper<VolunteerLog>()
                     .eq("user_id", userId)
             ).stream().mapToDouble(VolunteerLog::getAwardedHours).sum();
             
@@ -145,7 +142,6 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             return Result.ok(result);
             
         } catch (Exception e) {
-            log.error("Check-in failed: activityId={}, userId={}", activityId, currentUser != null ? currentUser.getId() : "unknown", e);
             return Result.fail("Check-in failed: " + e.getMessage());
         }
     }
@@ -157,7 +153,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             
             // 检查是否已签到
             ActivityCheckIn checkIn = this.getOne(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivityCheckIn>()
+                new QueryWrapper<ActivityCheckIn>()
                     .eq("user_id", currentUser.getId())
                     .eq("activity_id", activityId)
             );
@@ -176,37 +172,29 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             return Result.fail("Failed to get check-in status");
         }
     }
-    
-    /**
-     * 使用Redis GEO计算用户到活动地点的距离（米）
-     */
+
     private double calculateDistanceByRedisGEO(Integer activityId, Integer activityTypeId, Double userLatitude, Double userLongitude) {
         try {
             String key = GROUPACTIVITY_GEO_KEY + activityTypeId;
             String activityIdStr = activityId.toString();
-            
-            // 临时添加用户位置到Redis GEO中
+//add to redis
             String tempUserKey = "temp_user_" + System.currentTimeMillis();
             Point userLocation = new Point(userLongitude, userLatitude);
             stringRedisTemplate.opsForGeo().add(key, userLocation, tempUserKey);
-            
-            // 计算距离
+            // caculate
             Distance distance = stringRedisTemplate.opsForGeo().distance(key, activityIdStr, tempUserKey);
-            
-            // 清理临时用户位置
+            // clear
             stringRedisTemplate.opsForGeo().remove(key, tempUserKey);
-            
             if (distance != null) {
                 double distanceInMeters = distance.getValue();
-                log.info("Redis GEO calculated distance: {} meters", distanceInMeters);
                 return distanceInMeters;
             } else {
-                log.error("Failed to calculate distance: {}", activityId);
+                System.out.println("no distance in calculate");
                 return -1;
             }
         } catch (Exception e) {
-            log.error("Error calculating distance: {}", e.getMessage(), e);
-            return -1; // 返回-1表示计算失败
+            System.out.println("no distance in calculate");
+            return -1;
         }
     }
 }

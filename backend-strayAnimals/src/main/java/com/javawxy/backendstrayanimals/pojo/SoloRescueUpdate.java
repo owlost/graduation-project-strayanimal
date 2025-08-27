@@ -6,10 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-/**
- * Solo Rescue Update Entity
- * Records progress updates for solo rescue posts.
- */
 @Data
 @TableName("solo_rescue_update")
 public class SoloRescueUpdate {

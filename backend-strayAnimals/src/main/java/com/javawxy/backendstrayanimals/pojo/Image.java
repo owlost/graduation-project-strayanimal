@@ -6,10 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-/**
- * Image Entity
- * Central table for storing information about all uploaded images.
- */
 @Data
 @TableName("image")
 public class Image {
