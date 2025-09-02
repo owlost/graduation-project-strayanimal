@@ -85,7 +85,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                     .eq("activity_id", activityId)
             );
             if (checkInCount > 0) {
-                return Result.fail("checked in for this activity");
+                return Result.fail("already checked in for this activity");
             }
 
             if (activity.getLatitude() == null || activity.getLongitude() == null) {

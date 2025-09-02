@@ -253,7 +253,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             Map<String, Object> stats = new HashMap<>();
             stats.put("volunteerHours", totalVolunteerHours);
             stats.put("activityCount", activityCount);
-            stats.put("rescueCount", 0); // 暂时设为0，将来可以根据实际救助记录计算
+            stats.put("rescueCount", 0);
             
             return Result.ok(stats);
             
