@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface IGroupActivityService extends IService<GroupActivity> {
-    List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude, Double latitude);
+    List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude, Double latitude, String sortBy);
     GroupActivityVO getByIdWithTypeAndImages(Integer id);
 
     /**

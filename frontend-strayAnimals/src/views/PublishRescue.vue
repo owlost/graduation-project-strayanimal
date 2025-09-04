@@ -158,30 +158,43 @@
         </template>
 
         <div >
-          <div v-if="aiAnalysisResult.animal_type">
-            <p><strong>Animal Type:</strong> {{ aiAnalysisResult.animal_type }}</p>
+          <!-- Non-animal detection result -->
+          <div v-if="aiAnalysisResult.animal_type === 'Non-animal'" class="non-animal-result">
+            <el-alert
+              title="Detection Result"
+              description="No animal detected in this image. Please upload an image containing an animal for rescue analysis."
+              type="warning"
+              :closable="false"
+            />
           </div>
-          <div v-if="aiAnalysisResult.health_status">
-            <p><strong>Health Status:</strong> {{ aiAnalysisResult.health_status }}</p>
-          </div>
-          <div v-if="aiAnalysisResult.urgency_level">
-            <el-tag
-              :type="getEmergencyTagType(aiAnalysisResult.urgency_level)"
-            >
-              {{ aiAnalysisResult.urgency_level }}
-            </el-tag>
-          </div>
-          <div v-if="aiAnalysisResult.immediate_actions && aiAnalysisResult.immediate_actions.length > 0">
-            <h5>Immediate Actions:</h5>
-            <ul>
-              <li v-for="action in aiAnalysisResult.immediate_actions" :key="action">
-                {{ action }}
-              </li>
-            </ul>
+          
+          <!-- Animal detection result -->
+          <div v-else>
+            <div v-if="aiAnalysisResult.animal_type">
+              <p><strong>Animal Type:</strong> {{ aiAnalysisResult.animal_type }}</p>
+            </div>
+            <div v-if="aiAnalysisResult.health_status && aiAnalysisResult.health_status !== 'Not applicable'">
+              <p><strong>Health Status:</strong> {{ aiAnalysisResult.health_status }}</p>
+            </div>
+            <div v-if="aiAnalysisResult.urgency_level && aiAnalysisResult.urgency_level !== 'Not applicable'">
+              <el-tag
+                :type="getEmergencyTagType(aiAnalysisResult.urgency_level)"
+              >
+                {{ aiAnalysisResult.urgency_level }}
+              </el-tag>
+            </div>
+            <div v-if="aiAnalysisResult.immediate_actions && aiAnalysisResult.immediate_actions.length > 0 && !aiAnalysisResult.immediate_actions[0].includes('does not contain an animal')">
+              <h5>Immediate Actions:</h5>
+              <ul>
+                <li v-for="action in aiAnalysisResult.immediate_actions" :key="action">
+                  {{ action }}
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <el-form-item>
+        <el-form-item v-if="aiAnalysisResult.animal_type !== 'Non-animal'">
           <el-button type="warning" :icon="Edit">
             Auto Fill Info
           </el-button>
@@ -222,7 +235,7 @@ const aiAnalysisResult = ref(null)
 let map = null
 let marker = null
 
-// 表单数据，用reactive包裹，这样数据变了页面会跟着变
+// Form data, wrapped with reactive so the page updates when data changes
 const form = reactive({
   title: '',
   description: '',
@@ -270,7 +283,7 @@ const beforeImageUpload = (file) => {
   return isJPGorPNG
 }
 
-// 图片上传成功后
+// After image upload success
 const handleImageSuccess = (response) => {
   if (response.success) {
     form.imageUrl = response.data.imageUrl
@@ -280,12 +293,12 @@ const handleImageSuccess = (response) => {
   }
 }
 
-// 图片上传失败了
+// Image upload failed
 const handleImageError = () => {
   ElMessage.error('Upload failed!')
 }
 
-// AI分析图片
+// AI analyze image
 const analyzeImage = async () => {
   try {
     // put image file to formData
@@ -294,25 +307,32 @@ const analyzeImage = async () => {
     // send request to backend
     const response = await api.post('/ai/analyze-animal', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data' // 告诉服务器我们传的是文件
+        'Content-Type': 'multipart/form-data' // Tell server we're sending a file
       }
     })
 //if response success
     if (response.success) {
       aiAnalysisResult.value = response.data
-      ElMessage.success('AI analysis completed!')
-      // get ai result and auto fill form
-      if (response.data.animal_type) {
-        const species = response.data.animal_type
-        // simple check if it is in the list
-        if (species.includes('Dog')) form.animalSpecies = 'Dog'
-        else if (species.includes('Cat')) form.animalSpecies = 'Cat'
-        else if (species.includes('Bird')) form.animalSpecies = 'Bird'
-        else if (species.includes('Chicken')) form.animalSpecies = 'Chicken'
-        else if (species.includes('Duck')) form.animalSpecies = 'Duck'
-        else if (species.includes('Goose')) form.animalSpecies = 'Goose'
-        else if (species.includes('Rabbit')) form.animalSpecies = 'Rabbit'
-        else form.animalSpecies = 'Other' 
+      
+      // Check if it's a non-animal
+      if (response.data.animal_type === 'Non-animal') {
+        ElMessage.warning('No animal detected. Please upload an image containing an animal.')
+        // Don't auto-fill animal type
+      } else {
+        ElMessage.success('AI analysis completed!')
+        // get ai result and auto fill form
+        if (response.data.animal_type) {
+          const species = response.data.animal_type
+          // simple check if it is in the list
+          if (species.includes('Dog')) form.animalSpecies = 'Dog'
+          else if (species.includes('Cat')) form.animalSpecies = 'Cat'
+          else if (species.includes('Bird')) form.animalSpecies = 'Bird'
+          else if (species.includes('Chicken')) form.animalSpecies = 'Chicken'
+          else if (species.includes('Duck')) form.animalSpecies = 'Duck'
+          else if (species.includes('Goose')) form.animalSpecies = 'Goose'
+          else if (species.includes('Rabbit')) form.animalSpecies = 'Rabbit'
+          else form.animalSpecies = 'Other' 
+        }
       }
     } else {
       ElMessage.error('AI analysis failed: ' + response.message)
@@ -365,7 +385,7 @@ const onLocationFound = (e) => {
 
 // locate error
 const onLocationError = (e) => {
-  console.error('定位失败了:', e.message)
+  console.error('Location failed:', e.message)
   ElMessage.error('Failed to get location: ' + e.message)
 }
 
@@ -544,7 +564,11 @@ onUnmounted(() => {
   text-align: center;
 }
 
-/* 响应式设计 */
+.non-animal-result {
+  margin: 15px 0;
+}
+
+/* Responsive design */
 @media (max-width: 768px) {
   .publish-rescue-container {
     padding: 15px;

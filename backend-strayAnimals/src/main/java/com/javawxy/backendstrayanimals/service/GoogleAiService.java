@@ -21,7 +21,7 @@ public class GoogleAiService {
     private String apiKey;
 
     /**
-     * AI分析动物图片 - 使用官方SDK
+     * AI analyze animal image - using official SDK
      */
     public String analyzeRescueImage(byte[] imageBytes, String userDescription) {
         try {
@@ -37,12 +37,12 @@ public class GoogleAiService {
                     null
             );
 
-            // 使用官方推荐的 text() 提取文本（你的 Prompt 已约束返回 JSON）
+            // Use official recommended text() to extract text (Prompt constrains return as JSON)
             String aiResultJsonString = response.text();
             if (aiResultJsonString == null) {
                 throw new RuntimeException("AI returned empty response text");
             }
-            System.out.println("这是ai原始的回应!!!!!!!!!!!!!!!!" + aiResultJsonString);
+            System.out.println("This is AI raw response!!!!!!!!!!!!!!!!" + aiResultJsonString);
             return aiResultJsonString;
 
         } catch (Exception e) {
@@ -57,15 +57,26 @@ public class GoogleAiService {
         return String.format("""
             You are an animal identification and field-triage expert. Analyze this image and give guidance for rescue volunteers.
             User description: %s
-            Provide ONLY these fields:
+            
+            IMPORTANT: First determine if there is actually an animal in the image. If NO animal is detected, return:
+            {
+                "animal_type": "Non-animal",
+                "health_status": "Not applicable",
+                "urgency_level": "Not applicable",
+                "immediate_actions": ["This image does not contain an animal"]
+            }
+            
+            If an animal IS detected, provide ONLY these fields:
             1) animal_type: species and breed if recognizable
             2) health_status: concise but clear health/state assessment
-            3) urgency_level: one of [Lost Pet,  Moderate Emergency, High Emergency, Life Critical]
+            3) urgency_level: one of [Lost Pet, Moderate Emergency, High Emergency, Life Critical]
             4) immediate_actions: 3-5 specific, condition-based steps tailored to what you see
+            
             Immediate actions must be practical and targeted. Prefer concrete actions over generic advice. 
             Each action line should be imperative mood, no filler.
             Return PURE JSON ONLY (no explanations, no Markdown, no backticks).
-            JSON format:
+            
+            JSON format for animals:
             {
                 "animal_type": "Dog - Breed or mix" ,
                 "health_status": "State summary (e.g., 'Possible injury to hind leg')",

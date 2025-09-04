@@ -33,7 +33,8 @@ public class GroupActivityController {
     public Result viewAll(@RequestParam(required = false) String keyword,
                           @RequestParam(required = false) Integer typeId,
                           @RequestParam(required = false) Double longitude,
-                          @RequestParam(required = false) Double latitude) {
+                          @RequestParam(required = false) Double latitude,
+                          @RequestParam(required = false) String sortBy) {
         
         // 如果没有传递经纬度，尝试从用户数据库中获取
         if (longitude == null || latitude == null) {
@@ -52,7 +53,7 @@ public class GroupActivityController {
             }
         }
         
-        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId, longitude, latitude);
+        List<GroupActivityVO> list = groupActivityService.getAllWithTypeAndImages(keyword, typeId, longitude, latitude, sortBy);
         return Result.ok(list);
     }
 

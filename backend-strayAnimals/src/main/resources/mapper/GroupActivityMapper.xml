@@ -22,6 +22,9 @@
         <collection property="imageUrls" ofType="string">
             <result column="imageUrl"/>
         </collection>
+        <collection property="imageIds" ofType="integer">
+            <result column="imageId"/>
+        </collection>
     </resultMap>
 
     <select id="selectActivityWithType" resultMap="GroupActivityVOMap">
@@ -40,7 +43,8 @@
             ga.latitude,
             at.type_name AS activityTypeName,
             ga.activity_type_id AS activityTypeId,
-            img.image_url AS imageUrl
+            img.image_url AS imageUrl,
+            img.id AS imageId
         FROM
             group_activity ga
         LEFT JOIN activity_type at ON ga.activity_type_id = at.id
@@ -73,7 +77,8 @@
             ga.latitude,
             at.type_name AS activityTypeName,
             ga.activity_type_id AS activityTypeId,
-            img.image_url AS imageUrl
+            img.image_url AS imageUrl,
+            img.id AS imageId
         FROM
             group_activity ga
         LEFT JOIN activity_type at ON ga.activity_type_id = at.id
@@ -99,7 +104,8 @@
             ga.latitude,
             at.type_name AS activityTypeName,
             ga.activity_type_id AS activityTypeId,
-            img.image_url AS imageUrl
+            img.image_url AS imageUrl,
+            img.id AS imageId
         FROM
             group_activity ga
         LEFT JOIN activity_type at ON ga.activity_type_id = at.id

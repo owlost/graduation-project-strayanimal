@@ -48,11 +48,11 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
      */
     @Override
     public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude,
-            Double latitude) {
+            Double latitude, String sortBy) {
         // whether use location to search nearest   
-        // if no longitude and latitude, use normal search
-        if (longitude == null || latitude == null) {
-            // Mapper search
+        // if no longitude and latitude, or sort by latest, use normal search
+        if (longitude == null || latitude == null || "latest".equals(sortBy)) {
+            // Mapper search - already sorted by create_time DESC
             return groupActivityMapper.selectActivityWithType(keyword, typeId);
         }
         // Query from Redis by distance and return the activity ID together with the corresponding distance

@@ -30,7 +30,14 @@
       </el-card>
 
       <!-- 新增/编辑对话框 -->
-      <el-dialog v-model="showAddDialog" :title="isEdit ? '编辑活动' : '新增活动'" @opened="initMap">
+      <el-dialog 
+        v-model="showAddDialog" 
+        :title="isEdit ? '编辑活动' : '新增活动'" 
+        @opened="initMap"
+        width="90%"
+        :close-on-click-modal="false"
+        class="activity-dialog"
+      >
         <el-form :model="editForm" :rules="rules" ref="formRef" label-width="100px" class="activity-form">
           <el-form-item label="活动标题" prop="title">
             <el-input v-model="editForm.title" placeholder="请输入活动标题" />
@@ -38,20 +45,20 @@
           <el-form-item label="活动描述">
             <el-input type="textarea" v-model="editForm.description" placeholder="请输入活动描述" :rows="3" />
           </el-form-item>
-          <el-row :gutter="16">
-            <el-col :span="12">
+          <el-row :gutter="16" class="form-row">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="活动类型" prop="activityTypeId">
-                <el-select v-model="editForm.activityTypeId" placeholder="请选择活动类型">
+                <el-select v-model="editForm.activityTypeId" placeholder="请选择活动类型" style="width: 100%">
                   <el-option v-for="item in activityTypes" :key="item.id" :label="item.typeName" :value="item.id" />
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="地点文本描述">
                 <el-input v-model="editForm.locationText" placeholder="如：乔治广场" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="开始时间" prop="startTime">
                 <el-date-picker
                   v-model="editForm.startTime"
@@ -62,17 +69,17 @@
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="结束时间" prop="endTime">
                 <el-date-picker v-model="editForm.endTime" type="datetime" placeholder="选择结束时间" style="width: 100%" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="总名额" prop="totalSlots">
                 <el-input-number v-model="editForm.totalSlots" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="志愿时长(小时)">
                 <el-input-number v-model="editForm.volunteerHoursCredit" :min="0" :step="0.1" style="width: 100%" />
               </el-form-item>
@@ -88,8 +95,8 @@
             </el-upload>
           </el-form-item>
           <el-form-item label="地图拾取">
-            <div id="map" style="height: 240px; width: 100%; border-radius: 8px; margin-bottom: 8px;"></div>
-            <div class="text-xs text-gray-500 mt-1">
+            <div id="map" class="map-container"></div>
+            <div class="map-info">
               可以搜索地点或直接点击地图选择活动地点，经度：{{ editForm.longitude || '未选择' }}，纬度：{{ editForm.latitude || '未选择' }}
             </div>
           </el-form-item>
@@ -233,6 +240,9 @@ onMounted(() => {
 
 const editActivity = (row) => {
   console.log('点击编辑时收到的数据:', row)
+  console.log('编辑时的imageIds:', row.imageIds)
+  console.log('编辑时的imageUrls:', row.imageUrls)
+  
   isEdit.value = true
   showAddDialog.value = true
   // 直接使用后端返回的camelCase格式，不需要映射
@@ -249,8 +259,8 @@ const editActivity = (row) => {
     endTime: row.endTime,
     totalSlots: row.totalSlots,
     volunteerHoursCredit: row.volunteerHoursCredit,
-    imageIds: row.imageIds || [],
-    imageUrls: row.imageUrls || []
+    imageIds: Array.isArray(row.imageIds) ? [...row.imageIds] : [],
+    imageUrls: Array.isArray(row.imageUrls) ? [...row.imageUrls] : []
   }
   fileList.value = (row.imageUrls || []).map((url, idx) => ({
     name: `图片${idx + 1}`,
@@ -259,6 +269,9 @@ const editActivity = (row) => {
     // 把图片的ID也存入fileList的每个对象中
     id: (row.imageIds && row.imageIds[idx]) ? row.imageIds[idx] : null
   }))
+  
+  console.log('编辑时设置的editForm.imageIds:', editForm.value.imageIds)
+  console.log('编辑时设置的fileList:', fileList.value)
 }
 
 const saveActivity = async () => {
@@ -266,7 +279,18 @@ const saveActivity = async () => {
   await formRef.value.validate(async (valid) => {
     if (valid) {
       try {
+        // 在保存前同步图片数据，确保fileList和editForm.imageIds一致
+        syncImageData()
+        
+        console.log('保存活动，当前imageIds:', editForm.value.imageIds)
+        console.log('保存活动，当前fileList:', fileList.value)
+        
         // 直接使用 editForm，不需要转换，因为已经统一使用camelCase
+        // 确保imageIds是普通数组而不是Proxy对象
+        const imageIdsArray = Array.isArray(editForm.value.imageIds) 
+          ? [...editForm.value.imageIds] 
+          : [];
+        
         const payload = {
           id: editForm.value.id,
           title: editForm.value.title,
@@ -280,13 +304,20 @@ const saveActivity = async () => {
           endTime: editForm.value.endTime,
           totalSlots: editForm.value.totalSlots,
           volunteerHoursCredit: editForm.value.volunteerHoursCredit,
-          imageIds: editForm.value.imageIds
+          imageIds: imageIdsArray
         };
+        
+        console.log('发送给后端的完整payload:', payload)
+        console.log('imageIds数组内容:', imageIdsArray)
+        console.log('imageIds数组长度:', imageIdsArray.length)
+        console.log('imageIds数组类型:', typeof imageIdsArray, Array.isArray(imageIdsArray))
 
         if (isEdit.value) {
+          console.log('执行编辑操作，活动ID:', editForm.value.id)
           await api.put(`/group_activity/${editForm.value.id}`, payload)
           ElMessage.success('编辑成功')
         } else {
+          console.log('执行新增操作')
           await api.post('/group_activity', payload)
           ElMessage.success('新增成功')
         }
@@ -315,6 +346,38 @@ const logout = () => {
   // 使用统一的认证工具函数清除登录信息
   authLogout()
   router.push('/my')
+}
+
+// 同步图片数据，确保fileList和editForm.imageIds一致
+const syncImageData = () => {
+  // 从fileList中提取所有有效的图片ID
+  const validImageIds = []
+  const validImageUrls = []
+  
+  fileList.value.forEach(file => {
+    if (file.id) {
+      // 已保存的图片，使用file.id
+      validImageIds.push(file.id)
+      // 从完整URL中提取相对路径
+      const relativeUrl = file.url.replace(backendBaseUrl, '')
+      validImageUrls.push(relativeUrl)
+    } else if (file.response && file.response.data) {
+      // 新上传的图片，使用response中的ID
+      validImageIds.push(file.response.data.id)
+      validImageUrls.push(file.response.data.imageUrl)
+    }
+  })
+  
+  // 更新editForm中的图片数据，确保是普通数组
+  editForm.value.imageIds = [...validImageIds]
+  editForm.value.imageUrls = [...validImageUrls]
+  
+  console.log('同步图片数据完成:', {
+    fileList: fileList.value,
+    imageIds: validImageIds,
+    imageUrls: validImageUrls,
+    editFormImageIds: editForm.value.imageIds
+  })
 }
 
 // 地图相关
@@ -407,10 +470,13 @@ const handleUploadSuccess = (response, file, fileListArr) => {
     editForm.value.imageIds.push(response.data.id)
     editForm.value.imageUrls.push(response.data.imageUrl)
     fileList.value = fileListArr
+    console.log('上传成功，当前imageIds:', editForm.value.imageIds)
   }
 }
 
 const handleRemove = (file, fileListArr) => {
+  console.log('删除图片，file:', file, 'fileListArr:', fileListArr);
+  
   // 优先使用文件对象中的id来查找并删除
   if (file.id) {
     const idToRemove = file.id;
@@ -440,6 +506,7 @@ const handleRemove = (file, fileListArr) => {
   }
 
   fileList.value = fileListArr;
+  console.log('删除后，当前imageIds:', editForm.value.imageIds);
 }
 </script>
 
@@ -470,5 +537,102 @@ const handleRemove = (file, fileListArr) => {
 
 .mb-2 {
   margin-bottom: 16px;
+}
+
+/* 弹框样式优化 */
+.activity-dialog {
+  max-width: 800px;
+}
+
+.activity-dialog .el-dialog {
+  margin: 5vh auto !important;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.activity-dialog .el-dialog__body {
+  padding: 20px;
+  max-height: calc(90vh - 120px);
+  overflow-y: auto;
+}
+
+/* 表单样式优化 */
+.activity-form {
+  max-width: 100%;
+}
+
+.form-row {
+  margin-bottom: 0;
+}
+
+.form-row .el-col {
+  margin-bottom: 16px;
+}
+
+/* 地图容器样式 */
+.map-container {
+  height: 240px;
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #dcdfe6;
+}
+
+.map-info {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  .activity-dialog .el-dialog {
+    width: 95% !important;
+    margin: 2vh auto !important;
+    max-height: 96vh;
+  }
+  
+  .activity-dialog .el-dialog__body {
+    padding: 15px;
+    max-height: calc(96vh - 100px);
+  }
+  
+  .activity-form .el-form-item__label {
+    width: 80px !important;
+    text-align: left;
+  }
+  
+  .form-row .el-col {
+    margin-bottom: 12px;
+  }
+  
+  .map-container {
+    height: 200px;
+  }
+  
+  .map-info {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .activity-dialog .el-dialog {
+    width: 98% !important;
+    margin: 1vh auto !important;
+  }
+  
+  .activity-dialog .el-dialog__body {
+    padding: 10px;
+  }
+  
+  .activity-form .el-form-item__label {
+    width: 70px !important;
+    font-size: 14px;
+  }
+  
+  .map-container {
+    height: 180px;
+  }
 }
 </style>

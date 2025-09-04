@@ -175,7 +175,12 @@ const fetchGroupActivities = async () => {
       params.typeId = activityTypeFilter.value;
     }
 
-    // if sort by distance and have location, add param
+    // add sort parameter
+    if (activitySortOrder.value) {
+      params.sortBy = activitySortOrder.value;
+    }
+
+    // if sort by distance and have location, add location params
     if (activitySortOrder.value === 'distance' &&
       userLocation.value.longitude &&
       userLocation.value.latitude) {
