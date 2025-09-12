@@ -21,7 +21,7 @@ public class GoogleAiService {
     private String apiKey;
 
     /**
-     * AI analyze animal image - using official SDK
+     * analyze animal image - using official SDK
      */
     public String analyzeRescueImage(byte[] imageBytes, String userDescription) {
         try {
