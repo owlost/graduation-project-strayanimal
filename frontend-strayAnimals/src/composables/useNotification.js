@@ -6,8 +6,8 @@ import { getUnreadCount } from '@/api/notification'
 
 const unreadCount = ref(0)
 const isPolling = ref(false)
-let pollInterval = null //定时器的编号
-let subscribers = new Set() //订阅者
+let pollInterval = null //timer id
+let subscribers = new Set() //subscribers
 
 
 // get unread count
@@ -34,14 +34,14 @@ const fetchUnreadCount = async () => {
   }
 }
 
-// notify subscribers 调用所有回调
+// notify subscribers call all callbacks
 const notifySubscribers = () => {
   //traverse subscribers and notify them
   subscribers.forEach(callback => {
     try {
       //callback is every subscriber
       //unreadCount.value pass to subscriber, let themself deside what to do
-      callback(unreadCount.value) //unreadCount.value是回调函数的参数
+      callback(unreadCount.value) //unreadCount.value is the parameter of the callback function
     } catch (error) {
       console.error('notify subscribers failed:', error)
     }
@@ -78,33 +78,33 @@ const subscribe = (callback) => {
   //add callback(component) to subscribers
   subscribers.add(callback)
 
-  // 返回取消订阅函数
+  // return unsubscribe function
   return () => {
     subscribers.delete(callback)
 
-    // 如果没有订阅者了，停止轮询
+    // if no subscribers stop polling
     if (subscribers.size === 0) {
       stopPolling()
     }
   }
 }
 
-// 主要的 Composable 函数
+// main Composable function
 export const useNotification = () => {
   let unsubscribe = null
-//遥控器 remote control
+//遥控器
   onMounted(() => {
     if (!isPolling.value) {
       startPolling()
     }
-    // 调用 subscribe
-    //当 notifySubscribers 执行 callback(unreadCount.value) 时，unreadCount.value 的值就会被传给 count
+    // call subscribe
+    //when notifySubscribers execute callback(unreadCount.value) ,unreadCount.value is passed to count
     unsubscribe = subscribe((count) => { //count是形参
       console.log('Notification组件收到未读数:', count)
     })
   })
   onUnmounted(() => {
-    // 组件卸载时取消订阅
+    // when component unmount, unsubscribe
     if (unsubscribe) {
       unsubscribe()
     }
@@ -117,10 +117,10 @@ export const useNotification = () => {
   }
 }
 
-// 用于通知页面触发更新的函数
+// function to notify page to update
 export const notificationUpdated = () => {
   refreshUnreadCount()
 }
 
-// 导出状态，供需要的组件直接使用
+// export state, for components to use directly
 export { unreadCount }

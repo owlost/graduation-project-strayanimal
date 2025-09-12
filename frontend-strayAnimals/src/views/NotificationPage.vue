@@ -221,11 +221,9 @@ export default {
 
 .notification-title {
   font-size: 16px;
-  /* Slightly larger for better hierarchy */
   font-weight: 500;
 }
 
-/* Added to prevent the time from wrapping awkwardly */
 .notification-time {
   white-space: nowrap;
   font-size: 12px;

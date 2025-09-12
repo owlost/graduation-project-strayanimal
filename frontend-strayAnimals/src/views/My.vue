@@ -18,7 +18,7 @@ const router = useRouter()
 const isLogin = ref(isLoggedIn())
 
 const handleLoginSuccess = () => {
-  // Login 组件已经处理了用户信息的获取和存储
+  // Login component already handles user info get and store
   const userInfo = getCurrentUser()
 
   if (userInfo?.role === 'ADMIN') {
@@ -29,7 +29,6 @@ const handleLoginSuccess = () => {
 }
 
 const handleLogout = () => {
-  // 使用统一的认证工具函数清除登录信息
   authLogout()
   isLogin.value = false
 }

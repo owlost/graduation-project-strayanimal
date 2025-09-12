@@ -5,7 +5,7 @@
         <div class="app-logo">
           <el-space direction="vertical" alignment="center" :size="10">
             <div class="logo-icon">
-              <!-- 将 House 图标替换为自定义图片 -->
+              <!-- Replace House icon with custom image -->
               <img src="@/assets/corgiPaw.png" alt="Logo" class="custom-logo" />
             </div>
 
@@ -60,11 +60,11 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { userApi } from '@/api/user'
 import api from '@/api/request';
-import { useRouter, useRoute } from 'vue-router' // 1. 导入 useRouter 和 useRoute
+import { useRouter, useRoute } from 'vue-router' // 1. Import useRouter and useRoute
 import BottomNav from '@/components/BottomNav.vue'
 
-const router = useRouter() // 2. 获取 router 实例
-const route = useRoute() // 3. 获取 route 实例
+const router = useRouter() // 2. Get router instance
+const route = useRoute() // 3. Get route instance
 const emit = defineEmits(['login-success'])
 
 const loading = ref(false)
@@ -76,13 +76,13 @@ const form = reactive({
   code: ''
 })
 
-// 英国手机号格式校验
+// UK phone number format validation
 const validateUKPhone = (rule, value, callback) => {
   if (!value) {
     callback(new Error('Please enter phone number'))
     return
   }
-  // 英国手机号格式：+44 7xxx xxxxxx 或 07xxx xxxxxx
+  // UK phone number format: +44 7xxx xxxxxx or 07xxx xxxxxx
   const ukPhoneRegex = /^(\+44|0)7\d{9}$/
   if (!ukPhoneRegex.test(value)) {
     callback(new Error('Please enter valid UK phone number (e.g., +447123456789 or 07123456789)'))
@@ -91,7 +91,7 @@ const validateUKPhone = (rule, value, callback) => {
   callback()
 }
 
-// 验证码校验
+// Verification code validation
 const validateCode = (rule, value, callback) => {
   if (!value) {
     callback(new Error('Please enter verification code!!!!'))
@@ -100,10 +100,10 @@ const validateCode = (rule, value, callback) => {
   callback()
 }
 
-// 表单验证规则
+// Form validation rules
 const rules = {
   phone: [
-    //链接phone和验证方式
+    // Link phone and validation method
     { validator: validateUKPhone, trigger: 'blur' }
   ],
   code: [
@@ -111,9 +111,9 @@ const rules = {
   ]
 }
 
-// 发送验证码
+// Send verification code
 const sendCode = async () => {
-  // 先验证手机号格式
+  // First validate phone number format
   try {
     await loginFormRef.value.validateField('phone')
   } catch (error) {
@@ -122,19 +122,19 @@ const sendCode = async () => {
   }
 
   try {
-    //call api
+    // Call API
     const result = await userApi.sendCode(form.phone)
-    console.log('发送验证码响应:', result)
+    console.log('Send code response:', result)
 
     if (result.success) {
       ElMessage.success('Verification code sent successfully!')
 
-      // 开始倒计时
+      // Start countdown
       countdown.value = 60
-      //timer函数每秒执行一次(是因为后面那个参数1000)
+      // Timer function runs every second (because of the 1000 parameter)
       const timer = setInterval(() => {
         countdown.value--
-        //关闭闹钟的条件
+        // Condition to stop timer
         if (countdown.value <= 0) {
           clearInterval(timer)
         }
@@ -148,13 +148,13 @@ const sendCode = async () => {
   }
 }
 
-// 提交登录
+// Submit login
 const onSubmit = async () => {
   try {
-    // 检查表格里的所有字段是不是符合要求(通过rules里面绑定的规则)
+    // Check if all form fields meet requirements (through rules binding)
     await loginFormRef.value.validate()
   } catch (error) {
-    console.log('表单验证失败:', error)
+    console.log('Form validation failed:', error)
     return
   }
 
@@ -169,28 +169,28 @@ const onSubmit = async () => {
     console.log('登录响应:', result)
 
     if (result.success) {
-      // 保存token
+      // Save token
       localStorage.setItem('token', result.data)
-      // 立即获取用户信息
+      // Get user info right away
       try {
         const userRes = await api.get('/user/me')
         if (userRes.success) {
           localStorage.setItem('userInfo', JSON.stringify(userRes.data))
         }
       } catch (error) {
-        console.error('获取用户信息失败:', error)
+        console.error('Failed to get user info:', error)
       }
       ElMessage.success('Login successful!')
 
-      // 4. 检查路由中是否有重定向地址
+      // 4. Check if there is redirect address in route
       const redirect = route.query.redirect
       if (redirect) {
-        router.push(redirect) // 如果有，则跳转到重定向地址
+        router.push(redirect) // If yes, go to redirect address
       } else {
-        router.push('/') // 否则，跳转到首页
+        router.push('/') // Otherwise, go to home page
       }
 
-      // 通知父组件登录成功
+      // Notify parent component login success
       emit('login-success')
     } else {
       ElMessage.error(result.errorMsg)
@@ -227,12 +227,11 @@ const onSubmit = async () => {
   padding: 12px;
 }
 
-/* 添加自定义logo的样式 */
+
 .custom-logo {
   width: 80px;
   height: 80px;
   object-fit: contain;
-  /* 保持图片比例 */
 }
 
 .login-form {

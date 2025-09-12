@@ -8,13 +8,13 @@ public class Constants {
     public static final String LOGIN_CODE_PREFIX = "login:code:";
     public static final long  LOGIN_CODE_TIME = 1L;
     public static final String LOGIN_USER_KEY = "login:token:";
-    public static final Long LOGIN_USER_TTL = 30L; // 设置为30分钟
+    public static final Long LOGIN_USER_TTL = 30L; // 30min
     public static final String GROUPACTIVITY_GEO_KEY = "groupActivity:geo:";
     
-    // 测试环境标志，设置为true开启测试模式
+    //AI-GENERATED: ChatGPT, 2025-07-16
     public static final boolean TEST_MODE = true;
     
-    // 测试手机号白名单，这些号码无需验证码校验 (英国手机号格式)
+    //AI-GENERATED: ChatGPT, 2025-07-16
     public static final Set<String> TEST_PHONE_NUMBERS = new HashSet<>(Arrays.asList(
         "07700000001", "07700000002", "07700000003", "07700000004", "07700000005",
         "07700000006", "07700000007", "07700000008", "07700000009", "07700000010",
@@ -28,6 +28,6 @@ public class Constants {
         "07700000046", "07700000047", "07700000048", "07700000049", "07700000050"
     ));
     
-    // 测试用固定验证码
+    // AI-GENERATED: ChatGPT, 2025-07-16
     public static final String TEST_CODE = "123456";
 }

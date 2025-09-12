@@ -4,14 +4,14 @@ import com.javawxy.backendstrayanimals.dto.Result;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * AI分析服务接口
+ * AI analysis service interface
  */
 public interface IAIAnalysisService {
     
     /**
-     * 分析动物图片
-     * @param file 图片文件
-     * @return 分析结果
+     * Analyze animal image
+     * @param file image file
+     * @return analysis result
      */
     Result analyzeAnimalImage(MultipartFile file);
 

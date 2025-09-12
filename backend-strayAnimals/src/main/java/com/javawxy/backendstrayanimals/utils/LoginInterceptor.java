@@ -34,16 +34,16 @@ public class LoginInterceptor implements HandlerInterceptor {
             }
         }
         
-        // 添加调试：检查是否是图片请求
+        // check if it is a picture request
         if (requestURI.startsWith("/upload/")) {
-            System.out.println("警告：拦截器捕获到图片请求，但这应该被排除！URI: " + requestURI);
+            System.out.println("Image request here: " + requestURI);
         }
         
         //1.get token from frontend
         String token = request.getHeader("Authorization");
         if(token == null || token.isEmpty()){
             //didn't login so interceptor
-            System.out.println("❌ 未找到 Authorization header，返回401。URI: " + requestURI);
+            System.out.println("未找到 Authorization header，返回401。URI: " + requestURI);
             response.setStatus(401);
             return false;
         }
@@ -51,21 +51,10 @@ public class LoginInterceptor implements HandlerInterceptor {
         //2.get the user according to token(get all entries)
         Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
         System.out.println(entries);
-        
-        // ---- 【调试日志】 ----
-        if (entries == null || entries.isEmpty()) {
-            System.out.println("【调试日志】: 拦截器发现Redis中不存在或已过期, key: " + key + "。将返回401。");
-            response.setStatus(401);
-            return false;
-        } else {
-            System.out.println("【调试日志】: 拦截器在Redis中找到key: " + key + "。将刷新有效期并放行。");
-        }
-        // ---- 【调试日志结束】 ----
-
-        //        5. 存在的话就转换成UserDTO对象
+        //if exists, convert to UserDTO object
         UserDTO userDTO = BeanUtil.fillBeanWithMap(entries, new UserDTO(), false);
         System.out.println(userDTO);
-        //6. 保存信息到threadlocal
+        //save info to threadlocal
         ThreadLocalUtil.saveUser(userDTO);
         //7. refresh token expired time
         redisTemplate.expire(key, Constants.LOGIN_USER_TTL, TimeUnit.MINUTES);

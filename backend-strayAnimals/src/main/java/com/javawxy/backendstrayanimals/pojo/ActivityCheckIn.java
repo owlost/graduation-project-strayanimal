@@ -6,10 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-/**
- * Activity Check-in Entity
- * Records volunteer check-ins for group activities.
- */
 @Data
 @TableName("activity_check_in")
 public class ActivityCheckIn {

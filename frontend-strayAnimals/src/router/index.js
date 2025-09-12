@@ -40,93 +40,93 @@ const router = createRouter({
       meta: { requiresAuth: false }
     },
     {
-      path: '/activity/:id', //动态参数id, 在组件中用const activityId = route.params.id; 获取
+      path: '/activity/:id', //dynamic parameter id, get in component with const activityId = route.params.id;
       name: 'activity-detail',
       component: ActivityDetail,
       meta: { requiresAuth: false }
     },
-    { // 2. 添加新路由
+    { 
       path: '/become_volunteer',
       name: 'become-volunteer',
       component: BecomeVolunteerView,
-      meta: { requiresAuth: true } // 标记这个页面需要登录
+      meta: { requiresAuth: true } // needs login
     },
-    { // 3. 添加地图路由
+    { 
       path: '/map',
       name: 'map',
       component: () => import('../views/MapView.vue'),
-      meta: { requiresAuth: false } // 游客也可以查看地图
+      meta: { requiresAuth: false } 
     },
-    { // 4. 添加通知页面路由
+    { 
       path: '/notice',
       name: 'notice',
       component: NotificationPage,
-      meta: { requiresAuth: true } // 需要登录才能查看通知
+      meta: { requiresAuth: true } 
     },
 
-    { // 6. 添加发布救助路由
+    { 
       path: '/publish',
       name: 'publish-rescue',
       component: () => import('../views/PublishRescue.vue'),
-      meta: { requiresAuth: true } // 需要登录才能发布救助信息
+      meta: { requiresAuth: true } 
     }
   ],
 })
 
-// 全局前置守卫
+//  beforeEach guard
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token');
   const userInfo = localStorage.getItem('userInfo');
 
-  // 解析用户信息获取角色
+  // get role
   let userRole = null;
   if (userInfo) {
     try {
       const user = JSON.parse(userInfo);
       userRole = user.role;
     } catch (e) {
-      console.error('解析用户信息失败:', e);
+      console.error('parse failed:', e);
     }
   }
 
-  // 如果用户已登录
+  // if user is logged in
   if (token && userRole) {
-    // 管理员用户的特殊处理
+    // special handling for admin user
     if (userRole === 'ADMIN') {
-      // 管理员只能访问 admin
+      // admin can only access admin
       if (to.path === '/admin') {
         next();
       } else {
-        // 管理员试图访问其他页面，重定向到 admin
+        // admin trying to access other page, redirect to admin
         next('/admin');
       }
       return;
     }
 
-    // 普通用户的处理
+    // regular user handling
     if (to.path === '/admin') {
-      // 普通用户不能访问 admin 页面，重定向到首页
+      // regular user can't access admin page, redirect to home
       next('/');
       return;
     }
 
-    // 已登录的普通用户访问登录页面，重定向到首页
+    // logged in regular user visiting login page, redirect to home
     if (to.path === '/login') {
       next('/');
       return;
     }
 
-    // 普通用户访问其他页面，正常通过
+    // regular user accessing other page, normal pass
     next();
     return;
   }
 
-  // 未登录用户的处理
+  // unlogged user handling
   if (to.meta.requiresAuth) {
-    // 需要登录的页面，重定向到登录页
+    // page needs login redirect to login page
     next(`/login?redirect=${to.path}`);
   } else {
-    // 公开页面，允许访问
+    // public
     next();
   }
 });

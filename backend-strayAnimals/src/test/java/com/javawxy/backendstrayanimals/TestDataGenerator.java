@@ -35,12 +35,6 @@ public class TestDataGenerator {
         return "http://localhost:" + port + path;
     }
 
-    /**
-     * Prepare  volunteer users:
-     * - Log in using a test phone number whitelist to obtain a token
-     * - Call `become_volunteer` to upgrade to volunteer status
-     * Return the list of tokens
-     */
     private List<String> prepareVolunteerTokens() {
 
         List<String> phones = new ArrayList<>(Constants.TEST_PHONE_NUMBERS);
@@ -91,8 +85,7 @@ public class TestDataGenerator {
     }
 
     /**
-     * stress test: multiple users enroll in the same group activity
-     * configure activityId and userCount
+     * stress test: multiple users enroll the same group activity
      */
     @Test
     void stressEnrollSameGroupActivity() throws InterruptedException {

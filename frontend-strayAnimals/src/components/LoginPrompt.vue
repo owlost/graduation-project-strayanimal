@@ -46,12 +46,12 @@ const router = useRouter();
 const route = useRoute();
 const visible = ref(props.modelValue);
 
-// 监听外部传入的 modelValue 变化
+// Watch external modelValue change
 watch(() => props.modelValue, (newValue) => {
   visible.value = newValue;
 });
 
-// 监听内部 visible 变化，同步到外部
+// Watch internal visible change, sync to external
 watch(visible, (newValue) => {
   emit('update:modelValue', newValue);
 });
@@ -63,7 +63,7 @@ const handleClose = () => {
 
 const handleLogin = () => {
   handleClose();
-  // 跳转到登录页，并保存当前页面路径用于登录后跳回
+  // Jump to login page, save current page path
   router.push({
     path: '/login',
     query: { redirect: route.fullPath }

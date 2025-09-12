@@ -38,19 +38,11 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
-    /**
-     * get all  sorted by distance
-     * @param keyword
-     * @param typeId
-     * @param longitude
-     * @param latitude
-     * @return
-     */
     @Override
     public List<GroupActivityVO> getAllWithTypeAndImages(String keyword, Integer typeId, Double longitude,
             Double latitude, String sortBy) {
-        // whether use location to search nearest   
-        // if no longitude and latitude, or sort by latest, use normal search
+        // Whether use location to search nearest   
+        // If no longitude and latitude, or sort by latest, use normal search
         if (longitude == null || latitude == null || "latest".equals(sortBy)) {
             // Mapper search - already sorted by create_time DESC
             return groupActivityMapper.selectActivityWithType(keyword, typeId);
@@ -76,7 +68,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
                 }
             }
         } else {
-            // all type activitise
+            // All type activities
             List<ActivityType> activityTypes = activityTypeMapper.selectList(null);
             for (ActivityType activityType : activityTypes) {
                 String key = GROUPACTIVITY_GEO_KEY + activityType.getId();
@@ -96,7 +88,7 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
             }
         }
 
-        // sort all activities by distance
+        // Sort all activities by distance
         allIds.sort((a, b) -> {
             double distanceA = allDistanceMap.get(a).getValue();
             double distanceB = allDistanceMap.get(b).getValue();
@@ -104,18 +96,18 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
         });
 
 
-        // 如果没有找到任何活动，直接返回空列表
+        // If no activities found, return empty list directly
         if (allIds.isEmpty()) {
             return new ArrayList<>();
         }
 
-        // 准备有序的string, 为下面的数据库按序查询做准备
+        // Prepare ordered string for database query in order
         String idStr = StrUtil.join(",", allIds);
         
-        // 使用 Mapper 联查获取完整的 VO 数据（包含类型名称和图片信息），并按需应用关键字/类型过滤
+        // Use Mapper join query to get complete VO data (including type name and image info), apply keyword/type filter as needed
         List<GroupActivityVO> result = groupActivityMapper.selectActivityWithTypeByIds(keyword, typeId, allIds, idStr);
         
-        // 只需要设置距离信息
+        // Only need to set distance info
         for (GroupActivityVO vo : result) {
             vo.setDistance(Math.round(allDistanceMap.get(vo.getId()).getValue() * 100.0) / 100.0);
         }
@@ -135,22 +127,22 @@ public class GroupActivityServiceImpl extends ServiceImpl<GroupActivityMapper, G
 
     @Override
     public List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId) {
-        // 管理员查询：不使用Redis GEO，直接从数据库获取所有数据（包含图片信息）
+        // Admin query: Do not use Redis GEO, get all data directly from database (including image info)
         List<GroupActivityVO> allActivities = groupActivityMapper.selectActivityWithType(keyword, typeId);
 
         if (allActivities == null || allActivities.isEmpty()) {
             return new ArrayList<>();
         }
 
-        // 按创建时间倒序排序（最新的在前面），这对管理员更有意义
+        // Sort by creation time descending (newest first), this makes more sense for admin
         allActivities.sort((a, b) -> {
             if (a.getId() != null && b.getId() != null) {
-                return b.getId().compareTo(a.getId()); // ID大的在前（newest）
+                return b.getId().compareTo(a.getId()); // Larger ID first (newest)
             }
             return 0;
         });
 
-        log.info("管理员获取活动列表完成，返回 {} 个活动", allActivities.size());
+        log.info("Admin got activity list completed, returned {} activities", allActivities.size());
         return allActivities;
     }
 }

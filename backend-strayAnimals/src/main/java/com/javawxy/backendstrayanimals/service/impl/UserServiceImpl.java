@@ -54,9 +54,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             return Result.fail("Invalid UK phone number format. ");
         }
         
-        // 检查是否为测试手机号
+        // Check if test phone number
         if (TEST_MODE && TEST_PHONE_NUMBERS.contains(phone)) {
-            log.info("测试手机号 {} 请求验证码，返回固定测试码: {}", phone, TEST_CODE);
+            log.info("Test phone {} requested verification code, returned fixed test code: {}", phone, TEST_CODE);
             stringRedisTemplate.opsForValue().set(LOGIN_CODE_PREFIX + phone, TEST_CODE, LOGIN_CODE_TIME, TimeUnit.MINUTES);
             return Result.ok(TEST_CODE);
         }
@@ -65,9 +65,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         int codeRandom = 100000 + random.nextInt(900000);
         String code = String.valueOf(codeRandom);
 
-        //mock sending code
+        // Mock sending code
         System.out.println("the code is: " + code);
-// sava in redis and set an expired miniute.
+// Save in redis and set expired time in minutes.
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_PREFIX + phone, code, LOGIN_CODE_TIME, TimeUnit.MINUTES);
         return Result.ok(code);
     }
@@ -79,45 +79,45 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
      */
     @Override
     public Result login(LoginDTO loginDTO) {
-        //      获取手机号
+        // Get phone number
         String phone = loginDTO.getPhoneNumber();
-        //校验手机号
+        // Validate phone number
         if (!phone.matches(RegexEditor.PHONE_REGEX)) {
             return Result.fail("Invalid UK phone number format. ");
         }
         
-        // 测试模式或白名单手机号，跳过验证码校验
+        // Test mode or whitelist phone number, skip verification code check
         boolean isTestPhone = TEST_MODE && TEST_PHONE_NUMBERS.contains(phone);
         if (!isTestPhone) {
-            //判断验证码是否正确
+            // Check if verification code is correct
             String redisCode = stringRedisTemplate.opsForValue().get(LOGIN_CODE_PREFIX + phone);
             if (loginDTO.getCode() == null ||redisCode == null || redisCode.isEmpty() || !redisCode.equals(loginDTO.getCode())) {
                 return Result.fail("false code");
             }
         } else {
-            log.info("测试手机号 {} 绕过验证码校验", phone);
-            // 如果需要对 Redis 进行清理，可以在这里添加
+            log.info("Test phone {} bypassed verification code check", phone);
+            // If Redis cleanup needed, can add here
         }
         
-        //查询手机号在数据库中是否存在
+        // Check if phone number exists in database
         User user = query().eq("phone_number", phone).one();
         System.out.println(" login: User from db" + user);
 
         if (user == null) {
-//      如果user不存在就创建新用户,并且赋给user
+// If user does not exist, create new user and assign to user
             user = creatWithPhone(phone);
         }
-        System.out.println("在loginImpl中打印获取到的user" + user);
-//        把User转换成UserDTO
+        System.out.println("Print user got in loginImpl" + user);
+// Convert User to UserDTO
         UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
-        //保存用户到session(此时user中无论如何都有值)
+        // Save user to session (user always has value at this point)
         //session.setAttribute("user", userDTO);
-//        保存用户信息到Redis中
-//        1. 生成堆积token,作为登录令牌
+// Save user info to Redis
+// 1. Generate random token as login token
 //        String s = UUID.randomUUID().toString();
         String token = UUID.randomUUID().toString(true);
-//        2. 将User对象转存为Hash 要把所有的值都放入Hash的话就一定要转为map!
-//        这里用BeanUtil.beanToMap
+// 2. Convert User object to Hash, must convert to map to put all values in Hash!
+// Use BeanUtil.beanToMap here
         Map<String, Object> stringObjectMap = BeanUtil.beanToMap(userDTO, new HashMap<>(),
                 CopyOptions.create()
                         .setIgnoreNullValue(true)
@@ -125,99 +125,97 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                         .setFieldValueEditor((fieldName, fieldValue) -> {
                             return fieldValue == null ? "" : fieldValue.toString();
                         }));
-//        3. 储存
+// 3. Store
         String tokenKey = LOGIN_USER_KEY + token;
         stringRedisTemplate.opsForHash().putAll(tokenKey, stringObjectMap);
-//        设置token有效期
+// Set token expiration time
         stringRedisTemplate.expire(tokenKey, LOGIN_USER_TTL, TimeUnit.MINUTES);
-//        这里一定要返回token!!!!!!!!!!!!!!!!!!! --> gave fronted end to save in browser
+// Must return token here!!!!!!!!!!!!!!!!!!! --> give to frontend to save in browser
         return Result.ok(token);
     }
 
     @Override
     public Result becomeVolunteer(String token) {
-        // 1. 获取当前登录的用户ID
+        // 1. Get current logged user ID
         UserDTO currentUserDTO = ThreadLocalUtil.getUser();
         if (currentUserDTO == null) {
-            return Result.fail("用户未登录");
+            return Result.fail("User not logged in");
         }
         Integer userId = currentUserDTO.getId();
 
-        // 2. 更新数据库
+        // 2. Update database
         boolean success = update().set("role", "VOLUNTEER").eq("id", userId).update();
         if (!success) {
-            return Result.fail("更新数据库失败");
+            return Result.fail("Failed to update database");
         }
 
-        // 3. 更新Redis缓存
+        // 3. Update Redis cache
         String redisKey = LOGIN_USER_KEY + token;
         stringRedisTemplate.opsForHash().put(redisKey, "role", "VOLUNTEER");
 
-        // 4. 更新当前ThreadLocal中的信息，确保即时生效
+        // 4. Update current ThreadLocal info to ensure immediate effect
         currentUserDTO.setRole("VOLUNTEER");
         ThreadLocalUtil.saveUser(currentUserDTO);
 
-        return Result.ok("恭喜您，已成功成为志愿者！");
+        return Result.ok("Congratulations, you have successfully become a volunteer!");
     }
 
     @Override
     public Result getUserLocation(Integer userId) {
         try {
             if (userId == null) {
-                return Result.fail("用户ID不能为空");
+                return Result.fail("User ID cannot be empty");
             }
 
             User user = getById(userId);
             if (user == null) {
-                return Result.fail("用户不存在");
+                return Result.fail("User does not exist");
             }
 
-            // 检查用户是否有保存的位置信息
+            // Check if user has saved location info
             if (user.getLastKnownLatitude() != null && user.getLastKnownLongitude() != null) {
                 Map<String, Double> location = new HashMap<>();
                 location.put("latitude", user.getLastKnownLatitude());
                 location.put("longitude", user.getLastKnownLongitude());
                 return Result.ok(location);
             } else {
-                return Result.fail("用户暂无位置信息");
+                return Result.fail("User has no location info");
             }
         } catch (Exception e) {
-            log.error("获取用户位置失败：userId={}", userId, e);
-            return Result.fail("获取位置信息异常");
+            log.error("Failed to get user location: userId={}", userId, e);
+            return Result.fail("Error getting location info");
         }
     }
 
     @Override
     public Result updateLocation(Integer userId, Double latitude, Double longitude) {
         try {
-            // 验证参数
+            // Validate parameters
             if (userId == null || latitude == null || longitude == null) {
-                return Result.fail("参数不能为空");
+                return Result.fail("Parameters cannot be empty");
             }
 
-            // 验证经纬度范围
+            // Validate latitude and longitude range
             if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-                return Result.fail("经纬度范围无效");
+                return Result.fail("Invalid latitude and longitude range");
             }
 
-            // 更新用户位置
+            // Update user location
             User user = getById(userId);
             if (user == null) {
-                return Result.fail("用户不存在");
+                return Result.fail("User does not exist");
             }
 
             user.setLastKnownLatitude(latitude);
             user.setLastKnownLongitude(longitude);
             boolean success = updateById(user);
             if (success) {
-                log.info("用户{}位置更新成功: 纬度={}, 经度={}", userId, latitude, longitude);
-                return Result.ok("位置更新成功");
+                return Result.ok("Location updated successfully");
             } else {
-                return Result.fail("位置更新失败");
+                return Result.fail("Failed to update location");
             }
         } catch (Exception e) {
-            log.error("更新用户位置失败：userId={}, latitude={}, longitude={}", userId, latitude, longitude, e);
-            return Result.fail("位置更新异常");
+             return Result.fail("Error updating location");
         }
     }
 
@@ -225,7 +223,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         User user = new User();
         user.setPhoneNumber(phoneNumber);
         user.setUsername("user" + RandomUtil.randomString(6));
-        user.setRole("REGULAR_USER"); // 1. 与数据库的默认值保持一致
+        user.setRole("REGULAR_USER"); // 1. Keep consistent with database default value
         save(user);
         return user;
     }
@@ -234,22 +232,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     public Result getUserStats(Integer userId) {
         try {
             if (userId == null) {
-                return Result.fail("用户ID不能为空");
+                return Result.fail("User ID cannot be empty");
             }
 
-            // 计算总志愿时长
+            // Calculate total volunteer hours
             Double totalVolunteerHours = volunteerLogMapper.selectList(
                 new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<VolunteerLog>()
                     .eq("user_id", userId)
             ).stream().mapToDouble(VolunteerLog::getAwardedHours).sum();
 
-            // 统计报名活动数量
+            // Count registered activities
             Long activityCount = activitySignupMapper.selectCount(
                 new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ActivitySignup>()
                     .eq("user_id", userId)
             );
 
-            // 组装返回数据
+            // Assemble return data
             Map<String, Object> stats = new HashMap<>();
             stats.put("volunteerHours", totalVolunteerHours);
             stats.put("activityCount", activityCount);
@@ -258,8 +256,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             return Result.ok(stats);
             
         } catch (Exception e) {
-            log.error("获取用户统计信息失败：userId={}", userId, e);
-            return Result.fail("获取统计信息异常");
+            log.error("Failed to get user statistics: userId={}", userId, e);
+            return Result.fail("Error getting statistics");
         }
     }
 

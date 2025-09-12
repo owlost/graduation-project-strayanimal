@@ -69,7 +69,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                 return Result.fail("You have not signed up for this activity and cannot check in");
             }
             
-            // 5. time
+            // 5. Check time
             LocalDateTime now = LocalDateTime.now();
             if (now.isBefore(activity.getStartTime())) {
                 return Result.fail("not started yet and cannot be checked in");
@@ -78,7 +78,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                 return Result.fail("has ended and cannot be checked in");
             }
             
-            // 6. 检查是否已经签到过
+            // 6. Check if already checked in
             Long checkInCount = this.count(
                 new QueryWrapper<ActivityCheckIn>()
                     .eq("user_id", userId)
@@ -92,28 +92,28 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
                 return Result.fail("no location information");
             }
             
-            // 使用Redis GEO计算距离
+            // Use Redis GEO to calculate distance
             double distance = calculateDistanceByRedisGEO(activityId, activity.getActivityTypeId(), userLatitude, userLongitude);
             
-            if (distance < 0) { // 计算失败
+            if (distance < 0) { // Calculation failed
                 return Result.fail("Unable to verify location, please try again later");
             }
             
-            if (distance > 500) { // 500米限制
+            if (distance > 500) { // 500 meter limit
                 return Result.fail(String.format("too far from the activity location (%.0f meters)", distance));
             }
             
-            // 8. 记录签到信息
+            // 8. Record check-in info
             ActivityCheckIn checkIn = new ActivityCheckIn();
             checkIn.setUserId(userId);
             checkIn.setActivityId(activityId);
             checkIn.setCheckInTime(now);
-            checkIn.setCheckInType("IN"); // 使用允许的值
+            checkIn.setCheckInType("IN"); // Use allowed value
             checkIn.setNote(String.format("Volunteer check-in, %.0f meters from the activity location", distance));
             
             this.save(checkIn);
             
-            // 9. 记录志愿者时长到VolunteerLog
+            // 9. Record volunteer hours to VolunteerLog
             VolunteerLog volunteerLog = new VolunteerLog();
             volunteerLog.setUserId(userId);
             volunteerLog.setLogDate(LocalDate.now());
@@ -125,7 +125,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
             
             volunteerLogMapper.insert(volunteerLog);
             
-            // 10. 计算用户当前总志愿时长
+            // 10. Calculate user total volunteer hours
             Double totalHours = volunteerLogMapper.selectList(
                 new QueryWrapper<VolunteerLog>()
                     .eq("user_id", userId)
@@ -151,7 +151,7 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
         try {
             UserDTO currentUser = ThreadLocalUtil.getUser();
             
-            // 检查是否已签到
+            // Check if already checked in
             ActivityCheckIn checkIn = this.getOne(
                 new QueryWrapper<ActivityCheckIn>()
                     .eq("user_id", currentUser.getId())
@@ -177,23 +177,23 @@ public class ActivityCheckInServiceImpl extends ServiceImpl<ActivityCheckInMappe
         try {
             String key = GROUPACTIVITY_GEO_KEY + activityTypeId;
             String activityIdStr = activityId.toString();
-//add to redis
+// Add to redis
             String tempUserKey = "temp_user_" + System.currentTimeMillis();
             Point userLocation = new Point(userLongitude, userLatitude);
             stringRedisTemplate.opsForGeo().add(key, userLocation, tempUserKey);
-            // caculate
+            // Calculate
             Distance distance = stringRedisTemplate.opsForGeo().distance(key, activityIdStr, tempUserKey);
-            // clear
+            // Clear
             stringRedisTemplate.opsForGeo().remove(key, tempUserKey);
             if (distance != null) {
                 double distanceInMeters = distance.getValue();
                 return distanceInMeters;
             } else {
-                System.out.println("no distance in calculate");
+                System.out.println("No distance in calculation");
                 return -1;
             }
         } catch (Exception e) {
-            System.out.println("no distance in calculate");
+            System.out.println("No distance in calculation");
             return -1;
         }
     }

@@ -17,9 +17,7 @@ import com.javawxy.backendstrayanimals.dto.Result;
 import com.javawxy.backendstrayanimals.dto.UserDTO;
 import com.javawxy.backendstrayanimals.utils.ThreadLocalUtil;
 
-/**
- * 通知控制器
- */
+
 @RestController
 @RequestMapping("/notifications")
 public class NotificationController {
@@ -31,31 +29,31 @@ public class NotificationController {
     private static final String USER_UNREAD_COUNT_KEY = "user:unread:count:";
     
     /**
-     * get notification list
+     *  notification list
      */
     @GetMapping("/list")
     public Result getNotifications() {
         try {
             UserDTO currentUser = ThreadLocalUtil.getUser();
             String userKey = USER_NOTIFICATIONS_KEY + currentUser.getId();
-            //from redis, range(key, start, end)
+            // From redis, range(key, start, end)
             List<Object> notifications = redisTemplate.opsForList().range(userKey, 0, - 1);
             List<NotificationData> result = null;
             if (notifications != null) {
                 result = notifications.stream()
-                    .map(obj -> (NotificationData) obj) //type cast
+                    .map(obj -> (NotificationData) obj) // Type cast
                     .toList();
             } else {
                 result = new java.util.ArrayList<>();
             }
             return Result.ok(result);
         } catch (Exception e) {
-            return Result.fail("error get notification list");
+            return Result.fail("Error getting notification list");
         }
     }
     
     /**
-     * get unread number
+     *  unread number
      */
     @GetMapping("/unread-count")
     public Result getUnreadCount() {
@@ -66,12 +64,12 @@ public class NotificationController {
             Long unreadCount = count != null ? Long.valueOf(count.toString()) : 0L;
             return Result.ok(unreadCount);
         } catch (Exception e) {
-            return Result.fail("fail to get unread number.");
+            return Result.fail("Failed to get unread number");
         }
     }
     
     /**
-     * 标记通知为已读
+     * Mark notifications as read
      */
     @PostMapping("/mark-read")
     public Result markAsRead(@RequestParam(required = false) String notificationId) {
@@ -81,7 +79,7 @@ public class NotificationController {
             String countKey = USER_UNREAD_COUNT_KEY + currentUser.getId();
             
             if (notificationId != null && !notificationId.isEmpty()) {
-                // 标记特定通知为已读
+                // Mark specific notification as read
                 List<Object> notifications = redisTemplate.opsForList().range(userKey, 0, -1);
                 
                 if (notifications != null) {
@@ -90,9 +88,9 @@ public class NotificationController {
                             NotificationData notification = (NotificationData) notifications.get(i);
                             if (notificationId.equals(notification.getNotificationId()) && !notification.getIsRead()) {
                                 notification.setIsRead(true);
-                                // 更新Redis中的数据
+                                // Update data in Redis
                                 redisTemplate.opsForList().set(userKey, i, notification);
-                                // 减少未读计数
+                                // Decrease unread count
                                 redisTemplate.opsForValue().decrement(countKey);
                                 break;
                             }
@@ -100,7 +98,7 @@ public class NotificationController {
                     }
                 }
             } else {
-                // 标记所有通知为已读
+                // Mark all notifications as read
                 List<Object> notifications = redisTemplate.opsForList().range(userKey, 0, -1);
                 
                 if (notifications != null) {
@@ -112,12 +110,12 @@ public class NotificationController {
                         }
                     }
                 }
-                // 清空未读计数
+                // Clear unread count
                 redisTemplate.delete(countKey);
             }
-            return Result.ok("标记成功");
+            return Result.ok("Marked successfully");
         } catch (Exception e) {
-            return Result.fail("标记失败");
+            return Result.fail("Failed to mark");
         }
     }
 
@@ -127,7 +125,7 @@ public class NotificationController {
             UserDTO currentUser = ThreadLocalUtil.getUser();
             String userKey = USER_NOTIFICATIONS_KEY + currentUser.getId();
             String countKey = USER_UNREAD_COUNT_KEY + currentUser.getId();
-            // 步骤 1: 仍然需要获取列表来找到我们要删除的那个完整的对象
+            // Get list to find the complete object we want to delete
             List<Object> notifications = redisTemplate.opsForList().range(userKey, 0, -1);
 
             if (notifications == null || notifications.isEmpty()) {
@@ -135,35 +133,33 @@ public class NotificationController {
             }
             NotificationData notificationToDelete = null;
             for (Object obj : notifications) {
-                //whether obj is in NotificationData type.
+                // Check if obj is NotificationData type
                 if (obj instanceof NotificationData) {
-                    NotificationData notification = (NotificationData) obj; // force cast
+                    NotificationData notification = (NotificationData) obj; // Force cast
                     if (notificationId.equals(notification.getNotificationId())) {
                         notificationToDelete = notification;
                         break;
                     }
                 }
             }
-            // if found
+            // If found
             if (notificationToDelete != null) {
-                // 步骤 2: 使用 LREM 命令直接在 Redis 中删除，这非常高效
+                // Use LREM command to delete directly in Redis, efficient
                 redisTemplate.opsForList().remove(userKey, 1, notificationToDelete);
-                // update count if delete unRead item.
+                // Update count if delete unread item
                 if (!notificationToDelete.getIsRead()) {
                     redisTemplate.opsForValue().decrement(countKey);
                 }
                 return Result.ok("Delete successfully");
             } else {
-                return Result.fail("fail to delete");
+                return Result.fail("Failed to delete");
             }
         } catch (Exception e) {
-            return Result.fail("Fail to delete " + e.getMessage());
+            return Result.fail("Failed to delete: " + e.getMessage());
         }
     }
     
-    /**
-     * 清空所有通知
-     */
+
     @DeleteMapping("/clear")
     public Result clearAllNotifications() {
         try {
@@ -172,9 +168,9 @@ public class NotificationController {
             String countKey = USER_UNREAD_COUNT_KEY + currentUser.getId();
             redisTemplate.delete(userKey);
             redisTemplate.delete(countKey);
-            return Result.ok("success clear");
+            return Result.ok("Cleared successfully");
         } catch (Exception e) {
-            return Result.fail("fail clear");
+            return Result.fail("Failed to clear");
         }
     }
 }

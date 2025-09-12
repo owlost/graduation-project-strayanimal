@@ -30,7 +30,7 @@ public class ImageController {
         try {
            File dir = new File(savePath);
             if (!dir.exists()) dir.mkdirs();
-            // get扩展名
+            // Get file extension
             String originalFilename = file.getOriginalFilename();
             String fileExtension = "";
             if (originalFilename != null && originalFilename.contains(".")) {
@@ -38,14 +38,14 @@ public class ImageController {
             }
             //get unique file name to avoid other name problem
             String fileName = UUID.randomUUID() + fileExtension;
-            //save to  dir
+            // Save to directory
             file.transferTo(new File(savePath + fileName));
             String url = "/upload/" + fileName;
             Image image = new Image();
             image.setImageUrl(url);
             image.setUploadTime(LocalDateTime.now());
             imageMapper.insert(image);
-            // return id and url
+            // Return id and url
             Map<String, Object> data = new HashMap<>();
             data.put("id", image.getId());
             data.put("imageUrl", image.getImageUrl());

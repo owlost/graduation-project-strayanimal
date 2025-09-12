@@ -122,7 +122,7 @@ import 'leaflet-geosearch/dist/geosearch.css'
 import { GeoSearchControl, OpenStreetMapProvider } from 'leaflet-geosearch'
 import { logout as authLogout } from '@/utils/authUtils'
 
-const formRef = ref(null) // 创建一个表单引用
+const formRef = ref(null) 
 
 // Custom validation rule: Check if end time is later than start time
 const validateEndTime = (rule, value, callback) => {
@@ -145,13 +145,13 @@ const rules = {
   totalSlots: [{ required: true, message: 'Please enter total slots', trigger: 'blur' }]
 }
 
-const fileList = ref([]) // el-upload图片列表
+const fileList = ref([]) 
 const router = useRouter()
-const activities = ref([]) //活动列表
+const activities = ref([]) 
 const showAddDialog = ref(false)
 const isEdit = ref(false)
 
-// 要和GroupActivityVO字段一样
+//same as GroupActivityVO
 const editForm = ref({
   id: null,
   title: '',
@@ -171,23 +171,23 @@ const editForm = ref({
 
 const activityTypes = ref([])
 
-// 获取token 传给后端进行验证
+// get token and pass to backend for verification
 const uploadHeaders = computed(() => ({
-  // 使用 localStorage 获取token，保持原有逻辑
+  // use localStorage to get token
   Authorization: typeof window !== 'undefined' ? localStorage.getItem('token') : ''
 }))
 
 const backendBaseUrl = 'http://localhost:8080'
 const fullImageUrl = (url) => {
   if (!url) return ''
-  // 如果url本身已带http则直接返回，否则加上后端前缀
+  //perfix?
   return url.startsWith('http') ? url : backendBaseUrl + url
 }
 
 const openAddDialog = () => {
   isEdit.value = false
   showAddDialog.value = true
-  // 重置表单
+  // reset
   editForm.value = {
     id: null,
     title: '',
@@ -209,7 +209,7 @@ const openAddDialog = () => {
 
 const fetchActivities = async () => {
   try {
-    // 管理员使用专用接口，获取所有活动，不受地理位置限制
+    //admi interface
     const res = await api.get('/group_activity/admin/all')
     if (res.success) {
       activities.value = res.data
@@ -245,7 +245,7 @@ const editActivity = (row) => {
   
   isEdit.value = true
   showAddDialog.value = true
-  // 直接使用后端返回的camelCase格式，不需要映射
+  //directly use backend return camelCase format, no mapping
   editForm.value = {
     id: row.id,
     title: row.title,
@@ -266,7 +266,7 @@ const editActivity = (row) => {
     name: `Image ${idx + 1}`,
     url: fullImageUrl(url),
     status: 'finished',
-    // 把图片的ID也存入fileList的每个对象中
+    //put image id into each object of fileList
     id: (row.imageIds && row.imageIds[idx]) ? row.imageIds[idx] : null
   }))
   
@@ -279,14 +279,14 @@ const saveActivity = async () => {
   await formRef.value.validate(async (valid) => {
     if (valid) {
       try {
-        // 在保存前同步图片数据，确保fileList和editForm.imageIds一致
+        //sync image data before saving, ensure fileList and editForm.imageIds consistent
         syncImageData()
         
         console.log('Saving activity, current imageIds:', editForm.value.imageIds)
         console.log('Saving activity, current fileList:', fileList.value)
         
-        // 直接使用 editForm，不需要转换，因为已经统一使用camelCase
-        // 确保imageIds是普通数组而不是Proxy对象
+        //directly use editForm, no conversion, because already using camelCase
+        //ensure imageIds is a normal array rather than Proxy object
         const imageIdsArray = Array.isArray(editForm.value.imageIds) 
           ? [...editForm.value.imageIds] 
           : [];
@@ -343,32 +343,31 @@ const deleteActivity = async (id) => {
 }
 
 const logout = () => {
-  // 使用统一的认证工具函数清除登录信息
   authLogout()
   router.push('/my')
 }
 
-// 同步图片数据，确保fileList和editForm.imageIds一致
+//sync image data
 const syncImageData = () => {
-  // 从fileList中提取所有有效的图片ID
+  //extract all valid image ids from fileList
   const validImageIds = []
   const validImageUrls = []
   
   fileList.value.forEach(file => {
     if (file.id) {
-      // 已保存的图片，使用file.id
+      //saved image, use file.id
       validImageIds.push(file.id)
-      // 从完整URL中提取相对路径
+      //full URL
       const relativeUrl = file.url.replace(backendBaseUrl, '')
       validImageUrls.push(relativeUrl)
     } else if (file.response && file.response.data) {
-      // 新上传的图片，使用response中的ID
+      //new uploaded image, use id in response
       validImageIds.push(file.response.data.id)
       validImageUrls.push(file.response.data.imageUrl)
     }
   })
   
-  // 更新editForm中的图片数据，确保是普通数组
+  //update image data in editForm, ensure it's a normal array
   editForm.value.imageIds = [...validImageIds]
   editForm.value.imageUrls = [...validImageUrls]
   
@@ -380,7 +379,7 @@ const syncImageData = () => {
   })
 }
 
-// 地图相关
+//map
 let map = null
 let marker = null
 
@@ -388,7 +387,7 @@ const initMap = () => {
   setTimeout(() => {
     if (!map) {
       map = L.map('map').setView([
-        editForm.value.latitude || 55.8642,  // 格拉斯哥坐标
+        editForm.value.latitude || 55.8642, 
         editForm.value.longitude || -4.2518
       ], 13)
 
@@ -396,18 +395,18 @@ const initMap = () => {
         attribution: '© OpenStreetMap contributors'
       }).addTo(map)
 
-      // 添加搜索功能 - 使用 ES6 模块方式
+      //add search function
       try {
         const provider = new OpenStreetMapProvider({
           params: {
-            email: 'your-email@example.com', // 遵守 Nominatim 的使用政策，建议提供邮箱
+            email: 'your-email@example.com', 
           },
-          searchUrl: '/nominatim/search', // 使用我们配置的代理路径
+          searchUrl: '/nominatim/search', 
           reverseUrl: '/nominatim/reverse',
         });
 
         const search = new GeoSearchControl({
-          provider: provider, // 使用配置好的provider
+          provider: provider, //use configured provider
           style: 'button',
           autoComplete: true,
           autoCompleteDelay: 250,
@@ -421,7 +420,7 @@ const initMap = () => {
 
         map.addControl(search)
 
-        // 监听搜索结果
+        //listen to search results
         map.on('geosearch/showlocation', function(result) {
           const { x, y } = result.location
           editForm.value.latitude = y
@@ -437,7 +436,7 @@ const initMap = () => {
         console.warn('Search function initialization failed, but map click functionality is still available:', error)
       }
 
-      // 地图点击拾取
+      //map click to pick
       map.on('click', function (e) {
         const { lat, lng } = e.latlng
         editForm.value.latitude = lat
@@ -451,7 +450,7 @@ const initMap = () => {
 
     } else {
       map.invalidateSize()
-      // 编辑时自动pin
+      //when editing, auto pin
       if (editForm.value.latitude && editForm.value.longitude) {
         map.setView([editForm.value.latitude, editForm.value.longitude], 15)
         if (marker) {
@@ -466,7 +465,7 @@ const initMap = () => {
 
 const handleUploadSuccess = (response, file, fileListArr) => {
   if (response && response.data) {
-    // 保存图片ID和URL
+    //save image id and url
     editForm.value.imageIds.push(response.data.id)
     editForm.value.imageUrls.push(response.data.imageUrl)
     fileList.value = fileListArr
@@ -477,25 +476,25 @@ const handleUploadSuccess = (response, file, fileListArr) => {
 const handleRemove = (file, fileListArr) => {
   console.log('Delete image, file:', file, 'fileListArr:', fileListArr);
   
-  // 优先使用文件对象中的id来查找并删除
+  //use id in file object to find and delete
   if (file.id) {
     const idToRemove = file.id;
-    const urlToRemove = file.url.replace(backendBaseUrl, ''); // 从完整url中移除前缀，得到相对url
+    const urlToRemove = file.url.replace(backendBaseUrl, ''); //remove prefix from full url, get relative url
 
-    // 从 imageIds 数组中移除
+    //remove from imageIds array
     const idIdx = editForm.value.imageIds.indexOf(idToRemove);
     if (idIdx !== -1) {
       editForm.value.imageIds.splice(idIdx, 1);
     }
 
-    // 从 imageUrls 数组中移除
+    //remove from imageUrls array
     const urlIdx = editForm.value.imageUrls.indexOf(urlToRemove);
     if (urlIdx !== -1) {
       editForm.value.imageUrls.splice(urlIdx, 1);
     }
   } else {
-    // 对于新上传还未保存的图片，它们没有id，依赖el-upload的默认行为和on-success处理
-    // 但如果它们有response，说明是刚上传成功的，也需要移除
+    //for new uploaded but not saved image, they have no id, depend on el-upload's default behavior and on-success handling
+    //but if they have response, it means they are just uploaded successfully, also need to remove
     const newFileId = (file.response && file.response.data) ? file.response.data.id : null;
     if (newFileId) {
        const idIdx = editForm.value.imageIds.indexOf(newFileId);
@@ -539,7 +538,7 @@ const handleRemove = (file, fileListArr) => {
   margin-bottom: 16px;
 }
 
-/* 弹框样式优化 */
+/* dialog */
 .activity-dialog {
   max-width: 800px;
 }
@@ -556,7 +555,6 @@ const handleRemove = (file, fileListArr) => {
   overflow-y: auto;
 }
 
-/* 表单样式优化 */
 .activity-form {
   max-width: 100%;
 }
@@ -569,7 +567,7 @@ const handleRemove = (file, fileListArr) => {
   margin-bottom: 16px;
 }
 
-/* 地图容器样式 */
+/* map container */
 .map-container {
   height: 240px;
   width: 100%;
@@ -585,7 +583,6 @@ const handleRemove = (file, fileListArr) => {
   line-height: 1.4;
 }
 
-/* 移动端优化 */
 @media (max-width: 768px) {
   .activity-dialog .el-dialog {
     width: 95% !important;

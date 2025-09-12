@@ -13,7 +13,7 @@ import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
- * Redis配置类
+ * Redis Configuration Class
  */
 @Configuration
 public class RedisConfig {
@@ -23,31 +23,31 @@ public class RedisConfig {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
 
-        // 配置JSON序列化器
+        // Configure JSON serializer
         Jackson2JsonRedisSerializer<Object> jackson2JsonRedisSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
         ObjectMapper objectMapper = new ObjectMapper();
         
-        // 设置可见性
+        // Set visibility
         objectMapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
         
-        // 启用默认类型信息，用于反序列化
+        // Enable default typing information for deserialization
         objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL);
         
-        // 注册JavaTimeModule以支持LocalDateTime等时间类型
+        // Register JavaTimeModule to support time types like LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
         
         jackson2JsonRedisSerializer.setObjectMapper(objectMapper);
 
-        // 字符串序列化器
+        // String serializer
         StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
 
-        // key采用String的序列化方式
+        // Use String serialization for keys
         template.setKeySerializer(stringRedisSerializer);
-        // hash的key也采用String的序列化方式
+        // Use String serialization for hash keys as well
         template.setHashKeySerializer(stringRedisSerializer);
-        // value序列化方式采用jackson
+        // Use jackson for value serialization
         template.setValueSerializer(jackson2JsonRedisSerializer);
-        // hash的value序列化方式采用jackson
+        // Use jackson for hash value serialization
         template.setHashValueSerializer(jackson2JsonRedisSerializer);
         
         template.afterPropertiesSet();

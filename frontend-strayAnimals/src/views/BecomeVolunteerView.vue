@@ -46,12 +46,12 @@ onMounted(async () => {
     if (res.success) {
       user.value = res.data;
     } else {
-      // 获取失败，可以跳转回登录页或我的页面
+      // Get failed, can go back to login page or my page
       ElMessage.error('fail to get user info');
       router.push('/my');
     }
   } catch (error) {
-    // 异常也跳转
+    // Error also go back
     router.push('/my');
   }
 });
@@ -70,7 +70,7 @@ const handleBecomeVolunteer = async () => {
     const res = await api.post('/user/become_volunteer');
     if (res.success) {
       ElMessage.success(res.data || 'success');
-      // 成功后，可以给用户一个确认提示，然后跳转回“我的”页面
+      // After success, show user a confirm message, then go back to "My" page
       await ElMessageBox.alert('You have successfully become a volunteer!', 'Success', {
         confirmButtonText: 'Return to "My" page',
         type: 'success',

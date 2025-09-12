@@ -36,7 +36,7 @@ public class GroupActivityController {
                           @RequestParam(required = false) Double latitude,
                           @RequestParam(required = false) String sortBy) {
         
-        // 如果没有传递经纬度，尝试从用户数据库中获取
+        // If no location passed, try to get from user database
         if (longitude == null || latitude == null) {
             try {
                 UserDTO currentUser = ThreadLocalUtil.getUser();
@@ -45,11 +45,11 @@ public class GroupActivityController {
                     if (user != null && user.getLastKnownLatitude() != null && user.getLastKnownLongitude() != null) {
                         latitude = user.getLastKnownLatitude();
                         longitude = user.getLastKnownLongitude();
-                        log.info("使用用户保存的位置：经度={}, 纬度={}", longitude, latitude);
+                        log.info("Using user saved location: longitude={}, latitude={}", longitude, latitude);
                     }
                 }
             } catch (Exception e) {
-                log.warn("获取用户保存位置失败：{}", e.getMessage());
+                log.warn("Failed to get user saved location: {}", e.getMessage());
             }
         }
         
@@ -58,12 +58,12 @@ public class GroupActivityController {
     }
 
     /**
-     * 管理员专用接口：获取所有活动，不受地理位置限制
+     * Admin only: Get all activities without location limit
      */
     @GetMapping("/admin/all")
     public Result getAllForAdmin(@RequestParam(required = false) String keyword,
                                 @RequestParam(required = false) Integer typeId) {
-        log.info("管理员获取所有活动列表，关键词：{}，类型ID：{}", keyword, typeId);
+        log.info("Admin getting all activities, keyword: {}, typeId: {}", keyword, typeId);
         List<GroupActivityVO> list = groupActivityService.getAllForAdmin(keyword, typeId);
         return Result.ok(list);
     }
@@ -72,13 +72,13 @@ public class GroupActivityController {
     public Result viewById(@PathVariable Integer id) {
         GroupActivityVO vo = groupActivityService.getByIdWithTypeAndImages(id);
         if (vo == null) {
-            return Result.fail("活动不存在");
+            return Result.fail("Activity not found");
         }
         return Result.ok(vo);
     }
 
     private String determineStatus(LocalDateTime startTime, LocalDateTime endTime) {
-        // 如果时间未设置，则默认为即将开始或草稿状态
+        // If time not set, default to upcoming or draft status
         if (startTime == null || endTime == null) {
             return "UPCOMING";
         }
@@ -95,7 +95,7 @@ public class GroupActivityController {
     @PostMapping
     public Result add(@RequestBody GroupActivityVO vo) {
         GroupActivity activity = new GroupActivity();
-        // 拷贝属性
+        // Copy properties
         activity.setTitle(vo.getTitle());
         activity.setDescription(vo.getDescription());
         activity.setActivityTypeId(vo.getActivityTypeId());
@@ -107,18 +107,18 @@ public class GroupActivityController {
         activity.setLongitude(vo.getLongitude());
         activity.setLatitude(vo.getLatitude());
 
-        // 从ThreadLocal中获取当前登录用户的ID
+        // Get current logged user ID from ThreadLocal
         activity.setCreatorId(ThreadLocalUtil.getUser().getId());
 
-        // 新增时，可用名额等于总名额
+        // When creating, available slots equal total slots
         activity.setAvailableSlots(vo.getTotalSlots());
 
-        // 根据时间自动设置状态
+        // Auto set status based on time
         activity.setStatus(determineStatus(vo.getStartTime(), vo.getEndTime()));
 
         groupActivityService.save(activity);
 
-        // 保存图片关联
+        // Save image links
         if (vo.getImageIds() != null && !vo.getImageIds().isEmpty()) {
             for (Integer imageId : vo.getImageIds()) {
                 GroupActivityImage gai = new GroupActivityImage();
@@ -132,17 +132,17 @@ public class GroupActivityController {
 
     @PutMapping("/{id}")
     public Result update(@PathVariable Integer id, @RequestBody GroupActivityVO vo) {
-        // 正确的更新逻辑：先查询出完整的实体，再修改需要更新的字段
+        // Correct update logic: first get full entity, then update needed fields
         GroupActivity activityToUpdate = groupActivityService.getById(id);
         if (activityToUpdate == null) {
-            return Result.fail("找不到要更新的活动");
+            return Result.fail("Cannot find activity to update");
         }
 
-        // available_slots 的计算逻辑需要使用更新前的旧值
+        // Available slots calculation needs old value before update
         int registeredCount = activityToUpdate.getTotalSlots() - activityToUpdate.getAvailableSlots();
         int newAvailableSlots = vo.getTotalSlots() - registeredCount;
 
-        // 更新从VO传入的字段
+        // Update fields from VO
         activityToUpdate.setTitle(vo.getTitle());
         activityToUpdate.setDescription(vo.getDescription());
         activityToUpdate.setActivityTypeId(vo.getActivityTypeId());
@@ -154,15 +154,15 @@ public class GroupActivityController {
         activityToUpdate.setLongitude(vo.getLongitude());
         activityToUpdate.setLatitude(vo.getLatitude());
 
-        // 设置新计算出的 available_slots
+        // Set newly calculated available slots
         activityToUpdate.setAvailableSlots(newAvailableSlots > 0 ? newAvailableSlots : 0);
 
-        // 根据时间自动设置状态
+        // Auto set status based on time
         activityToUpdate.setStatus(determineStatus(vo.getStartTime(), vo.getEndTime()));
 
         groupActivityService.updateById(activityToUpdate);
 
-        // 更新图片关联：先删除旧关联，再插入新关联
+        // Update image links: first delete old links, then insert new ones
         groupActivityImageMapper.delete(
                 new QueryWrapper<GroupActivityImage>().eq("activity_id", id)
         );
@@ -179,14 +179,14 @@ public class GroupActivityController {
 
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable Integer id) {
-        // 正确的删除顺序：先删除子表中的关联记录，再删除父表中的主记录
+        // Correct delete order: first delete child table links, then parent table record
 
-        // 1. 先删除 group_activity_image 表中所有与该活动关联的图片记录
+        // 1. First delete all image records linked to this activity in group_activity_image table
         groupActivityImageMapper.delete(
                 new QueryWrapper<GroupActivityImage>().eq("activity_id", id)
         );
 
-        // 2. 然后再删除 group_activity 表中的活动主记录
+        // 2. Then delete the main activity record in group_activity table
         groupActivityService.removeById(id);
 
         return Result.ok();

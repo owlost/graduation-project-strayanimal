@@ -5,9 +5,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * 通知数据传输对象
- */
 @Data
 public class NotificationData implements Serializable {
     private String userId;

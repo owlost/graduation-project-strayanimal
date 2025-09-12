@@ -152,11 +152,11 @@ const goBack = () => {
   router.back();
 };
 
-// 判断是否可以签到
+//check in?
 const canCheckIn = computed(() => {
   if (!activity.value || !isLoggedIn()) return false;
 
-  // 检查当前时间是否在活动期间
+  //in activity time?
   const now = new Date();
   const startTime = new Date(activity.value.startTime);
   const endTime = new Date(activity.value.endTime);
@@ -188,7 +188,7 @@ let map = null;
 const initMap = () => {
   if (!activity.value || !activity.value.latitude || !activity.value.longitude) return;
 
-  // 确保DOM(id为map的那段代码的页面先画出来) 然后再加载真正的地图
+  // makesure DOM(id为map的那段代码的页面 first draw out) then load real map
   nextTick(() => {
     const mapContainer = document.getElementById('map');
     if (mapContainer && !map) {
@@ -203,7 +203,7 @@ const initMap = () => {
   });
 };
 
-//TODO: 不理解这段代码...
+//TODO: don't suer this code...
 onMounted(async () => {
   const activityId = route.params.id;
   if (activityId) {
@@ -211,9 +211,9 @@ onMounted(async () => {
       const res = await groupActivityApi.getById(activityId);
       if (res.success) {
         activity.value = res.data;
-        initMap(); // 数据加载后初始化地图
+        initMap(); // after data load, initialize map
 
-        // 如果用户已登录，检查签到状态
+        // if user is logged in, check sign in status
         if (isLoggedIn()) {
           await checkSignUpAndCheckInStatus(activityId);
         }
@@ -226,7 +226,7 @@ onMounted(async () => {
   }
 });
 
-// 检查签到状态
+// check sign in status
 const checkSignUpAndCheckInStatus = async (activityId) => {
   try {
     const res = await groupActivityApi.checkinStatus(activityId);
@@ -236,12 +236,12 @@ const checkSignUpAndCheckInStatus = async (activityId) => {
     }
   } catch (error) {
     console.error('Fail to get check in state:', error);
-    // 获取状态失败时，重置为未签到状态
+    // if get status failed, reset to not signed in status
     checkInStatus.value = { hasCheckedIn: false };
   }
 };
 
-// 获取用户位置
+// get user location
 const getUserLocation = () => {
   return new Promise((resolve, reject) => {
     if (navigator.geolocation) {
@@ -273,7 +273,7 @@ const getUserLocation = () => {
   });
 };
 
-// 处理签到
+// handle check in
 const handleCheckIn = async () => {
   if (!requireLogin(router, route.fullPath, 'Please login and check in~')) {
     return;
@@ -282,20 +282,20 @@ const handleCheckIn = async () => {
   checkInLoading.value = true;
 
   try {
-    // 获取用户当前位置
+    // get user current location
     const location = await getUserLocation();
 
-    // 调用签到API
+    // call check in API
     const res = await groupActivityApi.checkin(activity.value.id, {
       latitude: location.latitude,
       longitude: location.longitude
     });
 
     if (res.success) {
-      // 显示成功消息
+      // show success
       ElMessage.success(`Check-in successful! Gained ${res.data.awardedHours} volunteer hours`);
 
-      // 重新从服务器获取签到状态，确保状态同步
+      // 重新get checkin status from server, ensure status sync
       await checkSignUpAndCheckInStatus(activity.value.id);
     }
   } catch (error) {
@@ -309,7 +309,7 @@ const handleCheckIn = async () => {
 };
 
 const activitySignup = async() => {
-  // 检查是否已登录
+  // check if logged in
   if (!requireLogin(router, route.fullPath, 'Please log in first to sign up for the activity')) {
     return;
   }
@@ -320,11 +320,11 @@ const activitySignup = async() => {
       activity.value.availableSlots -= 1;
       ElMessage.success("Sign-up successful! Sign-up ID: " + res.data);
     }
-    // 移除 else 分支，因为 request.js 已经处理了 success: false 的情况
+    // remove else branch, because request.js already handles success: false
   } catch (error) {
-    // 只处理真正的网络错误（request.js 没有处理的错误）
+    // only handle real network error (request.js didn't handle)
     console.error('报名失败:', error);
-    // 只有在网络错误时才显示提示，业务逻辑错误已由 request.js 处理
+    // only show prompt when network error, business logic error is handled by request.js
     if (!error.message || error.message === 'Network Error') {
       ElMessage.error('Sign-up failed, please check your network connection');
     }
@@ -334,7 +334,7 @@ const activitySignup = async() => {
 
 <style scoped>
 .activity-detail-container {
-  padding-bottom: 100px; /* 为底部栏留出空间 */
+  padding-bottom: 100px; 
 }
 
 .header-image-container {

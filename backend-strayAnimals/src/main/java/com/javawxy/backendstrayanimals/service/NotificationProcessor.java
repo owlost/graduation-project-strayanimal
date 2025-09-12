@@ -60,7 +60,7 @@ public class NotificationProcessor {
     }
     
     /**
-     * 增加用户未读通知计数
+     * increase user unread notification count
      */
     private void incrementUnreadCount(String userId) {
         String countKey = USER_UNREAD_COUNT_KEY + userId;

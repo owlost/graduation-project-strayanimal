@@ -12,7 +12,7 @@ public interface IGroupActivityService extends IService<GroupActivity> {
     GroupActivityVO getByIdWithTypeAndImages(Integer id);
 
     /**
-     * 管理员专用：获取所有活动，不受地理位置限制
+     * only for admin because no location limit
      */
     List<GroupActivityVO> getAllForAdmin(String keyword, Integer typeId);
 }

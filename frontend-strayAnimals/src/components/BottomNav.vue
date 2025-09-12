@@ -48,7 +48,7 @@ import { useNotification } from '@/composables/useNotification'
 
 const router = useRouter()
 
-// 接收父组件传递的props
+// Get props from parent component
 defineProps({
   active: {
     type: String,
@@ -56,7 +56,7 @@ defineProps({
   }
 })
 
-// 使用统一的通知状态管理
+// Use unified notification state management
 const { unreadCount, refreshUnreadCount } = useNotification()
 
 const onSelect = (key) => {
@@ -72,13 +72,13 @@ const onSelect = (key) => {
     router.push(routes[key])
   }
 
-  // 如果点击的是通知按钮，立即刷新未读数量
+  // If click notification button, refresh unread count right away
   if (key === 'notice') {
     setTimeout(refreshUnreadCount, 100)
   }
 }
 
-// 暴露刷新方法给父组件使用
+// Expose refresh method for parent component to use
 defineExpose({
   refreshUnreadCount
 })

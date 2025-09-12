@@ -72,7 +72,6 @@ class ActivityCheckInServiceImplTest {
         ThreadLocalUtil.deleteUser();
     }
 
-    // --- Helper Method to reduce code duplication ---
     private GroupActivity createOngoingActivity() {
         GroupActivity activity = new GroupActivity();
         activity.setId(TEST_ACTIVITY_ID);
@@ -86,10 +85,9 @@ class ActivityCheckInServiceImplTest {
         return activity;
     }
 
-    // --- Test Cases ---
 
     @Test
-    @DisplayName("✅ Success Path: Should allow a valid volunteer to check in successfully")
+    @DisplayName("Success Path: Should allow a valid volunteer to check in successfully")
     void checkIn_success() {
         // Arrange
         GroupActivity ongoingActivity = createOngoingActivity();

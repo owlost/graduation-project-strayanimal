@@ -6,10 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-/**
- * Activity Signup Entity
- * Records volunteer signups for group activities.
- */
+
 @Data
 @TableName("activity_signup")
 public class ActivitySignup {

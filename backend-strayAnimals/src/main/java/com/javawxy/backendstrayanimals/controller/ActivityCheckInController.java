@@ -14,9 +14,6 @@ public class ActivityCheckInController {
     @Autowired
     private IActivityCheckInService activityCheckInService;
     
-    /**
-     * Volunteer check-in
-     */
     @PostMapping("/checkin/{activityId}")
     public Result checkIn(@PathVariable Integer activityId, @RequestBody CheckInRequest request) {
         return activityCheckInService.checkIn(activityId, request.getLatitude(), request.getLongitude());

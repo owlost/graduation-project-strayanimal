@@ -51,6 +51,8 @@ public class GoogleAiService {
     }
 
     /**
+     * gemini help to improve the prompt
+     * 2025-8-12
      * prompt
      */
     private String buildDirectAnalysisPrompt(String userDescription) {

@@ -5,10 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-/**
- * Activity Type Entity
- * Lookup table for different types of group activities.
- */
 @Data
 @TableName("activity_type")
 public class ActivityType {

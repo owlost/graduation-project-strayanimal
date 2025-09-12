@@ -7,7 +7,7 @@ public class ThreadLocalUtil {
     public static void saveUser( UserDTO userDTO){
         threadL.set(userDTO);
     }
-    //不同用户的请求一定使用不同的线程, 所以就是一个用户, 不用指定任何东西
+    //different user requests must use different threads, so it is just one user, no need to specify anything
     public static final void deleteUser(){
         threadL.remove();
     }

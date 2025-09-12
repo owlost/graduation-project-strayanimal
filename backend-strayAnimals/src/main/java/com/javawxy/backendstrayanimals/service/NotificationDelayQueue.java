@@ -8,10 +8,6 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Redis延时队列组件
- * 用于处理延时通知任务
- */
 @Component
 public class NotificationDelayQueue {
     
@@ -32,13 +28,13 @@ public class NotificationDelayQueue {
     }
 
     /**
-     * 获取到期! 到期就要处理了!!
+     * get expired! need to process!!
      * @return set because unique, and do not need sequence
      */
     public Set<Object> getExpiredNotifications() {
         long currentTime = System.currentTimeMillis();
-        // 获取所有到期的任务
-        //score 在 0 ~ 当前时间 的元素说明到期
+        // get all expired tasks
+        //score in 0 ~ current time means expired
         Set<Object> expiredTasks = redisTemplate.opsForZSet()
             .rangeByScore(DELAY_QUEUE_KEY, 0, currentTime);
         if (expiredTasks != null && !expiredTasks.isEmpty()) {

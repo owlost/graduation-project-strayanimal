@@ -235,7 +235,7 @@ const fetchActivityTypes = async () => {
 // view details
 const viewDetails = (id) => {
   // jump
-  //只是发起跳转而已 白名单在index.js中设置
+  // just jump, whitelist in index.js
   router.push({ name: 'activity-detail', params: { id } });
 };
 
@@ -243,33 +243,33 @@ watch([activitySearchKeyword, activityTypeFilter, activitySortOrder], () => {
   fetchGroupActivities();
 });
 
-// --- lifecycle ---
+
 onMounted(async () => {
-  // 获取用户位置（游客也可以获取位置）
+  // get user location (visitor can also get location)
   await getUserLocation();
 
-  // 获取数据（游客也可以查看）
+  // get data (visitor can also view)
   fetchGroupActivities();
   fetchActivityTypes();
 });
 </script>
 
-<style scoped>
-/* 顶部标题栏 */
+<style scoped>  
+/* top header */
 .top-header {
   display: flex;
   justify-content: center;
   height: 30px;
 }
 
-/* 主内容区 */
+/* main content */
 .main-content {
   flex-grow: 1;
-  padding-bottom: 80px; /* 为底部导航栏留出空间 */
+  padding-bottom: 80px; /* leave space for bottom nav */
   overflow-y: auto;
 }
 
-/* 搜索筛选栏 */
+/* search filter bar */
 .filter-bar {
   display: flex;
   gap: 8px;

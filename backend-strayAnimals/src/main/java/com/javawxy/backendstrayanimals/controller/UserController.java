@@ -29,7 +29,7 @@ public class UserController {
      */
     @PostMapping("sendCode")
     public Result sendCode(@RequestParam("phone") String phone) {
-        //send code and save
+        // Send code and save
         return userService.sendCode(phone);
     }
 
@@ -42,7 +42,7 @@ public class UserController {
     }
 
     /**
-     * 查询当前登录用户的信息 如果有返回 就成功
+     * Get current logged user info, return success if found
      * @return
      */
     @GetMapping("/me")
@@ -51,9 +51,6 @@ public class UserController {
         return  Result.ok(user);
     }
 
-    /**
-     * 退出登录
-     */
     @PostMapping("/logout")
     public Result logout(HttpServletRequest request) {
         String token = request.getHeader("authorization");
@@ -64,26 +61,18 @@ public class UserController {
         return Result.ok();
     }
 
-    /**
-     * 成为志愿者
-     */
     @PostMapping("/become_volunteer")
     public Result becomeVolunteer(@RequestHeader("Authorization") String token) {
         return userService.becomeVolunteer(token);
     }
 
-    /**
-     * 获取用户位置
-     */
     @GetMapping("/location")
     public Result getUserLocation() {
         UserDTO user = ThreadLocalUtil.getUser();
         return userService.getUserLocation(user.getId());
     }
 
-    /**
-     * 更新用户位置
-     */
+
     @PutMapping("/location")
     public Result updateLocation(@RequestBody UpdateLocationRequest request) {
         UserDTO user = ThreadLocalUtil.getUser();
@@ -91,13 +80,13 @@ public class UserController {
     }
 
     /**
-     * 获取用户统计信息（志愿时长等）
+     * Get user statistics
      */
     @GetMapping("/stats")
     public Result getUserStats() {
         UserDTO user = ThreadLocalUtil.getUser();
         if (user == null) {
-            return Result.fail("用户未登录");
+            return Result.fail("User not logged in");
         }
         return userService.getUserStats(user.getId());
     }

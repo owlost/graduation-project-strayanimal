@@ -8,10 +8,6 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Group Activity Entity
- * Stores info about planned events requiring multiple volunteers.
- */
 @Data
 @TableName("group_activity")
 public class GroupActivity {

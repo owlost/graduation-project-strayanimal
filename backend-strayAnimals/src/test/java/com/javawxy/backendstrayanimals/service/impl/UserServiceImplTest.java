@@ -92,7 +92,6 @@ class UserServiceImplTest {
         ThreadLocalUtil.deleteUser();
     }
 
-    // --- Helper Methods ---
     private User createTestUser() {
         User user = new User();
         user.setId(TEST_USER_ID);
@@ -120,14 +119,12 @@ class UserServiceImplTest {
         return loginDTO;
     }
 
-    // --- Success Test Cases ---
-
     @Nested
     @DisplayName("Send Code Tests")
     class SendCodeTests {
 
         @Test
-        @DisplayName("✅ Should send code successfully for valid phone number")
+        @DisplayName("Should send code successfully for valid phone number")
         void sendCode_success() {
             // Arrange
             doNothing().when(valueOperations).set(anyString(), anyString(), anyLong(), any(TimeUnit.class));
@@ -172,7 +169,7 @@ class UserServiceImplTest {
     class LoginTests {
 
         @Test
-        @DisplayName("✅ Should login successfully for existing user")
+        @DisplayName("Should login successfully for existing user")
         @SuppressWarnings("unchecked")
         void login_successForExistingUser() {
             // Arrange
@@ -180,7 +177,7 @@ class UserServiceImplTest {
             User existingUser = createTestUser();
             
             when(valueOperations.get(anyString())).thenReturn(TEST_CODE);
-            // 简化模拟，直接使用 userMapper
+            // directly use userMapper
             when(userMapper.selectOne(any())).thenReturn(existingUser);
             doNothing().when(hashOperations).putAll(anyString(), anyMap());
             when(stringRedisTemplate.expire(anyString(), anyLong(), any(TimeUnit.class))).thenReturn(true);
@@ -198,7 +195,7 @@ class UserServiceImplTest {
         }
 
         @Test
-        @DisplayName("✅ Should login and create new user for non-existing phone")
+        @DisplayName("Should login and create new user for non-existing phone")
         void login_successForNewUser() {
             // Arrange
             LoginDTO loginDTO = createValidLoginDTO();
@@ -274,13 +271,13 @@ class UserServiceImplTest {
     class BecomeVolunteerTests {
 
         @Test
-        @DisplayName("✅ Should successfully become volunteer")
+        @DisplayName("Should successfully become volunteer")
         void becomeVolunteer_success() {
             // Arrange
             UserDTO currentUser = createTestUserDTO();
             ThreadLocalUtil.saveUser(currentUser);
             
-            // 简化模拟，直接使用 userMapper 更新
+            // simplify mock, directly use userMapper update
             when(userMapper.update(any(), any())).thenReturn(1);
             doNothing().when(hashOperations).put(anyString(), eq("role"), eq("VOLUNTEER"));
 
@@ -335,7 +332,7 @@ class UserServiceImplTest {
     class LocationTests {
 
         @Test
-        @DisplayName("✅ Should get user location successfully")
+        @DisplayName("Should get user location successfully")
         void getUserLocation_success() {
             // Arrange
             User user = createTestUser();
@@ -424,7 +421,7 @@ class UserServiceImplTest {
     class UserStatsTests {
 
         @Test
-        @DisplayName("✅ Should get user stats successfully")
+            @DisplayName("Should get user stats successfully")
         void getUserStats_success() {
             // Arrange
             List<VolunteerLog> volunteerLogs = new ArrayList<>();
@@ -525,7 +522,7 @@ class UserServiceImplTest {
 
             // Assert
             assertThat(result.getSuccess()).isFalse();
-            assertThat(result.getErrorMsg()).isEqualTo("获取统计信息异常");
+            assertThat(result.getErrorMsg()).isEqualTo("Error statistics");
         }
     }
 }
