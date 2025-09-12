@@ -1,29 +1,29 @@
 <template>
   <el-container class="admin-container">
     <el-header class="admin-header">
-      <span class="admin-title">后台管理</span>
-      <el-button type="danger" @click="logout">退出登录</el-button>
+      <span class="admin-title">Admin Panel</span>
+      <el-button type="danger" @click="logout">Logout</el-button>
     </el-header>
     <el-main>
       <el-card>
         <div class="mb-2">
-          <el-button type="primary" @click="openAddDialog">新增活动</el-button>
+          <el-button type="primary" @click="openAddDialog">Add Activity</el-button>
         </div>
         <el-table :data="activities" style="width: 100%" border>
           <el-table-column prop="id" label="ID" width="60" />
-          <el-table-column prop="title" label="活动名称" />
-          <el-table-column prop="activityTypeName" label="活动类型" />
-          <el-table-column prop="status" label="状态" />
-          <el-table-column label="图片">
+          <el-table-column prop="title" label="Activity Name" />
+          <el-table-column prop="activityTypeName" label="Activity Type" />
+          <el-table-column prop="status" label="Status" />
+          <el-table-column label="Images">
             <template #default="scope">
               <el-image v-for="(url, idx) in scope.row.imageUrls" :key="idx" :src="fullImageUrl(url)"
                 style="width: 40px; height: 40px; margin-right: 4px" fit="cover" />
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="180">
+          <el-table-column label="Actions" width="180">
             <template #default="scope">
-              <el-button size="small" @click="editActivity(scope.row)">编辑</el-button>
-              <el-button size="small" type="danger" @click="deleteActivity(scope.row.id)">删除</el-button>
+              <el-button size="small" @click="editActivity(scope.row)">Edit</el-button>
+              <el-button size="small" type="danger" @click="deleteActivity(scope.row.id)">Delete</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -32,60 +32,60 @@
       <!-- 新增/编辑对话框 -->
       <el-dialog 
         v-model="showAddDialog" 
-        :title="isEdit ? '编辑活动' : '新增活动'" 
+        :title="isEdit ? 'Edit Activity' : 'Add Activity'" 
         @opened="initMap"
         width="90%"
         :close-on-click-modal="false"
         class="activity-dialog"
       >
         <el-form :model="editForm" :rules="rules" ref="formRef" label-width="100px" class="activity-form">
-          <el-form-item label="活动标题" prop="title">
-            <el-input v-model="editForm.title" placeholder="请输入活动标题" />
+          <el-form-item label="Activity Title" prop="title">
+            <el-input v-model="editForm.title" placeholder="Enter activity title" />
           </el-form-item>
-          <el-form-item label="活动描述">
-            <el-input type="textarea" v-model="editForm.description" placeholder="请输入活动描述" :rows="3" />
+          <el-form-item label="Activity Description">
+            <el-input type="textarea" v-model="editForm.description" placeholder="Enter activity description" :rows="3" />
           </el-form-item>
           <el-row :gutter="16" class="form-row">
             <el-col :xs="24" :sm="12">
-              <el-form-item label="活动类型" prop="activityTypeId">
-                <el-select v-model="editForm.activityTypeId" placeholder="请选择活动类型" style="width: 100%">
+              <el-form-item label="Activity Type" prop="activityTypeId">
+                <el-select v-model="editForm.activityTypeId" placeholder="Select activity type" style="width: 100%">
                   <el-option v-for="item in activityTypes" :key="item.id" :label="item.typeName" :value="item.id" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="地点文本描述">
-                <el-input v-model="editForm.locationText" placeholder="如：乔治广场" />
+              <el-form-item label="Location Description">
+                <el-input v-model="editForm.locationText" placeholder="e.g., George Square" />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="开始时间" prop="startTime">
+              <el-form-item label="Start Time" prop="startTime">
                 <el-date-picker
                   v-model="editForm.startTime"
                   type="datetime"
-                  placeholder="选择开始时间"
+                  placeholder="Select start time"
                   style="width: 100%"
                   @change="() => formRef.validateField('endTime')"
                 />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="结束时间" prop="endTime">
-                <el-date-picker v-model="editForm.endTime" type="datetime" placeholder="选择结束时间" style="width: 100%" />
+              <el-form-item label="End Time" prop="endTime">
+                <el-date-picker v-model="editForm.endTime" type="datetime" placeholder="Select end time" style="width: 100%" />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="总名额" prop="totalSlots">
+              <el-form-item label="Total Slots" prop="totalSlots">
                 <el-input-number v-model="editForm.totalSlots" :min="0" style="width: 100%" />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="志愿时长(小时)">
+              <el-form-item label="Volunteer Hours">
                 <el-input-number v-model="editForm.volunteerHoursCredit" :min="0" :step="0.1" style="width: 100%" />
               </el-form-item>
             </el-col>
           </el-row>
-          <el-form-item label="活动图片">
+          <el-form-item label="Activity Images">
             <el-upload class="upload-demo" action="/api/image/upload" list-type="picture-card" :limit="6"
               :on-success="handleUploadSuccess" :on-remove="handleRemove" :file-list="fileList"
               :headers="uploadHeaders">
@@ -94,16 +94,16 @@
               </el-icon>
             </el-upload>
           </el-form-item>
-          <el-form-item label="地图拾取">
+          <el-form-item label="Map Location">
             <div id="map" class="map-container"></div>
             <div class="map-info">
-              可以搜索地点或直接点击地图选择活动地点，经度：{{ editForm.longitude || '未选择' }}，纬度：{{ editForm.latitude || '未选择' }}
+              You can search for locations or click directly on the map to select the activity location. Longitude: {{ editForm.longitude || 'Not selected' }}, Latitude: {{ editForm.latitude || 'Not selected' }}
             </div>
           </el-form-item>
         </el-form>
         <template #footer>
-          <el-button @click="showAddDialog = false">取消</el-button>
-          <el-button type="primary" @click="saveActivity">保存</el-button>
+          <el-button @click="showAddDialog = false">Cancel</el-button>
+          <el-button type="primary" @click="saveActivity">Save</el-button>
         </template>
       </el-dialog>
     </el-main>
@@ -124,25 +124,25 @@ import { logout as authLogout } from '@/utils/authUtils'
 
 const formRef = ref(null) // 创建一个表单引用
 
-// 自定义校验规则：检查结束时间是否晚于开始时间
+// Custom validation rule: Check if end time is later than start time
 const validateEndTime = (rule, value, callback) => {
   if (value && editForm.value.startTime && value < editForm.value.startTime) {
-    callback(new Error('结束时间不能早于开始时间'))
+    callback(new Error('End time cannot be earlier than start time'))
   } else {
     callback()
   }
 }
 
-// 定义表单校验规则
+// Define form validation rules
 const rules = {
-  title: [{ required: true, message: '请输入活动标题', trigger: 'blur' }],
-  activityTypeId: [{ required: true, message: '请选择活动类型', trigger: 'change' }],
-  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
+  title: [{ required: true, message: 'Please enter activity title', trigger: 'blur' }],
+  activityTypeId: [{ required: true, message: 'Please select activity type', trigger: 'change' }],
+  startTime: [{ required: true, message: 'Please select start time', trigger: 'change' }],
   endTime: [
-    { required: true, message: '请选择结束时间', trigger: 'change' },
+    { required: true, message: 'Please select end time', trigger: 'change' },
     { validator: validateEndTime, trigger: 'change' }
   ],
-  totalSlots: [{ required: true, message: '请输入总名额', trigger: 'blur' }]
+  totalSlots: [{ required: true, message: 'Please enter total slots', trigger: 'blur' }]
 }
 
 const fileList = ref([]) // el-upload图片列表
@@ -217,7 +217,7 @@ const fetchActivities = async () => {
       activities.value = []
     }
   } catch (error) {
-    console.error('获取活动列表失败:', error)
+    console.error('Failed to fetch activity list:', error)
     activities.value = []
   }
 }
@@ -229,7 +229,7 @@ const fetchActivityTypes = async () => {
       activityTypes.value = res.data
     }
   } catch (error) {
-    console.error('获取活动类型失败:', error)
+    console.error('Failed to fetch activity types:', error)
   }
 }
 
@@ -239,9 +239,9 @@ onMounted(() => {
 })
 
 const editActivity = (row) => {
-  console.log('点击编辑时收到的数据:', row)
-  console.log('编辑时的imageIds:', row.imageIds)
-  console.log('编辑时的imageUrls:', row.imageUrls)
+  console.log('Data received when clicking edit:', row)
+  console.log('imageIds when editing:', row.imageIds)
+  console.log('imageUrls when editing:', row.imageUrls)
   
   isEdit.value = true
   showAddDialog.value = true
@@ -263,15 +263,15 @@ const editActivity = (row) => {
     imageUrls: Array.isArray(row.imageUrls) ? [...row.imageUrls] : []
   }
   fileList.value = (row.imageUrls || []).map((url, idx) => ({
-    name: `图片${idx + 1}`,
+    name: `Image ${idx + 1}`,
     url: fullImageUrl(url),
     status: 'finished',
     // 把图片的ID也存入fileList的每个对象中
     id: (row.imageIds && row.imageIds[idx]) ? row.imageIds[idx] : null
   }))
   
-  console.log('编辑时设置的editForm.imageIds:', editForm.value.imageIds)
-  console.log('编辑时设置的fileList:', fileList.value)
+  console.log('editForm.imageIds set when editing:', editForm.value.imageIds)
+  console.log('fileList set when editing:', fileList.value)
 }
 
 const saveActivity = async () => {
@@ -282,8 +282,8 @@ const saveActivity = async () => {
         // 在保存前同步图片数据，确保fileList和editForm.imageIds一致
         syncImageData()
         
-        console.log('保存活动，当前imageIds:', editForm.value.imageIds)
-        console.log('保存活动，当前fileList:', fileList.value)
+        console.log('Saving activity, current imageIds:', editForm.value.imageIds)
+        console.log('Saving activity, current fileList:', fileList.value)
         
         // 直接使用 editForm，不需要转换，因为已经统一使用camelCase
         // 确保imageIds是普通数组而不是Proxy对象
@@ -307,25 +307,25 @@ const saveActivity = async () => {
           imageIds: imageIdsArray
         };
         
-        console.log('发送给后端的完整payload:', payload)
-        console.log('imageIds数组内容:', imageIdsArray)
-        console.log('imageIds数组长度:', imageIdsArray.length)
-        console.log('imageIds数组类型:', typeof imageIdsArray, Array.isArray(imageIdsArray))
+        console.log('Complete payload sent to backend:', payload)
+        console.log('imageIds array content:', imageIdsArray)
+        console.log('imageIds array length:', imageIdsArray.length)
+        console.log('imageIds array type:', typeof imageIdsArray, Array.isArray(imageIdsArray))
 
         if (isEdit.value) {
-          console.log('执行编辑操作，活动ID:', editForm.value.id)
+          console.log('Executing edit operation, activity ID:', editForm.value.id)
           await api.put(`/group_activity/${editForm.value.id}`, payload)
-          ElMessage.success('编辑成功')
+          ElMessage.success('Edit successful')
         } else {
-          console.log('执行新增操作')
+          console.log('Executing add operation')
           await api.post('/group_activity', payload)
-          ElMessage.success('新增成功')
+          ElMessage.success('Add successful')
         }
         showAddDialog.value = false
         fetchActivities()
       } catch (error) {
-        console.error('保存活动失败:', error)
-        ElMessage.error('操作失败')
+        console.error('Failed to save activity:', error)
+        ElMessage.error('Operation failed')
       }
     }
   })
@@ -334,11 +334,11 @@ const saveActivity = async () => {
 const deleteActivity = async (id) => {
   try {
     await api.delete(`/group_activity/${id}`)
-    ElMessage.success('删除成功')
+    ElMessage.success('Delete successful')
     fetchActivities()
   } catch (error) {
-    console.error('删除活动失败:', error)
-    ElMessage.error('删除失败')
+    console.error('Failed to delete activity:', error)
+    ElMessage.error('Delete failed')
   }
 }
 
@@ -372,7 +372,7 @@ const syncImageData = () => {
   editForm.value.imageIds = [...validImageIds]
   editForm.value.imageUrls = [...validImageUrls]
   
-  console.log('同步图片数据完成:', {
+  console.log('Image data sync completed:', {
     fileList: fileList.value,
     imageIds: validImageIds,
     imageUrls: validImageUrls,
@@ -415,7 +415,7 @@ const initMap = () => {
           retainZoomLevel: false,
           animateZoom: true,
           autoClose: true,
-          searchLabel: '搜索地点...',
+          searchLabel: 'Search location...',
           keepResult: false
         })
 
@@ -434,7 +434,7 @@ const initMap = () => {
           }
         })
       } catch (error) {
-        console.warn('搜索功能初始化失败，但地图点击功能仍可用:', error)
+        console.warn('Search function initialization failed, but map click functionality is still available:', error)
       }
 
       // 地图点击拾取
@@ -470,12 +470,12 @@ const handleUploadSuccess = (response, file, fileListArr) => {
     editForm.value.imageIds.push(response.data.id)
     editForm.value.imageUrls.push(response.data.imageUrl)
     fileList.value = fileListArr
-    console.log('上传成功，当前imageIds:', editForm.value.imageIds)
+    console.log('Upload successful, current imageIds:', editForm.value.imageIds)
   }
 }
 
 const handleRemove = (file, fileListArr) => {
-  console.log('删除图片，file:', file, 'fileListArr:', fileListArr);
+  console.log('Delete image, file:', file, 'fileListArr:', fileListArr);
   
   // 优先使用文件对象中的id来查找并删除
   if (file.id) {
@@ -506,7 +506,7 @@ const handleRemove = (file, fileListArr) => {
   }
 
   fileList.value = fileListArr;
-  console.log('删除后，当前imageIds:', editForm.value.imageIds);
+  console.log('After deletion, current imageIds:', editForm.value.imageIds);
 }
 </script>
 

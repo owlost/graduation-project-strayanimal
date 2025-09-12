@@ -7,7 +7,7 @@
     </el-header>
 
     <div id="activity-map" class="map-content"></div>
-    <!-- 地图图例 -->
+    <!-- Map Legend -->
     <div class="map-legend">
       <div class="legend-item">
         <span class="legend-dot" style="background: #409EFF;"></span>
@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <!-- 底部导航栏 -->
+    <!-- Bottom Navigation -->
     <BottomNav active="home" />
   </div>
 </template>
@@ -85,7 +85,7 @@ const fetchActivities = async () => {
       addActivityMarkers()
     }
   } catch (error) {
-    console.error('获取活动数据失败:', error)
+    console.error('Failed to fetch activity data:', error)
   }
 }
 
@@ -111,12 +111,12 @@ const centerToUser = () => {
 }
 
 onMounted(async () => {
-  // 1. 先异步加载核心的Leaflet库
+  // 1. First, asynchronously load the core Leaflet library
   L = await import('leaflet');
-  // 2. 异步加载AwesomeMarkers插件
+  // 2. Asynchronously load the AwesomeMarkers plugin
   await import('leaflet.awesome-markers');
 
-  // 3. 等待库加载完毕后，再执行后续的地图初始化和数据获取操作
+  // 3. After the libraries are loaded, execute subsequent map initialization and data fetching operations
   initMap()
   getUserLocation()
 })

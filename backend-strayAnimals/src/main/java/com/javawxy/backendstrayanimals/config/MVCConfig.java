@@ -15,7 +15,7 @@ import java.io.File;
 import java.nio.file.Paths;
 
 /**
- * 把 LoginInterceptor 注册到 Spring MVC 的拦截器链中。
+ * Register LoginInterceptor into Spring MVC interceptor chain.
  */
 @Configuration
 public class MVCConfig implements WebMvcConfigurer {
@@ -29,24 +29,22 @@ public class MVCConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoginInterceptor(stringRedisTemplate))
                 .excludePathPatterns(
-                        // 用户认证相关
+                        // User authentication related
                         "/user/sendCode",
                         "/user/login",
                         
-                        // 静态资源
+                        // Static resources
                         "/upload/**",
                         
-                        // 系统相关
+                        // System related
                         "/error",
                         "/favicon.ico",
                         
-                        // 开放给游客的接口
-                        "/activity_type/**",            // 活动类型查看
-                        "/rescue/**",                   // 救助信息查看（如果有的话）
-                        "/ai/**",                       // AI分析接口
+                        // APIs open to visitors
+                        "/activity_type/**",            // Activity type viewing
+                        "/ai/**",                       // AI analysis interface
                         
-                        // 其他可以考虑开放的接口
-                        "/image/**"                     // 图片资源
+                        "/image/**"                     // Image resources
                 )
                 .addPathPatterns("/**")
                 .order(1);
@@ -55,18 +53,18 @@ public class MVCConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("*")  // 允许所有来源
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  // 允许的HTTP方法
-                .allowedHeaders("*")  // 允许所有请求头
-                .allowCredentials(true)  // 允许发送cookie
-                .maxAge(3600);  // 预检请求的有效期，单位为秒
+                .allowedOriginPatterns("*")  // Allow all origins
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  // Allowed HTTP methods
+                .allowedHeaders("*")  // Allow all request headers
+                .allowCredentials(true)  // Allow sending cookies
+                .maxAge(3600);  // Preflight request validity period in seconds
     }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        System.out.println("配置静态资源映射:");
-        System.out.println("请求路径: /upload/**");
-        System.out.println("文件路径: file:" + uploadBasePath);
+        System.out.println("Configuring static resource mapping:");
+        System.out.println("Request path: /upload/**");
+        System.out.println("File path: file:" + uploadBasePath);
         
         registry.addResourceHandler("/upload/**")
                 .addResourceLocations("file:" + uploadBasePath);

@@ -15,10 +15,7 @@ public class ActivityCheckInController {
     private IActivityCheckInService activityCheckInService;
     
     /**
-     * 志愿者签到
-     * @param activityId 活动ID
-     * @param request 签到请求（包含用户位置信息）
-     * @return 签到结果
+     * Volunteer check-in
      */
     @PostMapping("/checkin/{activityId}")
     public Result checkIn(@PathVariable Integer activityId, @RequestBody CheckInRequest request) {
@@ -26,9 +23,7 @@ public class ActivityCheckInController {
     }
     
     /**
-     * 检查用户是否已签到
-     * @param activityId 活动ID
-     * @return 签到状态
+     * Check if user has already checked in
      */
     @GetMapping("/status/{activityId}")
     public Result getCheckInStatus(@PathVariable Integer activityId) {

@@ -3,9 +3,9 @@ package com.javawxy.backendstrayanimals.dto;
 import lombok.Data;
 
 /**
- * 此类的出现是因为
- * 如果直接用user返回给前端,暴露的隐私太多,而且存储压力过大.
- * 所以在登录/新建用户成功之后,信息向session存储之前要转换成userDTO再存储
+ * This class exists because
+ * If we directly return user to the frontend, it would expose too much privacy and cause excessive storage pressure.
+ * So after successful login/user creation, information should be converted to userDTO before storing in session
  */
 @Data
 public class UserDTO {

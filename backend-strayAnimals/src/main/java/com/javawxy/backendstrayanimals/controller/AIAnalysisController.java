@@ -20,9 +20,6 @@ public class AIAnalysisController {
 
     /**
      * ai analysis animal image
-     *
-     * @param file uploaded image file
-     * @return ai analysis result
      */
     @PostMapping("/analyze-animal")
     public Result analyzeAnimal(@RequestParam("file") MultipartFile file) {
