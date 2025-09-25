@@ -25,7 +25,7 @@ public class GoogleAiService {
      */
     public String analyzeRescueImage(byte[] imageBytes, String userDescription) {
         try {
-            Client client = Client.builder().apiKey("AIzaSyCKY88iuK5OTBODJ87GUAcnMcR2urMJxiE").build();
+            Client client = Client.builder().apiKey(apiKey).build();
             // build text and image content
             Content content = Content.fromParts(
                     Part.fromText(buildDirectAnalysisPrompt(userDescription)),
