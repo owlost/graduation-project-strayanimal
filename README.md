@@ -1,108 +1,117 @@
-# graduation-project-strayAnimal
+# A Helping Paw - Stray Animal Volunteer Platform
 
-## frontend use vite, so plz use follow command to run
+> **MSc Graduation Project** 
 
-make sure u have already in frontend folder
+## Project Overview
 
+**A Helping Paw** is a stray animal rescue platform based on "Computing as a Formalizer" concept. The project turns vague "help animals" requests into clear, trackable rescue tasks. It includes a volunteer credit system to attract many student volunteers for organized rescue work.
+
+### Key Features
+- **Volunteer Credit System**: Designed to connect with university credit systems to attract student volunteers
+- **AI Animal Recognition**: Uses Google Gemini AI to identify animal types, health status, and emergency levels
+- **High-Performance Location Service**: Uses Redis GEO for location queries with O(log N) complexity
+- **High Concurrency Control**: Uses pessimistic and optimistic locks to ensure data consistency
+- **Complete Volunteer Management**: Activity creation, signup, check-in, notifications and more
+- **Four-Level Permission System**: Guest, regular user, volunteer, and admin roles
+
+
+## Tech Stack
+**Backend**: Spring Boot + MyBatis Plus + MySQL + Redis + Google Gemini API  
+**Frontend**: Vue 3 + Vite + Element Plus + Leaflet + Axios
+
+**Database Design**: Follows 1NF-3NF normalization principles, includes user management, activity management, signup/check-in, notification system and other core modules
+
+## Quick Start
+
+### 4.1 Required Software
+- **JDK 17** - Java development environment
+- **Node.js 16+** - Frontend development environment  
+- **Maven** - Java project build tool
+- **MySQL 8.0+** - Database
+- **Redis 6.0+** - Cache database
+
+### 4.2 How to Setup
+
+#### Step 1-3: Project Setup
 ```bash
+# Clone the project
+git clone https://github.com/your-username/A-Helping-Paw-Stray-Animal-Rescue-Platform.git
+cd A-Helping-Paw-Stray-Animal-Rescue-Platform
+
+# Install backend dependencies
+cd backend-strayAnimals
+mvn clean install
+
+# Install frontend dependencies
+cd ../frontend-strayAnimals
 npm install
+```
+
+#### Step 4: Database Setup
+```bash
+# Create database (run in MySQL)
+CREATE DATABASE stray_animal_platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+# Import database structure
+mysql -u root -p stray_animal_platform < stray_animal_platform.sql
+```
+
+#### Step 5: Configuration Setup
+**Rename `application-github.yaml` to `application.yaml`:**
+```bash
+# Rename config file
+mv backend-strayAnimals/src/main/resources/application-github.yaml backend-strayAnimals/src/main/resources/application.yaml
+```
+
+**Then edit the configuration in `application.yaml`:**
+
+**Database connection config:**
+```yaml
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/stray_animal_platform
+    username: root                    # Change to your username
+    password: your-password           # Change to your password
+    type: com.alibaba.druid.pool.DruidDataSource
+```
+
+**Redis config:**
+```yaml
+redis:
+  host: localhost                     # Change to your Redis address
+  port: 6379                         # Change to your port
+  password: your-redis-password       # Change to your Redis password
+```
+
+**File upload config:**
+```yaml
+upload:
+  path: ./uploads/                    # Change to your preferred path
+```
+
+**Google AI API key:**
+**Edit in `application.yaml`:**
+```yaml
+google:
+  api:
+    key: your-google-ai-api-key      # Change to your API key
+```
+*You can get a free API key from [Google AI Studio]*
+
+#### Step 6: Port Configuration
+- **Backend port**: `8080`
+- **Frontend port**: `5173`
+
+#### Step 7: Run the Application
+```bash
+# Start backend (in backend-strayAnimals folder)
+mvn spring-boot:run
+
+# Start frontend (in frontend-strayAnimals folder)
 npm run dev
 ```
 
-## backend use springboot, plz use follow command to run
+#### Step 8: Access in Browser
+Open `http://localhost:5173/` and you can see the application!
 
-```bash
-cd "e:\classFile\fianlProject\graduation-project-strayanimal\backend-strayAnimals"; .\mvnw.cmd spring-boot:run
-```
-
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://stgit.dcs.gla.ac.uk/msc-project-for-information-technology/2024/it-project-2863940w/graduation-project-strayanimal.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://stgit.dcs.gla.ac.uk/msc-project-for-information-technology/2024/it-project-2863940w/graduation-project-strayanimal/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
